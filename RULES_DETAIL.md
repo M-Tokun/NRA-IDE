@@ -49,7 +49,7 @@ C8 5W1H適用境界は skills/thought-boundary-5w1h/SKILL.md による（Git制�
 505 A5の一次情報で確認し、確認できない項目は未確認と記録する
     IF 既知の脆弱性・改ざん・署名不一致あり GOTO 990 ELSE GOTO 999
 600 "警告: {絶対パス}: {操作と影響}" を提示 ; §6 GOTO 601
-601 IF 書込み AND 承認なし: GOTO 990
+601 IF (読取 OR 書込み) AND 承認なし: GOTO 990 ; ルート外の読取・書込みはともに AGENTS.md §2 の事前確認が必要
 602 IF 削除・再帰移動 AND ディレクトリ内と未確認: GOTO 990
 603 IF 広いパス OR 未解決変数 OR 曖昧glob: GOTO 990
 604 GOTO 22 ; ルート外安全確認済みのため通常の種別判定へ合流

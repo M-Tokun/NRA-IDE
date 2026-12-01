@@ -38,6 +38,7 @@ build/
 # Private Local Reports
 local_reports/
 local_reportsDirectory/
+LocalReports/
 # Gemini CLI
 .gemini/*
 !.gemini/settings.json
