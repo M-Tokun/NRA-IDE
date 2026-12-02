@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import contextlib
 import io
+import json
 import pathlib
 import subprocess
 import sys
@@ -84,6 +85,29 @@ class CommitGateTest(unittest.TestCase):
         (self.repo / "b.txt").write_text("changed\n", encoding="utf-8")
         code, lines = self.run_commit("b.txt")
         self.assertEqual(lines[-2], "reason: NO_APPROVAL")
+
+    def test_stage_failure_records_git_error_in_log_only(self):
+        approval.write("commit")
+        (self.repo / "a.txt").write_text("changed\n", encoding="utf-8")
+        (self.repo / ".git" / "index.lock").write_text("", encoding="utf-8")  # git add を確実に失敗させる
+        code, lines = self.run_commit("a.txt")
+        self.assertEqual((code, lines), (1, ["reason: STAGE_FAILED", "STOP"]))  # 画面には detail を出さない
+        record = json.loads((commit.LOG_DIR / "commit_log.jsonl").read_text(encoding="utf-8").splitlines()[-1])
+        self.assertEqual((record["result"], record["reason"]), ("STOP", "STAGE_FAILED"))
+        self.assertRegex(record["detail"], r"^git add rc=\d+: ")
+        self.assertIn("index.lock", record["detail"])
+        self.assertLessEqual(len(record["detail"]), 260)
+        self.assertEqual(self.head_count(), 1)
+
+    def test_failure_detail_prefers_fatal_line_and_handles_empty_stderr(self):
+        class Done:
+            returncode = 128
+            stderr = b"warning: unable to access x: Permission denied\nfatal: boom\nhint: later\n"
+        self.assertEqual(commit._failure_detail("add", Done), "git add rc=128: fatal: boom")
+        Done.stderr = b"warning: only a warning\n"
+        self.assertEqual(commit._failure_detail("add", Done), "git add rc=128: warning: only a warning")
+        Done.stderr = b""
+        self.assertEqual(commit._failure_detail("rm", Done), "git rm rc=128: (no stderr)")
 
     def test_extra_staged_file_stops(self):
         approval.write("commit")

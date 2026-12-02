@@ -62,6 +62,19 @@ def _git(*args, check=True):
     return done
 
 
+def _failure_detail(name: str, done, limit: int = 200) -> str:
+    """失敗した git の記録用の一行（終了コードと、stderr の fatal/error 行。なければ最後の行）。
+
+    commit_log.jsonl の detail にだけ残す。画面（stdout）には出さない。
+    """
+    try:
+        lines = [x.strip() for x in done.stderr.decode("utf-8", "replace").splitlines() if x.strip()]
+    except Exception:  # noqa: BLE001 - 記録のために判定を変えない
+        lines = []
+    picked = [x for x in lines if x.lower().startswith(("fatal:", "error:"))] or lines
+    return f"git {name} rc={done.returncode}: {picked[-1][:limit] if picked else '(no stderr)'}"
+
+
 def _z(raw: bytes) -> list[str]:
     return [item.decode("utf-8") for item in raw.split(b"\0") if item]
 
@@ -123,11 +136,14 @@ def run(paths: list[str], message_file: str) -> str:
     #    削除がすでに stage 済みでも失敗しない（git add は pathspec 不一致で失敗する）。範囲は 30 が照合する。
     present = [p for p in wanted if (ROOT / p).exists()]
     absent = [p for p in wanted if p not in present]
-    if present and _git("add", "--", *present, check=False).returncode != 0:
-        raise Stop("STAGE_FAILED")
-    if absent and _git("rm", "--cached", "--ignore-unmatch", "--quiet", "--", *absent,
-                       check=False).returncode != 0:
-        raise Stop("STAGE_FAILED")
+    if present:
+        done = _git("add", "--", *present, check=False)
+        if done.returncode != 0:
+            raise Stop("STAGE_FAILED", _failure_detail("add", done))
+    if absent:
+        done = _git("rm", "--cached", "--ignore-unmatch", "--quiet", "--", *absent, check=False)
+        if done.returncode != 0:
+            raise Stop("STAGE_FAILED", _failure_detail("rm", done))
     # 30
     cached = sorted(set(_z(_git("diff", "--cached", "--name-only", "-z", "--no-renames").stdout)))
     if cached != wanted:
