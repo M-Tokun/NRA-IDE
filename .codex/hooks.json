@@ -26,6 +26,18 @@
         ]
       }
     ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -B \"$(git rev-parse --show-toplevel)/skills/prompt-gate/codex_prompt_gate.py\"",
+            "commandWindows": "python -B -c \"import subprocess,runpy,os; r=subprocess.check_output(['git','rev-parse','--show-toplevel'],text=True).strip(); runpy.run_path(os.path.join(r,'skills','prompt-gate','codex_prompt_gate.py'),run_name='__main__')\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
     "PreToolUse": [
       {
         "matcher": ".*",
