@@ -341,6 +341,22 @@ def dangerous_git_command(command, depth=0):
     return None
 
 
+_PATCH_BEGIN = re.compile(r'\A\s*\*\*\* Begin Patch\b')
+_PATCH_HEADER = re.compile(r'^\*\*\* (?:(?:Add|Update|Delete) File|Move to): (.+?)\s*$', re.MULTILINE)
+
+
+def patch_header_paths(value):
+    """apply_patch text -> the target paths on its header lines; None if not a patch.
+
+    Only the header lines name what a patch writes. A patch with no readable header
+    returns None so the caller inspects the whole text (the stricter side).
+    """
+    if not isinstance(value, str) or not _PATCH_BEGIN.match(value):
+        return None
+    paths = _PATCH_HEADER.findall(value)
+    return paths or None
+
+
 def approval_write_reason(payload, tool):
     """Deny non-read tools whose target path or command names the approval directory.
 
@@ -353,12 +369,20 @@ def approval_write_reason(payload, tool):
     if not isinstance(args, dict):
         return None
     targets = []
-    for key in ('file_path', 'path', 'absolute_path', 'notebook_path', 'paths', 'command', 'cmd'):
+    is_shell = payload.get('tool_name') in SHELL_COMMAND_TOOLS
+    keys = ('file_path', 'path', 'absolute_path', 'notebook_path', 'paths', 'command', 'cmd')
+    for key in keys:
         value = args.get(key)
         if isinstance(value, str):
-            targets.append(value)
+            headers = None if is_shell else patch_header_paths(value)
+            # apply_patch text: only its header paths are write targets, not the body.
+            targets.extend(headers if headers is not None else [value])
         elif isinstance(value, list):
             targets.extend(item for item in value if isinstance(item, str))
+    if not is_shell:
+        for key, value in args.items():  # a patch under another key name is still a write
+            if key not in keys:
+                targets.extend(patch_header_paths(value) or [])
     return APPROVAL_DENY_MESSAGE if any(_APPROVAL_MARK.search(t) for t in targets) else None
 
 

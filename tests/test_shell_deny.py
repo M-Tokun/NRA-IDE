@@ -168,6 +168,37 @@ class DangerousCommandTests(unittest.TestCase):
                 self.assertIsNone(_common.approval_write_reason(payload, 'claude'))
         self.assertIsNotNone(_common.dangerous_git_command('git push -f "unterminated'))
 
+    def test_apply_patch_checks_header_paths_only(self):
+        d = '.agent_state' + '/' + 'approvals'  # 文字列を分けて書く（この試験の編集自体がガードに止められないように）
+
+        def patch(header_path, body):
+            return ('*** Begin Patch\n*** Update File: ' + header_path + '\n@@\n-a\n+' + body
+                    + '\n*** End Patch\n')
+
+        # 本文にだけ承認パスがあるパッチは通る（キー名が command でも input でも）
+        for key in ('command', 'input', 'patch'):
+            with self.subTest(key=key, case='body only'):
+                payload = {'tool_name': 'apply_patch', 'tool_input': {key: patch('tests/x.py', 'p = "' + d + '/push.json"')}}
+                self.assertIsNone(_common.approval_write_reason(payload, 'codex'))
+        # 見出し行が承認パスなら拒否（Update/Add/Delete/Move to のどれでも）
+        for header in ('Update File', 'Add File', 'Delete File'):
+            with self.subTest(header=header):
+                text = '*** Begin Patch\n*** ' + header + ': ' + d + '/push.json\n+x\n*** End Patch\n'
+                for key in ('command', 'input'):
+                    payload = {'tool_name': 'apply_patch', 'tool_input': {key: text}}
+                    self.assertEqual(_common.approval_write_reason(payload, 'codex'), _common.APPROVAL_DENY_MESSAGE)
+        move = '*** Begin Patch\n*** Update File: a.txt\n*** Move to: ' + d + '/commit.json\n*** End Patch\n'
+        self.assertEqual(_common.approval_write_reason(
+            {'tool_name': 'apply_patch', 'tool_input': {'command': move}}, 'codex'), _common.APPROVAL_DENY_MESSAGE)
+        # 見出し行が読めないパッチ・パッチでない文字列は全文を検査する（厳しい側）
+        for text in ('*** Begin Patch\n+' + d + '/push.json\n*** End Patch\n', 'echo ' + d + '/push.json'):
+            with self.subTest(text=text):
+                payload = {'tool_name': 'apply_patch', 'tool_input': {'command': text}}
+                self.assertEqual(_common.approval_write_reason(payload, 'codex'), _common.APPROVAL_DENY_MESSAGE)
+        # シェルツールはパッチ形でも従来どおり全文を検査する
+        shell = {'tool_name': 'exec_command', 'tool_input': {'cmd': patch('tests/x.py', 'p = "' + d + '/push.json"')}}
+        self.assertEqual(_common.approval_write_reason(shell, 'codex'), _common.APPROVAL_DENY_MESSAGE)
+
     def test_session_start_clears_pending_push_and_approvals(self):
         import os
         import tempfile
