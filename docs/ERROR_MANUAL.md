@@ -110,3 +110,28 @@ E4 未確認のまま完了・成功へ読み替えない
 | `27`–`28` | `STOP <send_state>`（push.py）・`STOP`（commit.py）/ その他の `reason` | `prepare` 後の変更・incoming あり・ゲート不一致・通信中断 | Reload Window | `210` → `990 STOP`（`UNKNOWN`/`UNVERIFIED` は再送禁止、`result.json` 報告） |
 | `29`–`30` | `error:` / `FAIL` / `UNAVAILABLE` / 終了コード `!= 0` | 検証スクリプト不一致またはコマンド失敗（`;` 連結時の終了コード `0` を含む） | — | `400` → `990 STOP`（該当箇所を報告し承認待ち） |
 | `31` | `nra_depth_guard` 停止 | 多段探索の深度上限到達 | — | `500` → `990 STOP`（探索ループ終了） |
+
+## 4. 過去事例（原因を切り分けた記録）
+
+本節は経路ではなく参考記録である。経路（10〜990）と§3の判定は本節で変わらない。
+
+### 事例1　2026-12-03　診断ログの記録を実機の発火と取り違える
+
+| 項目 | 内容 |
+|---|---|
+| 症状 | `.agent_state/hooks/prompt_gate_codex.jsonl` に `UNREADABLE` が12件あり、実機の Codex が動いたように見えた |
+| 実際 | 試験 `tests/test_codex_hook_commands.py` の実行が書いた記録だった |
+| 見分け方 | ①`shape` に `tool_name`・`tool_input` がある（実機の入力は `prompt` を持つ）。②時刻が自分の試験実行と重なる。③1秒間隔の4件が、実行回数ぶん並ぶ |
+| 実機の発火の証拠 | `result: OK` で `prompt_chars` を持つ記録 |
+| 対処 | 診断ログを証拠に使う前に、同じ時刻の自分の試験実行を確認する。試験が実入力（`hello` など）を送ると `OK` が残り、実機の記録と区別できなくなるため、試験は `prompt` のない入力だけを送る |
+| 関連 | 同じ試験が4件失敗していた。hook は読めない入力に承認を出さず `{}` を返す（正しい動き）。試験側が非空の応答を期待していた。修正は試験の `UserPromptSubmit` の分岐のみ |
+
+### 事例2　2026-12-03　apply_patch が承認パスを本文に含むだけで拒否される
+
+| 項目 | 内容 |
+|---|---|
+| 症状 | `承認ファイル（.agent_state/approvals/）はAIが作成・変更しません`。Codex がパッチを適用できず停止した |
+| 原因 | `skills/agents-md-guard/_common.py` の `approval_write_reason` が `command` 欄の全文を検査し、パッチ本文（試験コード）の承認パスにも反応した |
+| 判断 | 合言葉の再入力では解消しない。AI は回避せず停止し、ガード側を直す（Codex の停止は正しい） |
+| 修正 | `488c80e`。`*** Begin Patch` で始まる文字列は、見出し行（`Add File`・`Update File`・`Delete File`・`Move to`）のパスだけを検査する。キー名が `command` 以外のパッチも検査する |
+| 残る制限 | `exec_command` に `apply_patch <<EOF` の形で渡す場合は全文検査のまま（安全側）。見出し行が読めないパッチも全文検査 |

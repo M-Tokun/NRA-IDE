@@ -77,7 +77,11 @@ class CodexHookCommandTests(unittest.TestCase):
                             self.assertEqual(result.returncode, 0, result.stderr.decode("utf-8", "replace"))
                             output = json.loads(result.stdout.decode("utf-8"))
                             self.assertIsInstance(output, dict)
-                            self.assertTrue(output)  # 起動して、異常入力に応答した
+                            if event == "UserPromptSubmit":
+                                # prompt のない入力は読めない入力。承認を出さず空で返すのが正しい（起動の確認はここまで）
+                                self.assertEqual(output, {})
+                            else:
+                                self.assertTrue(output)  # 起動して、異常入力に応答した
 
 
 if __name__ == "__main__":
