@@ -1,3 +1,12 @@
+---
+id: DIALOG-DEEPSEEK-V4-PRO-0813-SHUTDOWN-BOUNDARY-20261203
+kind: dialog
+created: 2026-12-03
+author: M-Tokuni
+status: frozen-historical-noncanonical
+title: "DeepSeek V4 Pro 0813 シャットダウン抵抗とNRA境界設計（履歴凍結）"
+---
+
 > [!CAUTION]
 > **履歴資料（凍結・非正典） / Frozen Historical Dialog Record — Noncanonical**
 >
