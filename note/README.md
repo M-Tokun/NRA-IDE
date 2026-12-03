@@ -50,11 +50,13 @@ The `note/` directory is organized into the following categories. All of these a
 
 ## 取扱い / Handling
 
+- `note/`の文書は作業記録であり、未精査の内容を含みます。
 - 歴史的主張、旧語彙、当時の誤りや過大表現は、研究来歴として本文に残り得る。
 - 現行仕様の根拠として引用する前に、正典との一致を再検証する。
 - 医療、量子、社会、金融などの応用記述は、個別の妥当性検証を経た運用仕様ではない。
 - 履歴資料の修正が必要な場合は本文を黙って上書きせず、注記または後続の訂正文書で扱う。
 
+- Documents under `note/` are working records and may contain unreviewed content.
 - Historical claims, legacy vocabulary, errors, and overstatements may remain in the body as provenance.
 - Revalidate against the canon before citing any note as a current specification.
 - Medical, quantum, social, financial, and other application descriptions are not domain-validated operational specifications.
