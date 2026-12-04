@@ -7,7 +7,7 @@ description: |
   AIの推測や意味に依存しない構造的判定を行う。呼び出し側が各ツール呼び出し前に
   能動的に判定を通す運用を前提とする（既知の限界は §4.3 参照）。
 version: 1.1.0
-author: user
+author: M-Tokuni
 tags: [safety, nra-ide, fail-closed, exploration-control, trajectory-guard]
 ---
 

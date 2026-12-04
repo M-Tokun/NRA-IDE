@@ -2,7 +2,7 @@
 id: REVIEW-DIALOG-OPEN-DYNAMICS-REVIEW-20261116
 kind: review-report
 created: 2026-11-16
-author: AI エージェント（精査・記録担当）
+author: M-Tokuni
 status: 精査完了・解消は条件付き完了（位置付けと正誤の追記を反映・再検証済み。未回答2件、記録のみ6件）
 title: 「NRA-IDE_開いた動的構造式と泥臭い応用式の対照精査および正典v2.5整合報告」精査報告（第一精査・別視点第二精査）
 related:

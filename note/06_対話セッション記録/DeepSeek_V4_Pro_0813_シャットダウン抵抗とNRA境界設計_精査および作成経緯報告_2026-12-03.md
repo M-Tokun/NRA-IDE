@@ -2,7 +2,7 @@
 id: REVIEW-REPORT-DEEPSEEK-V4-SHUTDOWN-BOUNDARY-20261203
 kind: review-report
 created: 2026-12-03
-author: AI エージェント（精査・根拠探索・清書記録担当）
+author: M-Tokuni
 status: 精査完了・解消は条件付き完了（正典準拠清書論文・検証コード・図表3点を新規作成し元対話メモを履歴凍結済み。外部一次PDF生表の一部直接照合のみ未検証として明示保留）
 title: "DeepSeek V4 Pro 0813 シャットダウン抵抗とNRA境界設計：精査・根拠探索・論文作成経緯報告"
 related:
