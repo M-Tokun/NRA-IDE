@@ -10,13 +10,13 @@ title: "NRA-IDE OTA アップデート時の Gate 検証プロセス"
 
 ## Gate Verification Process for OTA (Over-The-Air) Updates
 
-**FILE: NRA-IDE_OTA_Gate_Verification_2026-02-24_v1.md**  
+**FILE: NRA-IDE_OTA_Gate_Verification_2026-02-24_v1.md**
 
-**Author: M-Tokuni / KEN**  
+**Author: M-Tokuni / KEN**
 
-**Version: 0.1**  
+**Version: 0.1**
 
-**Date: 2026-02-24**  
+**Date: 2026-02-24**
 
 **依存文書 / Depends on:** `NRA-IDE_Automotive_Scope_2026-02-24_v2.md`
 
@@ -24,19 +24,19 @@ title: "NRA-IDE OTA アップデート時の Gate 検証プロセス"
 
 ## 0. 本文書の目的 / Purpose
 
-OTA（Over-The-Air）ソフトウェア更新は  
+OTA（Over-The-Air）ソフトウェア更新は
 
-**「更新後に NRA-IDE Gate の保証が存在するか」**  
+**「更新後に NRA-IDE Gate の保証が存在するか」**
 
 を破壊する可能性を持つ唯一の運用操作である。
 
-本文書はその危険を構造的に防ぐための  
+本文書はその危険を構造的に防ぐための
 
 分類・手順・禁止事項・責任記録を定義する。
 
-> **核心原則 / Core Principle**  
+> **核心原則 / Core Principle**
 
-> Gate が動作中に Gate を変更してはならない。  
+> Gate が動作中に Gate を変更してはならない。
 
 > You must not modify a Gate while it is operating.
 
@@ -107,7 +107,7 @@ OTA（Over-The-Air）ソフトウェア更新は
 
 ## 2. 更新対象の分類 / Update Classification
 
-OTA 更新パッケージを以下の4クラスに分類し、  
+OTA 更新パッケージを以下の4クラスに分類し、
 
 クラスに応じた Gate 検証プロセスを適用する。
 
@@ -120,7 +120,7 @@ OTA 更新パッケージを以下の4クラスに分類し、
 | **D** | UI・ログ・通信フォーマットのみの変更 | **なし** | Gate 検証不要 |
 
 
-> **クラス判定責任者：** ソフトウェアアーキテクト（Gate 設計者と兼務不可）  
+> **クラス判定責任者：** ソフトウェアアーキテクト（Gate 設計者と兼務不可）
 
 > **判定記録：** 更新パッケージごとに分類根拠を文書化・保管必須
 
@@ -237,7 +237,7 @@ Step 8: 問題発生時のエスカレーション
 ## 4. 禁止事項 / Prohibitions
 
 
-以下は NRA-IDE の設計原則から導出される OTA における絶対禁止事項である。  
+以下は NRA-IDE の設計原則から導出される OTA における絶対禁止事項である。
 
 いかなる業務上の理由があっても例外を認めない。
 
@@ -296,7 +296,7 @@ Step 8: 問題発生時のエスカレーション
 
 
 
-Gate に関わる更新はすべて以下の記録を残す。  
+Gate に関わる更新はすべて以下の記録を残す。
 
 記録なき更新は「存在しない更新」として扱う。
 
@@ -380,7 +380,7 @@ UI/ログのみ（クラス D）:
 
 
 
-`NRA-IDE_Automotive_Scope_2026-02-24_v2.md` Section 5.3 で示した通り、  
+`NRA-IDE_Automotive_Scope_2026-02-24_v2.md` Section 5.3 で示した通り、
 
 NRA-IDE は ISO 26262 の補完関係にある。OTA においては以下の点が追加で適用される。
 
@@ -490,7 +490,7 @@ OTA で失ってはならないもの:
 
 
 
-*FILE: NRA-IDE_OTA_Gate_Verification_2026-02-24_v1.md*  
+*FILE: NRA-IDE_OTA_Gate_Verification_2026-02-24_v1.md*
 
 *© M-Tokuni — MIT License (非商用・教育・研究目的)*
 

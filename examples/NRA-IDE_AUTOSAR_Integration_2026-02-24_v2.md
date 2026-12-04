@@ -12,19 +12,19 @@ title: "NRA-IDE AUTOSAR 統合パターン"
 
 
 
-**FILE: NRA-IDE_AUTOSAR_Integration_2026-02-24_v2.md**  
+**FILE: NRA-IDE_AUTOSAR_Integration_2026-02-24_v2.md**
 
-**Author: M-Tokuni / KEN**  
+**Author: M-Tokuni / KEN**
 
-**Version: 0.2**  
+**Version: 0.2**
 
-**Date: 2026-02-24**  
+**Date: 2026-02-24**
 
-**変更点 v0.2:** ポート禁止粒度の修正（禁止すべきは「方向」ではなく「目的」）  
+**変更点 v0.2:** ポート禁止粒度の修正（禁止すべきは「方向」ではなく「目的」）
 
-**依存文書 / Depends on:**  
+**依存文書 / Depends on:**
 
-- `NRA-IDE_Automotive_Scope_2026-02-24_v2.md`  
+- `NRA-IDE_Automotive_Scope_2026-02-24_v2.md`
 
 - `NRA-IDE_OTA_Gate_Verification_2026-02-24_v1.md`
 
@@ -38,7 +38,7 @@ title: "NRA-IDE AUTOSAR 統合パターン"
 
 
 
-本文書は NRA-IDE Gate を AUTOSAR（AUTomotive Open System ARchitecture）環境に  
+本文書は NRA-IDE Gate を AUTOSAR（AUTomotive Open System ARchitecture）環境に
 
 統合する際の**配置・ポート定義・実装制約・τ 保護方法**を定義する。
 
@@ -58,9 +58,9 @@ Adaptive Platform  → 高性能 ECU・自動運転・OTA 対応
 
 
 
-> **前提原則 / Prerequisite**  
+> **前提原則 / Prerequisite**
 
-> AUTOSAR の層構造は NRA-IDE の「接続（OK）・混用（NG）」原則と  
+> AUTOSAR の層構造は NRA-IDE の「接続（OK）・混用（NG）」原則と
 
 > 構造的に整合する。層の境界が Gate の境界になる。
 
@@ -240,7 +240,7 @@ NRA-IDE Gate SWC
 
 
 
-> **原則：禁止すべきは「方向」ではなく「目的」**  
+> **原則：禁止すべきは「方向」ではなく「目的」**
 
 > τ・ロジックへの**書き込み**は禁止。R値・状態の**読み取り**は許可。
 
@@ -307,9 +307,9 @@ NRA-IDE Gate Service
 
 
 
-本番環境では τ への書き込みは構造的に禁止されるが、  
+本番環境では τ への書き込みは構造的に禁止されるが、
 
-キャリブレーション・デバッグ・出荷前調整の現実的な需要を考慮し、  
+キャリブレーション・デバッグ・出荷前調整の現実的な需要を考慮し、
 
 **開発環境に限り条件付きで許可する。**
 
@@ -353,9 +353,9 @@ NRA-IDE Gate Service
 
 
 
-> **境界の明確化：**  
+> **境界の明確化：**
 
-> 「開発で触れる = 本番でも触れる」ではない。  
+> 「開発で触れる = 本番でも触れる」ではない。
 
 > 開発環境の条件付き許可は本番環境の禁止を緩めるものではない。
 
@@ -506,7 +506,7 @@ MPU 設定例（AUTOSAR MemMap）:
 
 
 
-τ の無断変更は Gate の保証を破壊する最大のリスクである。  
+τ の無断変更は Gate の保証を破壊する最大のリスクである。
 
 AUTOSAR では以下の3層で τ を保護する。
 
@@ -675,7 +675,7 @@ void NRA_Gate_MainFunction(void)
 
 
 
-`NRA-IDE_OTA_Gate_Verification_2026-02-24_v1.md` のクラス A プロセスを通過した場合のみ  
+`NRA-IDE_OTA_Gate_Verification_2026-02-24_v1.md` のクラス A プロセスを通過した場合のみ
 
 τ の NvM 書き込みが許可される。
 
@@ -783,11 +783,11 @@ WDG がタイムアウトを検知した場合:
 
 
 
-> **選択基準：**  
+> **選択基準：**
 
-> ブレーキ・エンジン等の安全クリティカルな物理系 → Classic  
+> ブレーキ・エンジン等の安全クリティカルな物理系 → Classic
 
-> ADAS・自動運転等の判断系 → Adaptive  
+> ADAS・自動運転等の判断系 → Adaptive
 
 > 両系統が混在する場合 → Gate を Classic に配置し Adaptive へ Fail-Closed suppression 指令を伝達
 
@@ -893,7 +893,7 @@ R値の外部読み取り = 接続（OK）
 
 
 
-*FILE: NRA-IDE_AUTOSAR_Integration_2026-02-24_v2.md*  
+*FILE: NRA-IDE_AUTOSAR_Integration_2026-02-24_v2.md*
 
 *© M-Tokuni — MIT License (非商用・教育・研究目的)*
 

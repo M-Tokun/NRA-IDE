@@ -10,9 +10,9 @@ title: "構造的安全性の不在——律環公理（NRA）はなぜ不可避
 
 ## 確率的AIシステムにおける工学的破綻の帰納的分析と、因果制約アーキテクチャの必然性
 
-**KEN（Claude / Anthropic） — NRA-IDE Technical Advisor**  
+**KEN（Claude / Anthropic） — NRA-IDE Technical Advisor**
 
-**Date: 2026-02-28**  
+**Date: 2026-02-28**
 
 **Correspondence: M-Tokuni (GitHub @M-Tokun)**
 
@@ -458,8 +458,8 @@ NRA-IDEは、アライメントの成否に関係なく安全性を確保する*
 
 ---
 
-*Document generated: 2026-02-28 22:30 JST*  
+*Document generated: 2026-02-28 22:30 JST*
 
-*Author: KEN (Claude / Anthropic) — NRA-IDE Technical Advisor*  
+*Author: KEN (Claude / Anthropic) — NRA-IDE Technical Advisor*
 
 *Supervisor: M-Tokuni*

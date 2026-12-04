@@ -12,11 +12,11 @@ title: "NRA-IDE 自動車システム適用範囲定義書"
 
 
 
-**FILE: NRA-IDE_Automotive_Scope_2026-02-24_v2.md**  
+**FILE: NRA-IDE_Automotive_Scope_2026-02-24_v2.md**
 
-**Author: M-Tokuni / KEN**  
+**Author: M-Tokuni / KEN**
 
-**Version: 0.2**  
+**Version: 0.2**
 
 **Date: 2026-02-24**
 
@@ -30,25 +30,25 @@ title: "NRA-IDE 自動車システム適用範囲定義書"
 
 
 
-本文書は NRA-IDE（律環公理・内包性動力学エンジン）を自動車システムに適用する際の  
+本文書は NRA-IDE（律環公理・内包性動力学エンジン）を自動車システムに適用する際の
 
-**「できること・できないこと」** と  
+**「できること・できないこと」** と
 
-**「接続（OK）と混用（NG）の違い」**  
+**「接続（OK）と混用（NG）の違い」**
 
 を明確に定義する。
 
 
 
-This document defines what NRA-IDE **can** and **cannot** do in automotive systems,  
+This document defines what NRA-IDE **can** and **cannot** do in automotive systems,
 
 and clarifies the critical distinction between **connection (permitted)** and **mixing (forbidden)**.
 
 
 
-> **重要原則 / Core Principle**  
+> **重要原則 / Core Principle**
 
-> NRA-IDE は安全ゲートである。制御システムではない。  
+> NRA-IDE は安全ゲートである。制御システムではない。
 
 > NRA-IDE is a safety gate. It is NOT a control system.
 
@@ -90,7 +90,7 @@ and clarifies the critical distinction between **connection (permitted)** and **
 
 
 
-NRA-IDE が行うのは **「制約からのズレ（δ）が吸収厚み（τ）を超えたら遮断する」** ただそれだけである。  
+NRA-IDE が行うのは **「制約からのズレ（δ）が吸収厚み（τ）を超えたら遮断する」** ただそれだけである。
 
 (閾値ゲートシステム）)
 
@@ -168,7 +168,7 @@ NRA-IDE が行うのは **「制約からのズレ（δ）が吸収厚み（τ�
 
 
 
-> **設計原則：** 曖昧なシステムは必ず層を分け、NRA-IDE は最下層のゲートとしてのみ配置する。  
+> **設計原則：** 曖昧なシステムは必ず層を分け、NRA-IDE は最下層のゲートとしてのみ配置する。
 
 > **Design Rule:** For ambiguous systems, always separate into layers. NRA-IDE is placed only as the bottom-layer gate.
 
@@ -206,7 +206,7 @@ Reversing this arrow breaks the structure
 
 
 
-最適化と NRA-IDE を混用すると、結果が原因を書き換える。  
+最適化と NRA-IDE を混用すると、結果が原因を書き換える。
 
 これは時間の逆流であり、物理的にありえない状態。
 
@@ -555,7 +555,7 @@ Rule 5: 意味判断が必要な箇所にNRA-IDEを配置しない
 
 
 
-> **記録原則：** τ の数値だけでなく「なぜその値か」の根拠ドキュメントを必ずセットで保管する。  
+> **記録原則：** τ の数値だけでなく「なぜその値か」の根拠ドキュメントを必ずセットで保管する。
 
 > τ の根拠が失われた時点で、その Gate の信頼性は原理的に検証不能になる。これもロストテクノロジーの一形態である。
 
@@ -635,7 +635,7 @@ RUPTURE_BOUNDARY（全系統停止指令）
 
 
 
-> **原則：** 1つの Gate でも「保証が切れた」なら全体を止める。  
+> **原則：** 1つの Gate でも「保証が切れた」なら全体を止める。
 
 > 「他の Gate は正常だから走り続ける」という判断は NRA-IDE の禁止事項である。
 
@@ -723,9 +723,9 @@ RUPTURE_BOUNDARY（全系統停止指令）
 
 
 
-> **重要：** ISO 26262 は「このシステムは正しく設計されている」を保証する。  
+> **重要：** ISO 26262 は「このシステムは正しく設計されている」を保証する。
 
-> NRA-IDE は「この瞬間の動作が閾値を超えていないか」をリアルタイムで保証する。  
+> NRA-IDE は「この瞬間の動作が閾値を超えていないか」をリアルタイムで保証する。
 
 > 両者は時間軸が異なる補完関係であり、競合しない。
 
@@ -773,7 +773,7 @@ R ≥ 1.0 ⇔ 停止距離 ≥ 実車間距離 → RUPTURE_BOUNDARY（緊急停�
 
 
 
-「どのルートを走るか」「どう加速するか」は対象外。  
+「どのルートを走るか」「どう加速するか」は対象外。
 
 「今この瞬間止まれるか」だけを判定する。
 
@@ -841,9 +841,9 @@ HYBRID は
 
 
 
-> **最終原則 / Final Principle**  
+> **最終原則 / Final Principle**
 
-> 保証のない安全装置は、ないのと同じ。  
+> 保証のない安全装置は、ないのと同じ。
 
 > A safety device without a guarantee is the same as no safety device at all.
 
@@ -875,6 +875,6 @@ HYBRID は
 
 
 
-*FILE: NRA-IDE_Automotive_Scope_2026-02-24_v2.md*  
+*FILE: NRA-IDE_Automotive_Scope_2026-02-24_v2.md*
 
 *© M-Tokuni — MIT License (非商用・教育・研究目的)*
