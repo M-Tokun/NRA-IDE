@@ -4,6 +4,7 @@ about: Any inquiries about NRA-IDE / NRA-IDE に関する全ての問い合わ�
 title: '[TOPIC] Brief description'
 labels: ''
 assignees: ''
+author: M-Tokuni
 ---
 
 ## Type / 種類

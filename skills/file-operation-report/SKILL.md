@@ -1,6 +1,7 @@
 ---
 name: file-operation-report
 description: 削除・移動・改名・上書き・依頼外コピー・復元の記録と、誤操作検知時の停止・報告。RULES_DETAIL.md 207（40から）と AGENTS.md 66（10から）・§8から呼ばれる。
+author: M-Tokuni
 ---
 
 # ファイル操作の報告

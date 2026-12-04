@@ -1,6 +1,7 @@
 ---
 name: axis-boundary-reasoning
 description: Use when Codex needs to reason under uncertainty, separate estimation from hypothesis, search for evidence within large information sets, identify boundaries across time, conditions, layers, or classifications, or organize reasoning with vertical evidence search and horizontal boundary control.
+author: M-Tokuni
 ---
 
 # Axis Boundary Reasoning

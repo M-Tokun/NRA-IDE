@@ -2,6 +2,7 @@
 id: NOTE-QUANTUM-SESSION-20260321-JP
 kind: record
 created: 2026-03-21
+author: M-Tokuni
 title: NRA-IDEと量子計算・存在の記述方法
 ---
 

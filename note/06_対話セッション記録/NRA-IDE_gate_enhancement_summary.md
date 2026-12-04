@@ -2,6 +2,7 @@
 id: NRA-GATE-REVIEW-20261102
 kind: dialog
 created: 2026-11-02
+author: M-Tokuni
 title: NRA-IDE ゲート強制強化とAIエージェント対応に関する総合まとめ
 ---
 

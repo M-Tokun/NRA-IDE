@@ -2,6 +2,7 @@
 id: PAPER-DFNC-20261022-V3-LOGICAL
 kind: paper
 created: 2026-10-22
+author: M-Tokuni
 title: "非同期量子・古典ハイブリッド計算における境界監督と少数ショットSPSAの論理的成立条件"
 updated: 2026-10-22
 status: hypothesis-logical-reconstruction

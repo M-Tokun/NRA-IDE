@@ -2,6 +2,7 @@
 id: NOTE-SPSA-PRIMER-20261022
 kind: note
 created: 2026-10-22
+author: M-Tokuni
 title: SPSAの基本概要と量子コンピュータでの役割（少数ショット環境を含む）
 status: draft
 evidence: 出典（Spall 1992、Gidi ほか 2023、Periyasamy ほか 2024、Qiskit・PennyLane の資料）は本ファイルの記載のままで、2026-10-22時点では未照合。Spall 1992 の書誌は論文系列（2026-10_SPSA更新権限/）で照合済み

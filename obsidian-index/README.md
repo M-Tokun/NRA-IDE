@@ -2,6 +2,7 @@
 id: INDEX-README-20261022
 kind: doc
 created: 2026-10-22
+author: M-Tokuni
 title: obsidian-index：ID索引（Obsidian Bases）の説明
 status: record
 ---

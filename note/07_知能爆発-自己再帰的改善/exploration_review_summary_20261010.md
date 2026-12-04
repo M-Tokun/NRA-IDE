@@ -2,6 +2,7 @@
 id: EXP-REVIEW-20261010
 kind: review-summary
 created: 2026-10-10
+author: M-Tokuni
 status: continue
 priority: P1
 title: 計算構造を変える可能性の探索 — 総体の纏めと精査結果

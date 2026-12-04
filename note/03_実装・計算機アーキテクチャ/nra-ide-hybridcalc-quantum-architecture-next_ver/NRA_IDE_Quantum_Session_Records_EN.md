@@ -2,6 +2,7 @@
 id: NOTE-QUANTUM-SESSION-20260321-EN
 kind: record
 created: 2026-03-21
+author: M-Tokuni
 title: NRA-IDE and Quantum Computing / Methods for Describing Existence
 ---
 

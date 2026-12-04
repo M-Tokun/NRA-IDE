@@ -2,6 +2,7 @@
 id: DIALOG-OPEN-DYNAMICS-REVIEW-20261116
 kind: dialog
 created: 2026-11-16
+author: M-Tokuni
 title: "NRA-IDE_開いた動的構造式と泥臭い応用式の対照精査および正典v2.5整合報告"
 status: 対話から起こした精査の記録（非正典）。§6・§7 は精査者の提案で未承認。位置付けと正誤を追記（2026-11-16、利用者承認）
 related:

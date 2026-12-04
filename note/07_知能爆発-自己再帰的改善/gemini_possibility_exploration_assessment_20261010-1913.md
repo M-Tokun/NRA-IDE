@@ -2,6 +2,7 @@
 id: EXP-GEMINI-20261010
 kind: exploration-record
 created: 2026-10-10
+author: M-Tokuni
 created_at: "2026-10-10 19:13 JST"
 status: hold
 priority: P1

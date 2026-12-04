@@ -2,6 +2,7 @@
 id: NOTE-AI-CYBERATTACK-20261023
 kind: article
 created: 2026-10-23
+author: M-Tokuni
 title: Microsoftが確認した事実と、まだ証明されていないこと（AIサイバー攻撃の実態）
 ---
 

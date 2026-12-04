@@ -2,6 +2,7 @@
 id: ESSAY-MAINT-20261020
 kind: essay
 created: 2026-10-20
+author: M-Tokuni
 updated: 2026-10-21
 status: draft
 title: AI社会の整備・修理能力と技能継承の断絶

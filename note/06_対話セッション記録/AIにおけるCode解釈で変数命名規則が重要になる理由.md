@@ -2,6 +2,7 @@
 id: DIALOG-NAMING-20260705
 kind: dialog
 created: 2026-07-05
+author: M-Tokuni
 title: "AIにおけるCode解釈で変数命名規則が重要になる理由"
 ---
 
