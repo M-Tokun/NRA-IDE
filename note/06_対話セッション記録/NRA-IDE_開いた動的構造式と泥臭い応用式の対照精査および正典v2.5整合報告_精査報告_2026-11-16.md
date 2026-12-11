@@ -34,7 +34,7 @@ related:
 ## 2. 対象と読んだもの
 
 - 対象報告：`NRA-IDE_開いた動的構造式と泥臭い応用式の対照精査および正典v2.5整合報告.md`
-- 原文2件：`NRA-IDE_開いた動的構造式.MD`、`現実の開放系を記述する「泥臭い応用式」の骨格…構造動力学.MD`
+- 原文2件：`NRA-IDE_開いた動的構造式.md`、`現実の開放系を記述する「泥臭い応用式」の骨格…構造動力学.md`
 - 正典：`theory/AXIOMS.md` v2.5（§2・§4・§4.5・§5〜§11.2・§14〜§16）、`FORMULA.md` v2.2（§0〜§5.2・§7）、`theory/THEORY.md`（基本構造・時間・誤読防止）、`theory/SANDWICH_ARCH.md`（§4・§8.2〜§8.4）、`theory/NRA-IDE_Foundational_Thesis_Bilingual.md`（§6.1）
 - 辞書：`dictionary/NRA-IDE_Dictionary_JP.md`（制約、対象状態、評価状態、他構造）
 - 関連：`nra-core/foundations/開放系_境界接近比の増分分解_論文草案_2026-11-16.md`、`CODEX_CLI_BROWSER_WORKFLOW.md` §4.4〜§4.6・Phase 7

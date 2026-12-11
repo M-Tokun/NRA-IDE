@@ -92,9 +92,16 @@ def main(argv=None) -> int:
     notes: list[str] = []
     owners: dict[str, list[str]] = {}
     with_fm = 0
-    files = [p for p in git("ls-files", "-z", "*.md").decode("utf-8").split("\0") if p]
+    # Scan all tracked files case-insensitively so .MD files are caught by F1 and F5.
+    files = [
+        p
+        for p in git("ls-files", "-z").decode("utf-8").split("\0")
+        if p and p.lower().endswith(".md")
+    ]
 
     for rel in files:
+        if not rel.endswith(".md"):
+            findings.append(f"F1 NON_LOWERCASE_EXT {rel}")
         raw = (ROOT / rel).read_bytes()
         if b"\r" in raw:
             # Judge the committed state; a CRLF working copy over an LF index is only a local note.
@@ -161,7 +168,7 @@ def main(argv=None) -> int:
     for rel in sorted(exempt):
         if rel not in tracked:
             findings.append(f"F5 EXEMPT_MISSING {rel}")
-        elif rel.endswith(".md") and any(rel in p for p in owners.values()):
+        elif rel.lower().endswith(".md") and any(rel in p for p in owners.values()):
             findings.append(f"F5 EXEMPT_HAS_ID {rel}")
     has_id = {p for paths in owners.values() for p in paths}
     for rel in files:

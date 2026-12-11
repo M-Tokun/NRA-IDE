@@ -1,3 +1,11 @@
+---
+id: DIALOG-OPEN-DYNAMIC-STRUCTURAL-EQUATION-20261115
+kind: dialog
+created: 2026-11-15
+author: M-Tokuni
+title: "NRA-IDE 開いた動的構造式（定義骨格・解釈境界 設計案 v0.1）"
+---
+
 # **NRA-IDE 開いた動的構造式**
 
 定義骨格・解釈境界 設計案 v0.1 — 2026年11月15日

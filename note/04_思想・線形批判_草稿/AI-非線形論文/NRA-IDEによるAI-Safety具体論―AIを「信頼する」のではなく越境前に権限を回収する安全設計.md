@@ -1,3 +1,11 @@
+---
+id: PAPER-NRA-IDE-AI-SAFETY-20260801
+kind: paper
+created: 2026-08-01
+author: M-Tokuni
+title: "NRA-IDEによるAI-Safety具体論"
+---
+
 # NRA-IDEによるAI-Safety具体論
 
 ## ――AIを「信頼する」のではなく、越境前に権限を回収する安全設計

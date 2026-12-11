@@ -81,9 +81,14 @@ class IdGateRuleTests(unittest.TestCase):
 
     def test_target_selection(self) -> None:
         self.assertTrue(id_gate.is_target("note/x/y.md", self.policy))
+        self.assertTrue(id_gate.is_target("note/x/y.MD", self.policy))
         self.assertFalse(id_gate.is_target("note/x/y.png", self.policy))
         self.assertFalse(id_gate.is_target("theory/y.md", self.policy))
         self.assertTrue(id_gate.is_target("docs/y.md", self.policy))
+
+    def test_uppercase_md_extension_is_flagged(self) -> None:
+        findings = self.run_rules({"note/a.MD": VALID})
+        self.assertEqual(self.rules(findings), {"NON_LOWERCASE_EXTENSION"})
 
     def test_comment_after_value_is_stripped(self) -> None:
         text = VALID.replace("EXP-TEST-20261022", "EXP-TEST-20261022   # memo")

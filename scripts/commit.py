@@ -24,6 +24,7 @@ from __future__ import annotations
 import argparse
 import datetime
 import json
+import os
 import pathlib
 import subprocess
 import sys
@@ -81,11 +82,24 @@ def _z(raw: bytes) -> list[str]:
 
 def _rel(path: str) -> str:
     """指定パスをリポジトリ相対の / 区切りにする。ルート外は BAD_ARGUMENTS。"""
+    root_res = ROOT.resolve()
     p = pathlib.Path(path)
-    full = (p if p.is_absolute() else ROOT / p).resolve()
-    if ROOT != full and ROOT not in full.parents:
+    candidate = p if p.is_absolute() else root_res / p
+    full = candidate.resolve()
+    if root_res != full and root_res not in full.parents:
         raise Stop("BAD_ARGUMENTS", path)
-    return full.relative_to(ROOT).as_posix()
+    # Windows の resolve() は存在ファイルの大小文字をディスク側へ揃えるため、
+    # 大小文字のみの改名で旧パス（例: .MD）が消えないよう、語彙上のパスから相対化する。
+    lex = pathlib.Path(os.path.normpath(os.path.abspath(str(candidate))))
+    if lex.is_relative_to(root_res):
+        return lex.relative_to(root_res).as_posix()
+    root_parts = root_res.parts
+    lex_parts = lex.parts
+    if len(lex_parts) >= len(root_parts) and [x.lower() for x in lex_parts[: len(root_parts)]] == [
+        x.lower() for x in root_parts
+    ]:
+        return pathlib.PurePosixPath(*lex_parts[len(root_parts) :]).as_posix()
+    return full.relative_to(root_res).as_posix()
 
 
 def collect_fileops(cached_status: bytes) -> list[str]:

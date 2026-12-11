@@ -71,7 +71,11 @@ def load_baseline(path: pathlib.Path | None) -> Baseline:
 
 
 def is_target(path: str, policy: Policy) -> bool:
-    return path.startswith(policy.include_prefixes) and path.endswith(policy.extensions)
+    # Match extensions case-insensitively so uppercase variants (e.g. .MD) cannot bypass the gate.
+    lowered = path.lower()
+    return path.startswith(policy.include_prefixes) and lowered.endswith(
+        tuple(ext.lower() for ext in policy.extensions)
+    )
 
 
 def parse_frontmatter(text: str) -> dict[str, str] | None:
@@ -104,6 +108,14 @@ def check_file(
     baseline: Baseline,
 ) -> tuple[list[Finding], dict[str, str] | None]:
     findings: list[Finding] = []
+    if not path.endswith(policy.extensions):
+        findings.append(
+            Finding(
+                "NON_LOWERCASE_EXTENSION",
+                path,
+                f"extension casing must match policy {policy.extensions}",
+            )
+        )
     frontmatter = parse_frontmatter(text)
     exempt = path in baseline.exempt_paths
     if frontmatter is None:

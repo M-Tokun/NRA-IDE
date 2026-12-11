@@ -199,6 +199,21 @@ class CommitGateTest(unittest.TestCase):
         code, lines = self.run_commit(str(self.repo.parent / "outside.txt"))
         self.assertEqual(lines[-2], "reason: BAD_ARGUMENTS")
 
+    def test_case_only_rename_with_edit_and_report_passes(self):
+        (self.repo / "upper.MD").write_text("# Upper\n\nbody\n", encoding="utf-8")
+        git(self.repo, "add", "upper.MD")
+        git(self.repo, "commit", "-q", "-m", "add upper")
+        git(self.repo, "mv", "upper.MD", "upper.__tmp__.md")
+        git(self.repo, "mv", "upper.__tmp__.md", "upper.md")
+        (self.repo / "upper.md").write_text("---\nid: NOTE-UPPER-20261211\n---\n\n# Upper\n\nbody\n", encoding="utf-8")
+        self.write_report("MOVE NRA-IDE/upper.MD -> NRA-IDE/upper.md")
+        approval.write("commit")
+        code, lines = self.run_commit("upper.MD", "upper.md", "audit/file_operations/r.md")
+        self.assertEqual((code, lines[-1]), (0, "DONE"))
+        tracked = git(self.repo, "ls-files").decode("utf-8").splitlines()
+        self.assertIn("upper.md", tracked)
+        self.assertNotIn("upper.MD", tracked)
+
     def test_last_line_vocabulary(self):
         code, lines = self.run_commit("a.txt")
         self.assertIn(lines[-1], {"STOP", "DONE"})
