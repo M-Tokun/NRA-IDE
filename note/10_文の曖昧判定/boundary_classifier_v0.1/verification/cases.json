@@ -1,0 +1,508 @@
+[
+  {
+    "asof": 2,
+    "fixed": true,
+    "required": [
+      "根拠"
+    ],
+    "finished": [
+      "根拠"
+    ],
+    "due": null,
+    "gaps": [],
+    "name": "未発見",
+    "rows": []
+  },
+  {
+    "asof": 2,
+    "fixed": true,
+    "required": [
+      "根拠"
+    ],
+    "finished": [
+      "根拠"
+    ],
+    "due": null,
+    "gaps": [],
+    "name": "原簿",
+    "rows": [
+      {
+        "id": "P",
+        "known": 1,
+        "fit": true,
+        "origin": "A",
+        "locator": "仮想原簿1行",
+        "side": "+",
+        "reason": "対象一致"
+      }
+    ]
+  },
+  {
+    "asof": 2,
+    "fixed": true,
+    "required": [
+      "根拠"
+    ],
+    "finished": [
+      "根拠"
+    ],
+    "due": null,
+    "gaps": [],
+    "name": "反対記録",
+    "rows": [
+      {
+        "id": "N",
+        "known": 1,
+        "fit": true,
+        "origin": "B",
+        "locator": "仮想監査簿1行",
+        "side": "-",
+        "reason": "同一対象に反対記録"
+      }
+    ]
+  },
+  {
+    "asof": 2,
+    "fixed": true,
+    "required": [
+      "根拠"
+    ],
+    "finished": [
+      "根拠"
+    ],
+    "due": null,
+    "gaps": [],
+    "name": "両立不能",
+    "rows": [
+      {
+        "id": "P",
+        "known": 1,
+        "fit": true,
+        "origin": "A",
+        "locator": "仮想原簿1行",
+        "side": "+",
+        "reason": "対象一致"
+      },
+      {
+        "id": "N",
+        "known": 1,
+        "fit": true,
+        "origin": "B",
+        "locator": "仮想監査簿1行",
+        "side": "-",
+        "reason": "同一対象に反対記録"
+      }
+    ]
+  },
+  {
+    "asof": 2,
+    "fixed": true,
+    "required": [
+      "根拠"
+    ],
+    "finished": [
+      "根拠"
+    ],
+    "due": null,
+    "gaps": [],
+    "name": "逆順",
+    "rows": [
+      {
+        "id": "N",
+        "known": 1,
+        "fit": true,
+        "origin": "B",
+        "locator": "仮想監査簿1行",
+        "side": "-",
+        "reason": "同一対象に反対記録"
+      },
+      {
+        "id": "P",
+        "known": 1,
+        "fit": true,
+        "origin": "A",
+        "locator": "仮想原簿1行",
+        "side": "+",
+        "reason": "対象一致"
+      }
+    ]
+  },
+  {
+    "asof": 2,
+    "fixed": true,
+    "required": [
+      "根拠"
+    ],
+    "finished": [
+      "根拠"
+    ],
+    "due": null,
+    "gaps": [],
+    "name": "転載",
+    "rows": [
+      {
+        "id": "P",
+        "known": 1,
+        "fit": true,
+        "origin": "A",
+        "locator": "仮想原簿1行",
+        "side": "+",
+        "reason": "対象一致"
+      },
+      {
+        "id": "P2",
+        "known": 1,
+        "fit": true,
+        "origin": "A",
+        "locator": "仮想原簿1行",
+        "side": "+",
+        "reason": "対象一致"
+      },
+      {
+        "id": "N",
+        "known": 1,
+        "fit": true,
+        "origin": "B",
+        "locator": "仮想監査簿1行",
+        "side": "-",
+        "reason": "同一対象に反対記録"
+      }
+    ]
+  },
+  {
+    "asof": 2,
+    "fixed": true,
+    "required": [
+      "根拠"
+    ],
+    "finished": [
+      "根拠"
+    ],
+    "due": null,
+    "gaps": [],
+    "name": "未審査反証",
+    "rows": [
+      {
+        "id": "P",
+        "known": 1,
+        "fit": true,
+        "origin": "A",
+        "locator": "仮想原簿1行",
+        "side": "+",
+        "reason": "対象一致"
+      },
+      {
+        "id": "N",
+        "known": 1,
+        "fit": null,
+        "origin": "B",
+        "locator": "仮想監査簿1行",
+        "side": "-",
+        "reason": "同一対象に反対記録"
+      }
+    ]
+  },
+  {
+    "asof": 2,
+    "fixed": true,
+    "required": [
+      "根拠"
+    ],
+    "finished": [],
+    "due": null,
+    "gaps": [],
+    "name": "未完",
+    "rows": [
+      {
+        "id": "P",
+        "known": 1,
+        "fit": true,
+        "origin": "A",
+        "locator": "仮想原簿1行",
+        "side": "+",
+        "reason": "対象一致"
+      }
+    ]
+  },
+  {
+    "asof": 2,
+    "fixed": true,
+    "required": [
+      "根拠"
+    ],
+    "finished": [
+      "根拠"
+    ],
+    "due": null,
+    "gaps": [],
+    "name": "当初",
+    "rows": [
+      {
+        "id": "P",
+        "known": 3,
+        "fit": true,
+        "origin": "A",
+        "locator": "仮想原簿1行",
+        "side": "+",
+        "reason": "対象一致"
+      }
+    ]
+  },
+  {
+    "asof": 3,
+    "fixed": true,
+    "required": [
+      "根拠"
+    ],
+    "finished": [
+      "根拠"
+    ],
+    "due": null,
+    "gaps": [],
+    "name": "後日",
+    "rows": [
+      {
+        "id": "P",
+        "known": 3,
+        "fit": true,
+        "origin": "A",
+        "locator": "仮想原簿1行",
+        "side": "+",
+        "reason": "対象一致"
+      }
+    ]
+  },
+  {
+    "asof": 2,
+    "fixed": true,
+    "required": [
+      "根拠"
+    ],
+    "finished": [
+      "根拠"
+    ],
+    "due": null,
+    "gaps": [],
+    "name": "撤回前",
+    "rows": [
+      {
+        "id": "P",
+        "known": 1,
+        "fit": true,
+        "origin": "A",
+        "locator": "仮想原簿1行",
+        "side": "+",
+        "reason": "対象一致",
+        "withdrawn": 3
+      }
+    ]
+  },
+  {
+    "asof": 3,
+    "fixed": true,
+    "required": [
+      "根拠"
+    ],
+    "finished": [
+      "根拠"
+    ],
+    "due": null,
+    "gaps": [],
+    "name": "撤回後",
+    "rows": [
+      {
+        "id": "P",
+        "known": 1,
+        "fit": true,
+        "origin": "A",
+        "locator": "仮想原簿1行",
+        "side": "+",
+        "reason": "対象一致",
+        "withdrawn": 3
+      }
+    ]
+  },
+  {
+    "asof": 2,
+    "fixed": true,
+    "required": [
+      "根拠"
+    ],
+    "finished": [
+      "根拠"
+    ],
+    "due": 3,
+    "gaps": [],
+    "name": "期限前",
+    "rows": []
+  },
+  {
+    "asof": 2,
+    "fixed": true,
+    "required": [
+      "根拠"
+    ],
+    "finished": [
+      "根拠"
+    ],
+    "due": 3,
+    "gaps": [],
+    "name": "早期完了",
+    "rows": [
+      {
+        "id": "P",
+        "known": 1,
+        "fit": true,
+        "origin": "A",
+        "locator": "仮想原簿1行",
+        "side": "+",
+        "reason": "対象一致"
+      }
+    ]
+  },
+  {
+    "asof": 2,
+    "fixed": true,
+    "required": [
+      "根拠"
+    ],
+    "finished": [
+      "根拠"
+    ],
+    "due": 2,
+    "gaps": [
+      "完了時刻未取得"
+    ],
+    "name": "期限到来",
+    "rows": []
+  },
+  {
+    "asof": 2,
+    "fixed": true,
+    "required": [
+      "根拠"
+    ],
+    "finished": [
+      "根拠"
+    ],
+    "due": null,
+    "gaps": [],
+    "name": "対象外",
+    "rows": [
+      {
+        "id": "P",
+        "known": 1,
+        "fit": false,
+        "origin": "A",
+        "locator": "仮想原簿1行",
+        "side": "+",
+        "reason": "別年度"
+      }
+    ]
+  },
+  {
+    "asof": 2,
+    "fixed": false,
+    "required": [
+      "根拠"
+    ],
+    "finished": [
+      "根拠"
+    ],
+    "due": null,
+    "gaps": [],
+    "name": "命題不定",
+    "rows": [
+      {
+        "id": "P",
+        "known": 1,
+        "fit": true,
+        "origin": "A",
+        "locator": "仮想原簿1行",
+        "side": "+",
+        "reason": "対象一致"
+      }
+    ]
+  },
+  {
+    "asof": 2,
+    "fixed": true,
+    "required": [
+      "時刻"
+    ],
+    "finished": [
+      "時刻"
+    ],
+    "due": null,
+    "gaps": [],
+    "name": "根拠検査欠落",
+    "rows": [
+      {
+        "id": "P",
+        "known": 1,
+        "fit": true,
+        "origin": "A",
+        "locator": "仮想原簿1行",
+        "side": "+",
+        "reason": "対象一致"
+      }
+    ]
+  },
+  {
+    "asof": 2,
+    "fixed": true,
+    "required": [
+      "根拠"
+    ],
+    "finished": [
+      "根拠"
+    ],
+    "due": null,
+    "gaps": [],
+    "name": "出典位置なし",
+    "rows": [
+      {
+        "id": "P",
+        "known": 1,
+        "fit": true,
+        "origin": "A",
+        "locator": "",
+        "side": "+",
+        "reason": "対象一致"
+      }
+    ]
+  },
+  {
+    "asof": 2,
+    "fixed": true,
+    "required": [
+      "根拠"
+    ],
+    "finished": [
+      "根拠"
+    ],
+    "due": null,
+    "gaps": [],
+    "name": "除外理由なし",
+    "rows": [
+      {
+        "id": "P",
+        "known": 1,
+        "fit": true,
+        "origin": "A",
+        "locator": "仮想原簿1行",
+        "side": "+",
+        "reason": "対象一致"
+      },
+      {
+        "id": "N",
+        "known": 1,
+        "fit": false,
+        "origin": "B",
+        "locator": "仮想監査簿1行",
+        "side": "-",
+        "reason": ""
+      }
+    ]
+  }
+]

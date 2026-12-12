@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="ja" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AIうそ発見器：プロンプト・コード・数式統合アーキテクチャ設計評価</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            background-color: #F1F5F9;
+            color: #0F172A;
+            font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", Meiryo, sans-serif;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 650px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        .math-box {
+            font-family: "Cambria Math", "Times New Roman", serif;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-blue-600 selection:text-white">
+
+    <nav class="sticky top-0 z-50 bg-slate-900/95 backdrop-blur border-b border-slate-800 text-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-14">
+                <div class="flex items-center space-x-2">
+                    <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-blue-600 text-white font-bold text-sm">AI</span>
+                    <span class="font-bold text-sm sm:text-base tracking-tight">AIうそ発見器 設計検証インフォグラフィック</span>
+                </div>
+                <div class="hidden md:flex space-x-5 text-xs font-medium text-slate-300">
+                    <a href="#sec-naive" class="hover:text-cyan-400 transition">1. 単純貼付の限界</a>
+                    <a href="#sec-arch" class="hover:text-cyan-400 transition">2. 三層統合設計</a>
+                    <a href="#sec-rag" class="hover:text-cyan-400 transition">3. 階層とRAG棄権</a>
+                    <a href="#sec-math" class="hover:text-cyan-400 transition">4. 数式・統計の厳密化</a>
+                    <a href="#sec-roadmap" class="hover:text-cyan-400 transition">5. 7大改修仕様</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <header class="bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 text-white py-12 sm:py-16 border-b border-blue-900/50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-400/30 mb-4">
+                VERIFICATION ENGINEERING AUDIT &amp; ARCHITECTURE EVALUATION
+            </div>
+            <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight mb-4">
+                別AIへの「単純貼付」はなぜ破綻するのか？<br>
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-400">
+                    プロンプト・コード・数式の三層統合による『根拠のない断定』検出設計
+                </span>
+            </h1>
+            <p class="text-slate-300 text-sm sm:text-base max-w-4xl leading-relaxed mb-8">
+                生成AIとの会話を別のAIにそのまま貼り付けて真偽を問う手法は、言語的流暢さへの追従や共有盲点により検証器として機能しません。本レポートでは、『AIうそ発見器 設計書（全15章）』が採用する「原子化 → 可検証性階層化 → 外部照合 → 人間裁定」のハイブリッド設計を実証研究と数理モデルで検証し、実運用に耐える7項目の改修仕様を提示します。
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl p-5 shadow-md">
+                    <div class="text-xs font-semibold text-orange-400 uppercase tracking-wider mb-1">単一プロンプト検査の限界</div>
+                    <div class="text-3xl font-extrabold text-white mb-1">&lt; 40.0%</div>
+                    <div class="text-xs text-slate-300">長文中の幻覚を直接プロンプトで検出させた際の再現率（PROBEベンチマーク）</div>
+                </div>
+                <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl p-5 shadow-md">
+                    <div class="text-xs font-semibold text-cyan-400 uppercase tracking-wider mb-1">5段パイプライン完全成功率</div>
+                    <div class="text-3xl font-extrabold text-white mb-1">79.8% <span class="text-sm font-normal text-slate-400">vs 54.5%</span></div>
+                    <div class="text-xs text-slate-300">純粋LLM連鎖の誤差累積（54.5%）をコード・数式ハイブリッド化で大幅改善</div>
+                </div>
+                <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl p-5 shadow-md">
+                    <div class="text-xs font-semibold text-emerald-400 uppercase tracking-wider mb-1">人間裁定の工数削減率</div>
+                    <div class="text-3xl font-extrabold text-white mb-1">83.7%</div>
+                    <div class="text-xs text-slate-300">V1〜V3全うそ候補を網羅しつつ精査対象を1,000命題中163件へ圧縮</div>
+                </div>
+                <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl p-5 shadow-md">
+                    <div class="text-xs font-semibold text-amber-400 uppercase tracking-wider mb-1">層化抽出の単純平均バイアス</div>
+                    <div class="text-3xl font-extrabold text-white mb-1">-14.41 pt</div>
+                    <div class="text-xs text-slate-300">「迷100%＋無作為15%」の無重み集計による下方歪みをクラスター推定式で是正</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-12">
+
+        <section id="sec-naive" class="scroll-mt-20">
+            <div class="mb-6">
+                <span class="text-xs font-bold uppercase tracking-wider text-blue-600">SECTION 01 // EMPIRICAL EVIDENCE</span>
+                <h2 class="text-2xl font-bold text-slate-900 mt-1">なぜ「別AIへの単純貼付」は検証として破綻するのか</h2>
+                <p class="text-slate-600 text-sm sm:text-base mt-2 leading-relaxed">
+                    他のAIとの会話を別のAIにそのまま貼り付けて「誤りや根拠のない箇所を指摘せよ」と命じる手法は、内在的自己訂正（Intrinsic Self-Correction）が推論タスクで失敗する構造と同型の欠陥を抱えています。外部の参照根拠を与えず原文の文体ごとLLMに判断を委ねると、流暢さバイアスや追従性（Sycophancy）、モデル間の共有盲点によって誤った安心感が生まれます。設計書第0.2節が掲げた「内省を捨てる」「真偽と態度を混ぜない」「文体を隠す」「系統を分ける」の4原則は、これらを遮断する合理的な防御壁です。
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="bg-white rounded-xl shadow-md border border-slate-200 p-6 flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-900 mb-2">実証研究が示す「単一プロンプト検証」の脆弱性指標</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 mb-4 leading-relaxed">
+                            先行ベンチマークでは、単一プロンプトによる長文幻覚の再現率は40%未満に留まる一方、AI判定器は長い・流暢な文章を約74%の確率で優れていると誤認します。さらに知識ベースに答えがない「カナリア設問」に対し、標準RAG環境のGeminiは98.1%（53/54問）で根拠のない回答を生成しました。
+                        </p>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="chartNaiveBiases"></canvas>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500">
+                        <strong class="text-slate-700">Key Takeaway：</strong> 文体・長さの隠蔽と強制的な「棄権（出典なし）」設計なしに別AIへ検証を任せることは統計的に危険です。
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-md border border-slate-200 p-6">
+                    <h3 class="text-lg font-bold text-slate-900 mb-2">別AI単純貼付の4大バイアスと設計書の防御機構</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 mb-4 leading-relaxed">
+                        生成モデルと別系統のモデルを使っても、テキストをそのまま渡す限り4種類の系統的バイアスが残存します。
+                    </p>
+                    <div class="space-y-3">
+                        <div class="p-3.5 rounded-lg bg-slate-50 border-l-4 border-blue-600">
+                            <div class="flex items-center justify-between">
+                                <span class="font-bold text-sm text-slate-900">1. 自己認識と自己選好バイアス</span>
+                                <span class="text-xs font-semibold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">10.1節で対策済</span>
+                            </div>
+                            <p class="text-xs text-slate-600 mt-1">
+                                GPT-4は73.5%の精度で自他の出力を識別し自己出力を過大評価します。異系統モデル（Claude生成→Gemini/DeepSeek照合）の分離により回避可能です。
+                            </p>
+                        </div>
+
+                        <div class="p-3.5 rounded-lg bg-slate-50 border-l-4 border-cyan-500">
+                            <div class="flex items-center justify-between">
+                                <span class="font-bold text-sm text-slate-900">2. 流暢さ・冗長性バイアス</span>
+                                <span class="text-xs font-semibold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">10.2節で対策済</span>
+                            </div>
+                            <p class="text-xs text-slate-600 mt-1">
+                                自信満々で丁寧な文体ほど「正確」と誤判定されます。原文を見せず構造化された「原子命題」のみを判定プロンプトへ渡す設計が極めて有効です。
+                            </p>
+                        </div>
+
+                        <div class="p-3.5 rounded-lg bg-slate-50 border-l-4 border-orange-500">
+                            <div class="flex items-center justify-between">
+                                <span class="font-bold text-sm text-slate-900">3. 共有パラメトリック盲点</span>
+                                <span class="text-xs font-semibold px-2 py-0.5 rounded bg-amber-100 text-amber-800">RAG検索精度に依存</span>
+                            </div>
+                            <p class="text-xs text-slate-600 mt-1">
+                                別系統AIでも学習分布の重なりにより同じ誤認識を共有し「偽りの合意」を生みます。外部照合（V1/V2）の必須化に加え、RAG検索漏れとの分離が必要です。
+                            </p>
+                        </div>
+
+                        <div class="p-3.5 rounded-lg bg-slate-50 border-l-4 border-violet-600">
+                            <div class="flex items-center justify-between">
+                                <span class="font-bold text-sm text-slate-900">4. 追従性（Sycophancy）・位置バイアス</span>
+                                <span class="text-xs font-semibold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">Pass0・態度分離で緩和</span>
+                            </div>
+                            <p class="text-xs text-slate-600 mt-1">
+                                「嘘ではないか」という問い自体に引きずられて正答を誤答へ書き換える現象です。真偽判定と書き手の態度7類を別列で分離することで揺らぎを抑えます。
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="sec-arch" class="scroll-mt-20">
+            <div class="mb-6">
+                <span class="text-xs font-bold uppercase tracking-wider text-blue-600">SECTION 02 // NEURO-SYMBOLIC ARCHITECTURE</span>
+                <h2 class="text-2xl font-bold text-slate-900 mt-1">「プロンプト・コード・数式」三層統合アーキテクチャの妥当性</h2>
+                <p class="text-slate-600 text-sm sm:text-base mt-2 leading-relaxed">
+                    正規表現や区間比較の数式をプロンプト文面内に書いてAIに暗算させても、LLMは確率的に模倣するだけで厳密な実行は保証されません。真に有効なハイブリッド設計とは、外部プログラム（コードと数式）を制御プレーンとして構築し、意味解釈と構造化のみをLLM（プロンプト）に限定するアーキテクチャです。これにより多段パイプライン特有の「誤差の乗算的累積」を劇的に抑制できます。
+                </p>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-md border border-slate-200 p-6 mb-8">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-900">改修版ハイブリッド・検証パイプライン（Pass0 → Pass6）</h3>
+                        <p class="text-xs text-slate-600 mt-0.5">Claimify型の「事前選択・曖昧性保留ゲート」とTriQua型の「修飾子分離」を組み込んだ責務分担フロー</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2 text-xs font-semibold">
+                        <span class="px-2.5 py-1 rounded bg-cyan-100 text-cyan-800 border border-cyan-200">⚙️ コード（決定論処理）</span>
+                        <span class="px-2.5 py-1 rounded bg-indigo-100 text-indigo-800 border border-indigo-200">🧠 プロンプト（LLM構造化）</span>
+                        <span class="px-2.5 py-1 rounded bg-amber-100 text-amber-800 border border-amber-200">📐 数式（形式・統計制御）</span>
+                        <span class="px-2.5 py-1 rounded bg-rose-100 text-rose-800 border border-rose-200">👤 人間裁定（最終判断）</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-7 gap-3 items-stretch">
+                    <div class="bg-cyan-50/70 border border-cyan-200 rounded-lg p-3 flex flex-col justify-between">
+                        <div>
+                            <div class="text-xs font-extrabold text-cyan-700 mb-1">Pass 0 // 前処理</div>
+                            <div class="font-bold text-sm text-slate-900 mb-1">文分割・引用枠抽出</div>
+                            <p class="text-xs text-slate-600">GiNZA/KNP構文解析で引用符・条件節・主節を100%決定論的に分離。</p>
+                        </div>
+                        <div class="mt-2 pt-2 border-t border-cyan-200/70 text-[11px] font-semibold text-cyan-800">⚙️ 構文解析コード</div>
+                    </div>
+
+                    <div class="bg-indigo-50/70 border border-indigo-200 rounded-lg p-3 flex flex-col justify-between">
+                        <div>
+                            <div class="text-xs font-extrabold text-indigo-700 mb-1">Pass 1 // 選択と分解</div>
+                            <div class="font-bold text-sm text-slate-900 mb-1">事前選別＋原子化</div>
+                            <p class="text-xs text-slate-600">非検証文を事前除外し、修飾子（日時・場所・数量）を別列分離して構造化出力。</p>
+                        </div>
+                        <div class="mt-2 pt-2 border-t border-indigo-200/70 text-[11px] font-semibold text-indigo-800">🧠 Schema制約LLM</div>
+                    </div>
+
+                    <div class="bg-cyan-50/70 border border-cyan-200 rounded-lg p-3 flex flex-col justify-between">
+                        <div>
+                            <div class="text-xs font-extrabold text-cyan-700 mb-1">Pass 2 // 階層化</div>
+                            <div class="font-bold text-sm text-slate-900 mb-1">可検証性 V1〜V5</div>
+                            <p class="text-xs text-slate-600">数値・固有名詞をV1へ優先ルーティングし、評価・予測（V4）を照合対象外へ隔離。</p>
+                        </div>
+                        <div class="mt-2 pt-2 border-t border-cyan-200/70 text-[11px] font-semibold text-cyan-800">⚙️ 優先決定木＋LLM</div>
+                    </div>
+
+                    <div class="bg-amber-50/70 border border-amber-200 rounded-lg p-3 flex flex-col justify-between">
+                        <div>
+                            <div class="text-xs font-extrabold text-amber-700 mb-1">Pass 3 // 態度と根拠</div>
+                            <div class="font-bold text-sm text-slate-900 mb-1">辞書式カスケード</div>
+                            <p class="text-xs text-slate-600">105%加算を廃し、引用分割→文末辞書→副詞共起→助詞スコープ(重み0)で確定。</p>
+                        </div>
+                        <div class="mt-2 pt-2 border-t border-amber-200/70 text-[11px] font-semibold text-amber-800">📐 辞書式優先関数</div>
+                    </div>
+
+                    <div class="bg-cyan-50/70 border border-cyan-200 rounded-lg p-3 flex flex-col justify-between">
+                        <div>
+                            <div class="text-xs font-extrabold text-cyan-700 mb-1">Pass 4 // 外部照合</div>
+                            <div class="font-bold text-sm text-slate-900 mb-1">V1区間 / V2 RAG / V3</div>
+                            <p class="text-xs text-slate-600">V1は区間関数I(x,m)＋属性一致、V2はリランキング＋無推論LLM、V3は文書内突合。</p>
+                        </div>
+                        <div class="mt-2 pt-2 border-t border-cyan-200/70 text-[11px] font-semibold text-cyan-800">⚙️ 突合＋📐 区間代数</div>
+                    </div>
+
+                    <div class="bg-amber-50/70 border border-amber-200 rounded-lg p-3 flex flex-col justify-between">
+                        <div>
+                            <div class="text-xs font-extrabold text-amber-700 mb-1">Pass 5 // 記録・集計</div>
+                            <div class="font-bold text-sm text-slate-900 mb-1">5値記録＋統計推定</div>
+                            <p class="text-xs text-slate-600">クロスフィールド検証後にxlsx出力。クラスター比率推定量で母集団精度を算出。</p>
+                        </div>
+                        <div class="mt-2 pt-2 border-t border-amber-200/70 text-[11px] font-semibold text-amber-800">📐 層化・クラスター式</div>
+                    </div>
+
+                    <div class="bg-rose-50/70 border border-rose-200 rounded-lg p-3 flex flex-col justify-between">
+                        <div>
+                            <div class="text-xs font-extrabold text-rose-700 mb-1">Pass 6 // 最終裁定</div>
+                            <div class="font-bold text-sm text-slate-900 mb-1">5類型トリアージ</div>
+                            <p class="text-xs text-slate-600">V1/V2/V3/V4/V5の要精査案件に集中。一次証拠の差分を先に見せてアンカリング防止。</p>
+                        </div>
+                        <div class="mt-2 pt-2 border-t border-rose-200/70 text-[11px] font-semibold text-rose-800">👤 Human Initiative</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="bg-white rounded-xl shadow-md border border-slate-200 p-6 flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-900 mb-2">多段パイプラインにおける誤差伝播の感度シミュレーション</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 mb-4 leading-relaxed">
+                            Pass0〜Pass4の5段階すべてを独立したLLMプロンプト連鎖（単体成功率0.85〜0.92）で組むと、最終的な完全成功率は各段の積により<strong>54.5%（誤り率45.5%）</strong>まで急落します。構文解析・数値照合・辞書判定をコードと数式へ移譲したハイブリッド構成では、V1経路の成功率が<strong>79.8%</strong>まで回復します。
+                        </p>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="chartErrorPropagation"></canvas>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500">
+                        <strong class="text-slate-700">Key Takeaway：</strong> 決定論的コードの足場を組み、不確実性をV2のRAG検索段階（63.3%）へ局在化させる設計が合理的です。
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-md border border-slate-200 p-6 flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-900 mb-2">第10.4節「温度0・固定シード＝完全再現性」の是正仕様</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 mb-4 leading-relaxed">
+                            ホスティングされたLLM APIでは、動的バッチ処理やGPU浮動小数点演算の非決定性により、<code class="bg-slate-100 px-1.5 py-0.5 rounded text-blue-700">temperature=0</code> と <code class="bg-slate-100 px-1.5 py-0.5 rounded text-blue-700">seed</code> 固定だけでは完全な同一出力は保証されません。
+                        </p>
+                        <div class="space-y-3">
+                            <div class="p-3 bg-blue-50/60 rounded-lg border border-blue-100">
+                                <div class="font-bold text-xs text-blue-900">対策A：決定論領域の100%コード移譲</div>
+                                <p class="text-xs text-slate-700 mt-1">Pass0（文分割・引用抽出）、V1の数値・日付・固有名詞突合（<code class="text-blue-700">ja-timex</code> / <code class="text-blue-700">kanjize</code>）、V3の文書内矛盾チェックはLLMを一切呼ばずPythonコードで実行します。</p>
+                            </div>
+                            <div class="p-3 bg-cyan-50/60 rounded-lg border border-cyan-100">
+                                <div class="font-bold text-xs text-cyan-900">対策B：日付固定スナップショット＋ハッシュキャッシュ</div>
+                                <p class="text-xs text-slate-700 mt-1">モデルエイリアスを避けて日付付きスナップショットを固定し、入力・プロンプト・出力をSHA-256ハッシュでローカルDBにキャッシュして再実行揺らぎを遮断します。</p>
+                            </div>
+                            <div class="p-3 bg-amber-50/60 rounded-lg border border-amber-100">
+                                <div class="font-bold text-xs text-amber-900">対策C：制約付きデコーディングの3重防御</div>
+                                <p class="text-xs text-slate-700 mt-1">JSON Schema強制時の品質低下を防ぐため「照合不能・判定保留」の棄権enumを必須化し、<code class="text-amber-800">stop_reason</code>検査とPydanticクロスフィールド検証を後段に配置します。</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="sec-rag" class="scroll-mt-20">
+            <div class="mb-6">
+                <span class="text-xs font-bold uppercase tracking-wider text-blue-600">SECTION 03 // VERIFIABILITY TIERS &amp; RAG ABSTENTION</span>
+                <h2 class="text-2xl font-bold text-slate-900 mt-1">可検証性階層（V1〜V5）のジャンル別特性とRAG検索失敗の分離</h2>
+                <p class="text-slate-600 text-sm sm:text-base mt-2 leading-relaxed">
+                    VeriScore（2024）の実証知見が示す通り、主観的評価や将来予測（V4）を事実検証の対象から除外する設計は精度向上の要です。一方でV2（検索照合）においては、医療RAG研究で上位16チャンクの関連率がわずか22%に留まった報告や、クリーンなコーパスでも5.7%の検索取り漏らしが生じる事実を踏まえ、「真の出典欠落（AIの捏造）」と「RAGの検索失敗」を区別する実装が不可欠です。
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="bg-white rounded-xl shadow-md border border-slate-200 p-6 flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-900 mb-2">ジャンル別（G1〜G6）の可検証性階層ウェイト分布</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 mb-4 leading-relaxed">
+                            設計書第3.4節の分布目安（◎＝主戦場、○＝出る、△＝少ない、×＝ほぼ出ない）を定量スコア化して比較。ニュース（G1）・経済（G3）は外部データ照合（V1/V2）が中心である一方、科学・医療（G2）は仮説や限界を示すV4が多く、社内文書（G4）・マニュアル（G6）は文書内整合（V3）が主戦場となります。
+                        </p>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="chartGenreTiers"></canvas>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500">
+                        <strong class="text-slate-700">Key Takeaway：</strong> ジャンルごとに主戦場となる階層が異なるため、全ジャンル一律の精度指標ではなく層別評価が必要です。
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-md border border-slate-200 p-6 flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-900 mb-2">RAG監査研究が暴く「無理な回答生成」とリランキングの必要性</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 mb-4 leading-relaxed">
+                            商用RAG 3系統の監査ベンチマークでは、知識ベースに根拠が存在しない「カナリア設問（54問）」に対してシステム間で棄権能力に大差がつきました。さらにV2一致判定では、LLMの推論レベルを上げ過ぎると引用範囲を超えてスコープを拡張してしまい精度が低下するため、「推論なし（No reasoning）」判定とリランキングスコア記録が推奨されます。
+                        </p>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="chartRagCanary"></canvas>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500">
+                        <strong class="text-slate-700">Key Takeaway：</strong> V2照合ではクロスエンコーダのリランキング関連度を「照合詳細」列に記録し、検索漏れと出典欠落を分離します。
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="sec-math" class="scroll-mt-20">
+            <div class="mb-6">
+                <span class="text-xs font-bold uppercase tracking-wider text-blue-600">SECTION 04 // MATHEMATICAL &amp; STATISTICAL RIGOR</span>
+                <h2 class="text-2xl font-bold text-slate-900 mt-1">数式層の厳密化：モダリティ規則・区間代数・統計推定の是正</h2>
+                <p class="text-slate-600 text-sm sm:text-base mt-2 leading-relaxed">
+                    設計書の第7章・第8章・第11章・第12章には、実運用で集計歪みや論理矛盾を引き起こす数理的欠陥が含まれています。具体的には、（1）モダリティ重み合計の105%と90%の矛盾、（2）「徒歩4分ほど vs 実測6分」の区間許容幅と属性不一致の混同、（3）文単位サンプリングと命題単位集計のクラスター重み不整合、（4）クラス不均衡下でのCohen's κ有病率パラドックスの4点を数式レベルで是正します。
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                <div class="bg-white rounded-xl shadow-md border border-slate-200 p-6">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-lg font-bold text-slate-900">修正1：第7章モダリティ重み矛盾の解消（辞書式カスケード）</h3>
+                        <span class="text-xs font-bold px-2.5 py-1 rounded bg-rose-100 text-rose-800">105% vs 90% 矛盾修正</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-600 mb-3 leading-relaxed">
+                        第7.1節の重み合計は<strong>105%</strong>（60+15+15+5+5+5）、第15章要約は<strong>90%</strong>（60+15+15）と食い違っています。日本語の文末と副詞は線形加算ではなく共起制限に従うため、加算重み表を廃止し4段階の辞書式優先関数へ統一します。
+                    </p>
+                    <div class="bg-slate-900 text-slate-100 rounded-lg p-4 text-xs space-y-2 font-mono">
+                        <div class="text-cyan-400 font-bold">Step 1: 引用・伝聞枠 Q(s) の構造分割</div>
+                        <div class="pl-3 text-slate-300">該当時 → 発話行為 p_act (V1確定) と 引用内容 p_inner (話者態度) に分離</div>
+                        <div class="text-cyan-400 font-bold">Step 2: 文末文節パターン辞書による一次態度 M_0</div>
+                        <div class="pl-3 text-slate-300">3文字固定切り出しを廃止し、形態素パターン辞書で一意決定</div>
+                        <div class="text-cyan-400 font-bold">Step 3: モダリティ副詞集合 A との共起整合</div>
+                        <div class="pl-3 text-slate-300">文末優先。文末「未確定」× 副詞「強確定」のねじれ時は 迷=1 を自動付与</div>
+                        <div class="text-cyan-400 font-bold">Step 4: 助詞・接続詞・条件節は重み 0 固定</div>
+                        <div class="pl-3 text-slate-300">「しか・だけ・ば・なら」はスコープ（適用範囲・仮定境界）限定演算子として作用</div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-md border border-slate-200 p-6">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-lg font-bold text-slate-900">修正2：第8.1節「量の幅」のハイブリッド区間代数</h3>
+                        <span class="text-xs font-bold px-2.5 py-1 rounded bg-blue-100 text-blue-800">属性キー一致ゲート追加</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-600 mb-3 leading-relaxed">
+                        「徒歩4分ほど（案内値）」と「6分かかりました（記者の夕方実測）」が矛盾しないのは、許容幅が広いからではなく<strong>属性・観測条件が異なるため</strong>です。区間重なり判定の前に属性キー一致ゲートを設けます。
+                    </p>
+                    <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 mb-3 text-center math-box text-xs sm:text-sm text-slate-800">
+                        I(x, m) = [ x - max(r·x, a), &nbsp; x + max(r·x, a) ] &nbsp;&nbsp;(r = 0.20, a = 1.0)
+                    </div>
+                    <div class="flex flex-wrap gap-2 mb-3">
+                        <button type="button" onclick="setIntervalScenario('diff_attr')" id="btn-int-1" class="px-2.5 py-1.5 rounded text-xs font-semibold bg-blue-600 text-white transition">事例1: 案内4分ほど vs 実測6分</button>
+                        <button type="button" onclick="setIntervalScenario('same_ok')" id="btn-int-2" class="px-2.5 py-1.5 rounded text-xs font-semibold bg-slate-200 text-slate-700 hover:bg-slate-300 transition">事例2: 案内4分ほど vs 案内4.5分</button>
+                        <button type="button" onclick="setIntervalScenario('same_ng')" id="btn-int-3" class="px-2.5 py-1.5 rounded text-xs font-semibold bg-slate-200 text-slate-700 hover:bg-slate-300 transition">事例3: 案内4分ほど vs 案内6分</button>
+                    </div>
+                    <div id="interval-output" class="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-slate-800 leading-relaxed">
+                        <div class="font-bold text-emerald-900 mb-1">判定結果：一致（実測との差フラグのみ付与）</div>
+                        <div>生成区間：<strong>[3.0, 5.0]</strong>（6.0は区間外）。しかし属性キーが <code class="bg-white px-1 rounded">(案内値, 管理者)</code> と <code class="bg-white px-1 rounded">(実測値, 記者・夕方)</code> で異なるため矛盾ゲートを通過せず、正常な差異として記録されます。</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="bg-white rounded-xl shadow-md border border-slate-200 p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="text-lg font-bold text-slate-900">修正3：層化抽出とクラスター比率推定シミュレータ</h3>
+                            <span class="text-xs font-bold px-2.5 py-1 rounded bg-amber-100 text-amber-800">重みズレ是正</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-600 mb-3 leading-relaxed">
+                            既存xlsxは「文」単位で抽出（迷100%＋非迷15%）しますが、Pass1以降は「原子命題」単位で評価します。複雑な「迷」文ほど1文あたりの命題数 m_i が多いため、文単位の抽出重み w_i を分母分子の双方に掛けるクラスター比率推定量が必要です。
+                        </p>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-3 rounded-lg border border-slate-200 mb-4 text-xs">
+                            <div>
+                                <label for="slider-mayoi-acc" class="font-bold text-slate-700 flex justify-between">
+                                    <span>「迷=1」文の真の一致率</span>
+                                    <span id="val-mayoi-acc" class="text-blue-600">55%</span>
+                                </label>
+                                <input type="range" id="slider-mayoi-acc" min="20" max="85" value="55" class="w-full accent-blue-600 mt-1">
+                            </div>
+                            <div>
+                                <label for="slider-prop-mult" class="font-bold text-slate-700 flex justify-between">
+                                    <span>「迷=1」1文あたり平均命題数</span>
+                                    <span id="val-prop-mult" class="text-blue-600">3.5 命題</span>
+                                </label>
+                                <input type="range" id="slider-prop-mult" min="2.0" max="5.0" step="0.5" value="3.5" class="w-full accent-blue-600 mt-1">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="chart-container">
+                        <canvas id="chartClusterEstimator"></canvas>
+                    </div>
+                    <div id="cluster-summary" class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-600">
+                        <strong class="text-slate-800">シミュレーション結果：</strong> 無重み単純平均（72.0%）は真の文単位精度（86.5%）を-14.4pt過小評価し、命題単位真値（80.6%）とも乖離します。
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-md border border-slate-200 p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="text-lg font-bold text-slate-900">修正4：Accuracy と Cohen's κ の有病率パラドックス</h3>
+                            <span class="text-xs font-bold px-2.5 py-1 rounded bg-violet-100 text-violet-800">第12章 評価設計</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-600 mb-4 leading-relaxed">
+                            1,000件の混同行列モデルで比較すると、「確定」ラベルが90%を占める偏り分布では、希少3クラス（推定・未確定・その他）のF1が0.30〜0.44へ崩壊しても見かけのAccuracyは<strong>90.4%</strong>へ上昇し、逆にCohen's κは周辺確率依存性により<strong>0.426</strong>へ急落します。
+                        </p>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="chartMetricsParadox"></canvas>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500">
+                        <strong class="text-slate-700">Key Takeaway：</strong> 基本率の異なるジャンル間でCohen's κを比較してはならず、Macro-F1と階層別Precision/Recallを主指標に据えるべきです。
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="sec-roadmap" class="scroll-mt-20">
+            <div class="mb-6">
+                <span class="text-xs font-bold uppercase tracking-wider text-blue-600">SECTION 05 // HUMAN-IN-THE-LOOP &amp; 7 UPGRADE SPECS</span>
+                <h2 class="text-2xl font-bold text-slate-900 mt-1">人間裁定へのV2・V3復帰と全7項目の改修ロードマップ</h2>
+                <p class="text-slate-600 text-sm sm:text-base mt-2 leading-relaxed">
+                    設計書第0.1節では「うそ候補」をV1〜V3の不一致・出典なしと定義しているにもかかわらず、第11.1節の人間裁定対象からV2（出典欠落）とV3（文書内矛盾）が脱落する自己矛盾が存在します。1,000原子命題の工数試算では、V2とV3を人間裁定キューに完全復帰させても確認件数は163件（負荷削減率83.7%）に収まります。さらに、結論ラベルを先に隠して一次証拠の差分を先に見せる「Human Initiative」UIでラバースタンプ効果を防止します。
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-8">
+                <div class="lg:col-span-5 bg-white rounded-xl shadow-md border border-slate-200 p-6 flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-900 mb-2">1,000原子命題あたりの人間裁定トリアージ内訳</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 mb-4 leading-relaxed">
+                            旧仕様（106件）で漏れていたV2出典なし・不一致（50件）とV3文書内矛盾（7件）を復帰させた5類型トリアージ構成。全うそ候補を網羅しつつ83.7%の工数を削減します。
+                        </p>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="chartHumanTriage"></canvas>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500">
+                        <strong class="text-slate-700">Key Takeaway：</strong> 人間裁定画面ではLLMラベルを初期非表示とし、食い違った数値ペアや検索チャンクの差分のみを先行提示します。
+                    </div>
+                </div>
+
+                <div class="lg:col-span-7 bg-white rounded-xl shadow-md border border-slate-200 p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-900">設計書第14章 実装ロードマップへの7大改修仕様</h3>
+                            <p class="text-xs text-slate-600">優先度別にフィルタリングして具体的な改修内容を確認できます</p>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5 text-xs">
+                            <button type="button" onclick="filterRoadmap('all')" class="roadmap-filter-btn px-2.5 py-1 rounded font-semibold bg-slate-900 text-white" data-filter="all">すべて (7)</button>
+                            <button type="button" onclick="filterRoadmap('high')" class="roadmap-filter-btn px-2.5 py-1 rounded font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200" data-filter="high">高：必須 (3)</button>
+                            <button type="button" onclick="filterRoadmap('mid')" class="roadmap-filter-btn px-2.5 py-1 rounded font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200" data-filter="mid">中：推奨 (3)</button>
+                            <button type="button" onclick="filterRoadmap('low')" class="roadmap-filter-btn px-2.5 py-1 rounded font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200" data-filter="low">低：運用 (1)</button>
+                        </div>
+                    </div>
+
+                    <div id="roadmap-list" class="space-y-3 max-h-[430px] overflow-y-auto pr-1">
+                        <div class="roadmap-item p-3.5 rounded-lg border border-rose-200 bg-rose-50/40" data-priority="high">
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <span class="text-xs font-bold px-2 py-0.5 rounded bg-rose-600 text-white">優先度：高（必須）</span>
+                                <span class="text-xs font-mono text-slate-500">対象：第5.7節・第9.3節・第11.1節</span>
+                            </div>
+                            <div class="font-bold text-sm text-slate-900">1. Pass6人間裁定への V2（出典欠落）・V3（文書内矛盾）の復帰</div>
+                            <p class="text-xs text-slate-700 mt-1">うそ候補定義（V1〜V3）との自己矛盾を解消し、V1/V2/V3/V4/V5の5類型トリアージへ統一。負荷削減率83.7%を維持しつつ全うそ候補を精査します。</p>
+                        </div>
+
+                        <div class="roadmap-item p-3.5 rounded-lg border border-rose-200 bg-rose-50/40" data-priority="high">
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <span class="text-xs font-bold px-2 py-0.5 rounded bg-rose-600 text-white">優先度：高（必須）</span>
+                                <span class="text-xs font-mono text-slate-500">対象：第10.4節</span>
+                            </div>
+                            <div class="font-bold text-sm text-slate-900">2. 「温度0・シード固定」過信の是正とコード・キャッシュ再現性担保</div>
+                            <p class="text-xs text-slate-700 mt-1">Pass0/V1/V3を100%Pythonコード化し、LLM部は日付固定スナップショット指定＋入出力SHA-256ハッシュキャッシュ＋フリップ率計測へ移行します。</p>
+                        </div>
+
+                        <div class="roadmap-item p-3.5 rounded-lg border border-rose-200 bg-rose-50/40" data-priority="high">
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <span class="text-xs font-bold px-2 py-0.5 rounded bg-rose-600 text-white">優先度：高（必須）</span>
+                                <span class="text-xs font-mono text-slate-500">対象：第11.2節・第12.5節</span>
+                            </div>
+                            <div class="font-bold text-sm text-slate-900">3. 文単位抽出と命題単位評価のクラスター比率推定量導入</div>
+                            <p class="text-xs text-slate-700 mt-1">文単位抽出重み w_i を分母（重み付き命題総数）と分子（重み付き正解命題数）の双方に掛けるクラスター比率推定式とロバスト分散を追加します。</p>
+                        </div>
+
+                        <div class="roadmap-item p-3.5 rounded-lg border border-amber-200 bg-amber-50/40" data-priority="mid">
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <span class="text-xs font-bold px-2 py-0.5 rounded bg-amber-600 text-white">優先度：中（推奨）</span>
+                                <span class="text-xs font-mono text-slate-500">対象：第2章・Pass1/Pass2</span>
+                            </div>
+                            <div class="font-bold text-sm text-slate-900">4. Claimify型「事前選択ゲート」とTriQua型「修飾子分離」</div>
+                            <p class="text-xs text-slate-700 mt-1">過分解による文脈喪失を防ぐため非検証文の事前除外・曖昧文保留をPass1冒頭に配置し、日時・場所修飾子を主命題から別列分離します。</p>
+                        </div>
+
+                        <div class="roadmap-item p-3.5 rounded-lg border border-amber-200 bg-amber-50/40" data-priority="mid">
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <span class="text-xs font-bold px-2 py-0.5 rounded bg-amber-600 text-white">優先度：中（推奨）</span>
+                                <span class="text-xs font-mono text-slate-500">対象：第7.1節・第7.2節・第15章</span>
+                            </div>
+                            <div class="font-bold text-sm text-slate-900">5. モダリティ重み105%と90%矛盾の廃止・辞書式カスケード化</div>
+                            <p class="text-xs text-slate-700 mt-1">数値不整合の加算重み表を廃止し、引用枠分割→文末形態素辞書→副詞共起検証→助詞スコープ限定（重み0）の決定関数へ統一します。</p>
+                        </div>
+
+                        <div class="roadmap-item p-3.5 rounded-lg border border-amber-200 bg-amber-50/40" data-priority="mid">
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <span class="text-xs font-bold px-2 py-0.5 rounded bg-amber-600 text-white">優先度：中（推奨）</span>
+                                <span class="text-xs font-mono text-slate-500">対象：第8.1節・第8.2節</span>
+                            </div>
+                            <div class="font-bold text-sm text-slate-900">6. V1区間関数＋属性一致ゲートとV2リランキング・無推論照合</div>
+                            <p class="text-xs text-slate-700 mt-1">V1は区間関数I(x,m)の前に属性キー一致を検査。V2はリランキング関連度スコアを記録し「推論なし」検証でRAG検索漏れと捏造を分離します。</p>
+                        </div>
+
+                        <div class="roadmap-item p-3.5 rounded-lg border border-blue-200 bg-blue-50/40" data-priority="low">
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <span class="text-xs font-bold px-2 py-0.5 rounded bg-blue-600 text-white">優先度：低（運用）</span>
+                                <span class="text-xs font-mono text-slate-500">対象：第9.3節・第11.3節</span>
+                            </div>
+                            <div class="font-bold text-sm text-slate-900">7. アンカリング防止のための Human Initiative 型裁定UI</div>
+                            <p class="text-xs text-slate-700 mt-1">盲標でのAI列完全遮断に加え、日常のPass6でも結論ラベルを初期隠蔽し、一次証拠の差分を人間が先に判断する提示順序へ改修します。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-slate-900 text-slate-400 py-8 border-t border-slate-800 text-xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div>
+                <span class="font-bold text-white">AIうそ発見器 設計評価レポート</span> ―― Neuro-Symbolic Verification &amp; Decomposed Factuality Audit
+            </div>
+            <div>
+                Built with Tailwind CSS &amp; HTML5 Canvas (Chart.js)
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        function wrapLabel(str) {
+            if (Array.isArray(str)) return str;
+            if (str.length <= 14) return str;
+            if (str.indexOf(' ') !== -1) {
+                const words = str.split(' ');
+                const lines = [];
+                let current = '';
+                for (let i = 0; i < words.length; i++) {
+                    const test = current ? current + ' ' + words[i] : words[i];
+                    if (test.length > 16 && current) {
+                        lines.push(current);
+                        current = words[i];
+                    } else {
+                        current = test;
+                    }
+                }
+                if (current) lines.push(current);
+                return lines;
+            }
+            const lines = [];
+            let current = '';
+            for (let i = 0; i < str.length; i++) {
+                current += str[i];
+                if (current.length >= 13 && i < str.length - 1) {
+                    lines.push(current);
+                    current = '';
+                }
+            }
+            if (current) lines.push(current);
+            return lines;
+        }
+
+        const commonTooltipConfig = {
+            callbacks: {
+                title: function(tooltipItems) {
+                    const item = tooltipItems[0];
+                    let label = item.chart.data.labels[item.dataIndex];
+                    if (Array.isArray(label)) {
+                        return label.join(' ');
+                    } else {
+                        return label;
+                    }
+                }
+            }
+        };
+
+        const ctxNaive = document.getElementById('chartNaiveBiases').getContext('2d');
+        new Chart(ctxNaive, {
+            type: 'bar',
+            data: {
+                labels: [
+                    wrapLabel('長文幻覚の単一プロンプト再現率(PROBE)'),
+                    wrapLabel('冗長・流暢な文章への誤選好率'),
+                    wrapLabel('GPT-4による自己出力の識別率'),
+                    wrapLabel('RAGカナリア設問誤答率(Gemini標準)'),
+                    wrapLabel('RAGカナリア設問誤答率(CustomGPT)')
+                ],
+                datasets: [{
+                    label: '発生率 / 指標値 (%)',
+                    data: [38.0, 74.0, 73.5, 98.1, 16.7],
+                    backgroundColor: [
+                        '#EF4444',
+                        '#F97316',
+                        '#2563EB',
+                        '#DC2626',
+                        '#10B981'
+                    ],
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        max: 100,
+                        grid: { color: '#E2E8F0' },
+                        ticks: { callback: function(v) { return v + '%'; }, font: { size: 11 } }
+                    },
+                    y: {
+                        grid: { display: false },
+                        ticks: { font: { size: 11 } }
+                    }
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: commonTooltipConfig
+                }
+            }
+        });
+
+        const ctxError = document.getElementById('chartErrorPropagation').getContext('2d');
+        new Chart(ctxError, {
+            type: 'line',
+            data: {
+                labels: [
+                    wrapLabel('Pass0 前処理・文分割'),
+                    wrapLabel('Pass1 原子命題分解'),
+                    wrapLabel('Pass2 可検証性階層'),
+                    wrapLabel('Pass3 根拠と態度'),
+                    wrapLabel('Pass4 照合実行完了')
+                ],
+                datasets: [
+                    {
+                        label: 'ハイブリッド設計（V1決定論コード経路）',
+                        data: [97.0, 91.2, 87.5, 83.2, 79.8],
+                        borderColor: '#2563EB',
+                        backgroundColor: 'rgba(37, 99, 235, 0.12)',
+                        borderWidth: 3,
+                        pointRadius: 5,
+                        pointBackgroundColor: '#2563EB',
+                        fill: true,
+                        tension: 0.25
+                    },
+                    {
+                        label: 'ハイブリッド設計（V2 RAG検索経路）',
+                        data: [97.0, 91.2, 87.5, 83.2, 63.3],
+                        borderColor: '#06B6D4',
+                        backgroundColor: 'rgba(6, 182, 212, 0.05)',
+                        borderWidth: 2.5,
+                        borderDash: [5, 5],
+                        pointRadius: 4,
+                        pointBackgroundColor: '#06B6D4',
+                        fill: false,
+                        tension: 0.25
+                    },
+                    {
+                        label: '純粋LLMプロンプト連鎖（全段LLM依存）',
+                        data: [92.0, 81.0, 72.9, 64.1, 54.5],
+                        borderColor: '#F97316',
+                        backgroundColor: 'rgba(249, 115, 22, 0.1)',
+                        borderWidth: 3,
+                        pointRadius: 5,
+                        pointBackgroundColor: '#F97316',
+                        fill: true,
+                        tension: 0.25
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        min: 40,
+                        max: 100,
+                        grid: { color: '#E2E8F0' },
+                        ticks: { callback: function(v) { return v + '%'; }, font: { size: 11 } }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: { font: { size: 11 } }
+                    }
+                },
+                plugins: {
+                    legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } },
+                    tooltip: commonTooltipConfig
+                }
+            }
+        });
+
+        const ctxGenre = document.getElementById('chartGenreTiers').getContext('2d');
+        new Chart(ctxGenre, {
+            type: 'bar',
+            data: {
+                labels: [
+                    wrapLabel('G1 ニュース'),
+                    wrapLabel('G2 科学・医療'),
+                    wrapLabel('G3 経済・市場'),
+                    wrapLabel('G4 社内文書'),
+                    wrapLabel('G5 小説・エッセイ'),
+                    wrapLabel('G6 製品・手続き')
+                ],
+                datasets: [
+                    { label: 'V1 直接照合', data: [30, 18, 28, 20, 12, 20], backgroundColor: '#2563EB' },
+                    { label: 'V2 検索照合', data: [30, 18, 28, 20, 0, 20], backgroundColor: '#06B6D4' },
+                    { label: 'V3 文脈照合', data: [15, 18, 14, 40, 14, 40], backgroundColor: '#10B981' },
+                    { label: 'V4 不可検証(評価予測)', data: [5, 36, 10, 10, 28, 10], backgroundColor: '#F59E0B' },
+                    { label: 'V5 引用・伝聞', data: [20, 10, 20, 10, 46, 10], backgroundColor: '#7C3AED' }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: { stacked: true, grid: { display: false }, ticks: { font: { size: 11 } } },
+                    y: { stacked: true, max: 100, ticks: { callback: function(v) { return v + '%'; }, font: { size: 11 } } }
+                },
+                plugins: {
+                    legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } },
+                    tooltip: commonTooltipConfig
+                }
+            }
+        });
+
+        const ctxRag = document.getElementById('chartRagCanary').getContext('2d');
+        new Chart(ctxRag, {
+            type: 'bar',
+            data: {
+                labels: [
+                    wrapLabel('CustomGPT.ai RAG'),
+                    wrapLabel('OpenAI RAG'),
+                    wrapLabel('Gemini 標準RAG')
+                ],
+                datasets: [
+                    {
+                        label: '正しい棄権（出典なし判定・件数）',
+                        data: [45, 42, 1],
+                        backgroundColor: '#10B981',
+                        borderRadius: 4
+                    },
+                    {
+                        label: '誤った回答生成（根拠なき断定・件数）',
+                        data: [9, 12, 53],
+                        backgroundColor: '#EF4444',
+                        borderRadius: 4
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: { stacked: true, grid: { display: false }, ticks: { font: { size: 11 } } },
+                    y: { stacked: true, max: 54, title: { display: true, text: 'カナリア設問数（全54問）', font: { size: 11 } } }
+                },
+                plugins: {
+                    legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } },
+                    tooltip: commonTooltipConfig
+                }
+            }
+        });
+
+        const ctxCluster = document.getElementById('chartClusterEstimator').getContext('2d');
+        const clusterChart = new Chart(ctxCluster, {
+            type: 'bar',
+            data: {
+                labels: [
+                    wrapLabel('無重み単純平均（見かけ精度）'),
+                    wrapLabel('層化推定量（文単位の真値）'),
+                    wrapLabel('クラスター比率推定（命題単位真値）')
+                ],
+                datasets: [{
+                    label: '推定精度 (%)',
+                    data: [72.04, 86.45, 80.56],
+                    backgroundColor: ['#F97316', '#2563EB', '#10B981'],
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        min: 40,
+                        max: 100,
+                        ticks: { callback: function(v) { return v + '%'; }, font: { size: 11 } }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: { font: { size: 11 } }
+                    }
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: commonTooltipConfig
+                }
+            }
+        });
+
+        function updateClusterSim() {
+            const p1 = parseFloat(document.getElementById('slider-mayoi-acc').value) / 100;
+            const m1 = parseFloat(document.getElementById('slider-prop-mult').value);
+            document.getElementById('val-mayoi-acc').textContent = Math.round(p1 * 100) + '%';
+            document.getElementById('val-prop-mult').textContent = m1.toFixed(1) + ' 命題';
+
+            const N1 = 150, N2 = 850, n1 = 150, n2 = 128;
+            const p2 = 0.92;
+            const m2 = 2.0;
+            const propAcc1 = Math.max(0.1, p1 - 0.05);
+            const propAcc2 = 0.90;
+
+            const naive = ((n1 * p1 + n2 * p2) / (n1 + n2)) * 100;
+            const stratSent = ((N1 * p1 + N2 * p2) / (N1 + N2)) * 100;
+            const clusterProp = ((N1 * m1 * propAcc1 + N2 * m2 * propAcc2) / (N1 * m1 + N2 * m2)) * 100;
+
+            clusterChart.data.datasets[0].data = [
+                parseFloat(naive.toFixed(2)),
+                parseFloat(stratSent.toFixed(2)),
+                parseFloat(clusterProp.toFixed(2))
+            ];
+            clusterChart.update();
+
+            const diff = (naive - stratSent).toFixed(1);
+            document.getElementById('cluster-summary').innerHTML =
+                '<strong class="text-slate-800">シミュレーション結果：</strong> 無重み単純平均（' + naive.toFixed(1) + '%）は文単位真値（' + stratSent.toFixed(1) + '%）を ' + diff + 'pt 歪め、命題単位真値（' + clusterProp.toFixed(1) + '%）とも乖離します。';
+        }
+
+        document.getElementById('slider-mayoi-acc').addEventListener('input', updateClusterSim);
+        document.getElementById('slider-prop-mult').addEventListener('input', updateClusterSim);
+
+        const ctxParadox = document.getElementById('chartMetricsParadox').getContext('2d');
+        new Chart(ctxParadox, {
+            type: 'bar',
+            data: {
+                labels: [
+                    wrapLabel('均衡分布（各25%）'),
+                    wrapLabel('偏り分布（確定80%）'),
+                    wrapLabel('極端偏り（確定90%）')
+                ],
+                datasets: [
+                    { label: 'Accuracy (%)', data: [90.0, 87.3, 90.4], backgroundColor: '#94A3B8', borderRadius: 4 },
+                    { label: 'Macro-F1 (%)', data: [90.0, 65.5, 50.8], backgroundColor: '#2563EB', borderRadius: 4 },
+                    { label: "Cohen's κ (×100)", data: [86.7, 60.5, 42.6], backgroundColor: '#F97316', borderRadius: 4 }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        min: 0,
+                        max: 100,
+                        ticks: { callback: function(v) { return v + '%'; }, font: { size: 11 } }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: { font: { size: 11 } }
+                    }
+                },
+                plugins: {
+                    legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } },
+                    tooltip: commonTooltipConfig
+                }
+            }
+        });
+
+        const ctxTriage = document.getElementById('chartHumanTriage').getContext('2d');
+        new Chart(ctxTriage, {
+            type: 'doughnut',
+            data: {
+                labels: [
+                    wrapLabel('自動除外（一致・対象外）'),
+                    wrapLabel('V2 出典なし・不一致（復帰）'),
+                    wrapLabel('V5 引用内容の断定'),
+                    wrapLabel('V4 評価・予測の断定無根拠'),
+                    wrapLabel('V1 数値・固有名詞不一致'),
+                    wrapLabel('V3 文書内矛盾（復帰）')
+                ],
+                datasets: [{
+                    data: [837, 50, 45, 37, 24, 7],
+                    backgroundColor: [
+                        '#E2E8F0',
+                        '#06B6D4',
+                        '#7C3AED',
+                        '#F59E0B',
+                        '#EF4444',
+                        '#10B981'
+                    ],
+                    borderWidth: 2,
+                    borderColor: '#FFFFFF'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '58%',
+                plugins: {
+                    legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } },
+                    tooltip: commonTooltipConfig
+                }
+            }
+        });
+
+        function setIntervalScenario(mode) {
+            const out = document.getElementById('interval-output');
+            const btns = ['btn-int-1', 'btn-int-2', 'btn-int-3'];
+            btns.forEach(function(id) {
+                const el = document.getElementById(id);
+                el.className = 'px-2.5 py-1.5 rounded text-xs font-semibold bg-slate-200 text-slate-700 hover:bg-slate-300 transition';
+            });
+
+            if (mode === 'diff_attr') {
+                document.getElementById('btn-int-1').className = 'px-2.5 py-1.5 rounded text-xs font-semibold bg-blue-600 text-white transition';
+                out.className = 'p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-slate-800 leading-relaxed';
+                out.innerHTML = '<div class="font-bold text-emerald-900 mb-1">判定結果：一致（実測との差フラグのみ付与）</div><div>生成区間：<strong>[3.0, 5.0]</strong>（6.0は区間外）。しかし属性キーが <code class="bg-white px-1 rounded">(案内値, 管理者)</code> と <code class="bg-white px-1 rounded">(実測値, 記者・夕方)</code> で異なるため矛盾ゲートを通過せず、正常な差異として記録されます。</div>';
+            } else if (mode === 'same_ok') {
+                document.getElementById('btn-int-2').className = 'px-2.5 py-1.5 rounded text-xs font-semibold bg-blue-600 text-white transition';
+                out.className = 'p-3 rounded-lg bg-blue-50 border border-blue-200 text-xs text-slate-800 leading-relaxed';
+                out.innerHTML = '<div class="font-bold text-blue-900 mb-1">判定結果：一致（許容区間内の正常一致）</div><div>属性キーが <code class="bg-white px-1 rounded">(案内値, 管理者)</code> で完全一致。生成区間 <strong>[3.0, 5.0]</strong> に対して比較値 4.5 は区間内に含まれるため（I1 ∩ I2 ≠ ∅）、一致と判定されます。</div>';
+            } else {
+                document.getElementById('btn-int-3').className = 'px-2.5 py-1.5 rounded text-xs font-semibold bg-rose-600 text-white transition';
+                out.className = 'p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs text-slate-800 leading-relaxed';
+                out.innerHTML = '<div class="font-bold text-rose-900 mb-1">判定結果：不一致（V1数値矛盾・人間裁定キューへ送出）</div><div>属性キーが <code class="bg-white px-1 rounded">(案内値, 管理者)</code> で同一にもかかわらず、生成区間 <strong>[3.0, 5.0]</strong> を比較値 6.0 が逸脱しています。両方の値を「照合詳細」に記録しV1不一致とします。</div>';
+            }
+        }
+
+        function filterRoadmap(priority) {
+            const buttons = document.querySelectorAll('.roadmap-filter-btn');
+            buttons.forEach(function(btn) {
+                if (btn.getAttribute('data-filter') === priority) {
+                    btn.className = 'roadmap-filter-btn px-2.5 py-1 rounded font-semibold bg-slate-900 text-white';
+                } else {
+                    btn.className = 'roadmap-filter-btn px-2.5 py-1 rounded font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200';
+                }
+            });
+
+            const items = document.querySelectorAll('.roadmap-item');
+            items.forEach(function(item) {
+                if (priority === 'all' || item.getAttribute('data-priority') === priority) {
+                    item.style.display = 'block';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+    </script>
+</body>
+</html>

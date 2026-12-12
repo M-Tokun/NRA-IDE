@@ -1,0 +1,17 @@
+// flow.dot (2026_1212_1240 JST)
+digraph G{
+graph[bgcolor="white",ranksep=.32,nodesep=.24,pad=.14]
+node[fontname="Noto Sans CJK JP",shape=box,style="rounded,filled",color="#327380",fillcolor="#e6f5f3",fontsize=13]
+edge[fontname="Noto Sans CJK JP",fontsize=11,color="#456273"]
+a[label="原文を固定し、命題と用途を分ける"]
+b[label="計画確定・根拠検査あり？"]
+c[label="取得・撤回時刻で抽出し、支持と反証を集計"]
+d[label="期限前で履行の支持なし？"]
+e[label="必須検査完了・未解決なし？"]
+f[label="支持あり・反証なし？"]
+h[label="保留",fillcolor="#ffebce"]
+w[label="履行待ち",fillcolor="#ffebce"]
+i[label="採用停止",fillcolor="#ffded9"]
+j[label="用途限定の候補",fillcolor="#c8e8d6"]
+a->b;b->c[label="はい"];b->h[label="いいえ"];c->d;d->w[label="はい"];d->e[label="いいえ"];e->h[label="いいえ"];e->f[label="はい"];f->i[label="いいえ"];f->j[label="はい"]
+}

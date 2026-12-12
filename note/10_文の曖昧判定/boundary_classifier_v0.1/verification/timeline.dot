@@ -1,0 +1,7 @@
+// timeline.dot (2026_1212_1240 JST)
+digraph G{
+node[fontname="Noto Sans CJK JP",shape=box,style="rounded,filled",color="#327380",fillcolor="#e6f5f3"]
+a[label="16時50分　受付を観測"]; b[label="仮説1　16時58分完了"];c[label="仮説2　17時03分完了"]
+d[label="17時10分　同じ版を読出し"];e[label="現在の存在を支持"];f[label="期限内完了は未確定",fillcolor="#ffebce"];g[label="対象版の初回完了記録を確認"]
+a->b->d;a->c->d;d->e;d->f->g
+}

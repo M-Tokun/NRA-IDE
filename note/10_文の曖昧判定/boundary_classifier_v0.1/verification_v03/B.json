@@ -1,0 +1,66 @@
+{
+  "id": "B",
+  "asof": 2,
+  "report": {
+    "Who": "担当者Q",
+    "When": "16:58 初回完了",
+    "Where": "保管先S",
+    "What": "報告書v1",
+    "Why": "合意仕様の納品",
+    "How": "指定先に保存",
+    "HowMuch": "1件",
+    "Result": "指定版と一致",
+    "Verification": "読出し照合済み",
+    "Remaining": "残件なし"
+  },
+  "claims": {
+    "成果物の内容一致": {
+      "fixed": true,
+      "reviewed": true,
+      "gaps": [],
+      "rows": [
+        {
+          "id": "E0",
+          "origin": "架空監査簿",
+          "locator": "記録0",
+          "side": "+",
+          "known": 1,
+          "fit": true,
+          "reason": "対象版の読出し一致"
+        }
+      ]
+    },
+    "期限内の内容一致": {
+      "fixed": true,
+      "reviewed": true,
+      "gaps": [],
+      "rows": [
+        {
+          "id": "E1",
+          "origin": "架空監査簿",
+          "locator": "記録1",
+          "side": "+",
+          "known": 2,
+          "fit": true,
+          "reason": "初回完了16:58、期限17:00、版一致"
+        }
+      ]
+    },
+    "作業全体の完了": {
+      "fixed": true,
+      "reviewed": true,
+      "gaps": [],
+      "rows": [
+        {
+          "id": "E2",
+          "origin": "架空監査簿",
+          "locator": "記録2",
+          "side": "+",
+          "known": 2,
+          "fit": true,
+          "reason": "全工程の合意条件を対照済み"
+        }
+      ]
+    }
+  }
+}
