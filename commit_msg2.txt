@@ -1,0 +1,17 @@
+Add MD files (excluding ファイル操作*.md)
+
+- note/06_対話セッション記録/: バックアップを忘れた社会3部作_最終版.md
+- note/10_文の曖昧判定/boundary_classifier_v0.1/:
+  - README_v1バッチ統一案 (3).md
+  - #_AIうそ発見器_設計書-詳細版.md
+  - AI出力検証における「他AI単純貼付」の限界と「プロンプト・コード・数式」統合アーキテクチャの妥当性検証.md
+- verification/:
+  - 引継ぎ(2026_1212_1240).md
+  - 発言検証論文(2026_1212_1240).md
+- verification_v03/:
+  - 引継ぎ(2026_1212_1333).md
+  - 改訂履歴(2026_1212_1333).md
+  - 発言検証論文_v03(2026_1212_1333).md
+- 発言検証論文(2026_1212_1240).md (root of boundary_classifier_v0.1)
+
+Excluded: audit/file_operations/ファイル操作報告*.md (3 files)

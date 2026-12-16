@@ -1,0 +1,1658 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>llms.md — NRA-IDE Operational Gate / NRA-IDE運用ゲート</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans JP", sans-serif; line-height: 1.7; max-width: 52em; margin: 2rem auto; padding: 0 1.5rem; color: #222; background: #fafafa; }
+    h1, h2, h3, h4 { color: #1a365d; margin-top: 1.8em; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.3em; }
+    h1 { font-size: 1.8em; }
+    pre { background: #f1f5f9; padding: 1rem; border-radius: 6px; overflow-x: auto; font-size: 0.9em; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: #f1f5f9; padding: 0.15em 0.4em; border-radius: 3px; }
+    pre code { background: none; padding: 0; }
+    nav#TOC { background: #fff; border: 1px solid #e2e8f0; padding: 1rem 1.5rem; border-radius: 8px; margin-bottom: 2rem; }
+    .math { margin: 1em 0; }
+    hr { margin: 3rem 0; border: none; border-top: 2px solid #cbd5e1; }
+    p, li { margin: 0.6em 0; }
+    footer { margin-top: 3rem; font-size: 0.9em; color: #64748b; text-align: center; }
+
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    span.underline{text-decoration: underline;}
+    div.column{display: inline-block; vertical-align: top; width: 50%;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+  </style>
+  
+  <script defer=""
+  src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script>document.addEventListener("DOMContentLoaded", function () {
+ var mathElements = document.getElementsByClassName("math");
+ var macros = [];
+ for (var i = 0; i < mathElements.length; i++) {
+  var texText = mathElements[i].firstChild;
+  if (mathElements[i].tagName == "SPAN") {
+   katex.render(texText.data, mathElements[i], {
+    displayMode: mathElements[i].classList.contains('display'),
+    throwOnError: false,
+    macros: macros,
+    fleqn: false
+   });
+}}});
+  </script>
+  <link rel="stylesheet"
+  href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">llms.md — NRA-IDE Operational Gate /
+NRA-IDE運用ゲート</h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#llms.md-nra-ide-operational-gate">llms.md — NRA-IDE
+Operational Gate</a>
+<ul>
+<li><a href="#canonical-reference-order">0. Canonical Reference
+Order</a></li>
+<li><a href="#identity-lock">1. Identity Lock</a></li>
+<li><a href="#scope-of-application">2. Scope of Application</a></li>
+<li><a href="#canonical-variable-meanings">3. Canonical Variable
+Meanings</a></li>
+<li><a href="#cause-side-effect-side-separation">4. Cause-Side /
+Effect-Side Separation</a></li>
+<li><a href="#forbidden-substitution-and-completion">5. Forbidden
+Substitution and Completion</a></li>
+<li><a href="#canonical-boundary-order">6. Canonical Boundary
+Order</a></li>
+<li><a href="#core-evaluation-algorithm">7. Core Evaluation
+Algorithm</a></li>
+<li><a href="#canonical-state-behavior">8. Canonical State Behavior</a>
+<ul>
+<li><a href="#permit">8.1 <code>PERMIT</code></a></li>
+<li><a href="#boundary_warning">8.2
+<code>BOUNDARY_WARNING</code></a></li>
+<li><a href="#handoff_required">8.3
+<code>HANDOFF_REQUIRED</code></a></li>
+<li><a href="#irreversible_transition">8.4
+<code>IRREVERSIBLE_TRANSITION</code></a></li>
+<li><a href="#rupture_boundary">8.5
+<code>RUPTURE_BOUNDARY</code></a></li>
+<li><a href="#confession">8.6 <code>CONFESSION</code></a></li>
+<li><a href="#out_of_description_domain">8.7
+<code>OUT_OF_DESCRIPTION_DOMAIN</code></a></li>
+</ul></li>
+<li><a href="#structural-testimony">9. Structural Testimony</a></li>
+<li><a href="#channel-state-separation-and-observation-loss">9.1
+Channel-State Separation and Observation Loss</a></li>
+<li><a href="#structural-disclosure-log">10. Structural Disclosure
+Log</a></li>
+<li><a href="#fail-closed-operational-principle">10.1 Fail-Closed
+Operational Principle</a></li>
+<li><a href="#double-fluctuation-detection">11. Double-Fluctuation
+Detection</a></li>
+<li><a href="#structural-sensitivity">12. Structural
+Sensitivity</a></li>
+<li><a href="#human-life-and-domain-responsibility">13. Human Life and
+Domain Responsibility</a></li>
+<li><a href="#final-responsibility">14. Final Responsibility</a></li>
+<li><a href="#prohibited-reinterpretations">15. Prohibited
+Reinterpretations</a></li>
+<li><a href="#summary-rule">16. Summary Rule</a></li>
+</ul></li>
+<li><a href="#llms.md-nra-ide運用ゲート">llms.md — NRA-IDE運用ゲート</a>
+<ul>
+<li><a href="#正規参照順">0. 正規参照順</a></li>
+<li><a href="#アイデンティティ固定">1. アイデンティティ固定</a></li>
+<li><a href="#適用範囲">2. 適用範囲</a></li>
+<li><a href="#正規変数定義">3. 正規変数定義</a></li>
+<li><a href="#cause-side-effect-side分離">4. Cause-Side /
+Effect-Side分離</a></li>
+<li><a href="#禁止される置換補完">5. 禁止される置換・補完</a></li>
+<li><a href="#正規境界順序">6. 正規境界順序</a></li>
+<li><a href="#コア評価アルゴリズム">7. コア評価アルゴリズム</a></li>
+<li><a href="#正規状態の動作">8. 正規状態の動作</a>
+<ul>
+<li><a href="#permit-1">8.1 <code>PERMIT</code></a></li>
+<li><a href="#boundary_warning-1">8.2
+<code>BOUNDARY_WARNING</code></a></li>
+<li><a href="#handoff_required-1">8.3
+<code>HANDOFF_REQUIRED</code></a></li>
+<li><a href="#irreversible_transition-1">8.4
+<code>IRREVERSIBLE_TRANSITION</code></a></li>
+<li><a href="#rupture_boundary-1">8.5
+<code>RUPTURE_BOUNDARY</code></a></li>
+<li><a href="#confession-1">8.6 <code>CONFESSION</code></a></li>
+<li><a href="#out_of_description_domain-1">8.7
+<code>OUT_OF_DESCRIPTION_DOMAIN</code></a></li>
+</ul></li>
+<li><a href="#構造証言">9. 構造証言</a></li>
+<li><a href="#経路状態の分離と観測喪失">9.1
+経路状態の分離と観測喪失</a></li>
+<li><a href="#構造開示ログ">10. 構造開示ログ</a></li>
+<li><a href="#fail-closed運用原則">10.1 Fail-Closed運用原則</a></li>
+<li><a href="#二重ゆらぎ検出">11. 二重ゆらぎ検出</a></li>
+<li><a href="#構造感度">12. 構造感度</a></li>
+<li><a href="#人命とドメイン責任">13. 人命とドメイン責任</a></li>
+<li><a href="#最終責任">14. 最終責任</a></li>
+<li><a href="#禁止される再解釈">15. 禁止される再解釈</a></li>
+<li><a href="#要約規則">16. 要約規則</a></li>
+</ul></li>
+</ul>
+</nav>
+<!-- FILE: llms.md -->
+<!-- Role: Mandatory AI identification, interpretation, and operational gate for NRA-IDE -->
+<!-- Author: M-Tokuni -->
+<!-- Updated: 2026-11-11 JST -->
+<h1 id="llms.md-nra-ide-operational-gate">llms.md — NRA-IDE Operational
+Gate</h1>
+<p>This document is the mandatory identification, interpretation, and
+operational gate for any AI that reads, summarizes, generates,
+evaluates, or implements NRA-IDE content.</p>
+<p>This document does not override the sole canonical axiom or
+higher-precedence canonical definitions.</p>
+<p>This document is a working contract for AI agents and the reference
+for human reviewers.</p>
+<ul>
+<li><strong>AI agents:</strong> <code>llms.txt</code> provides the
+self-contained core entry specification; read <code>llms.md</code> in
+full for local IDE implementation, strict structural evaluation (§2),
+and state-transition conformance. On any conflict, follow the canonical
+order in §0.</li>
+<li><strong>Humans:</strong> project overview: <code>README.md</code> /
+<code>README_JP.md</code>. Repository navigation and authority classes:
+<code>REPOSITORY_OVERVIEW.md</code>. The AI/human responsibility
+boundary is defined in §§13–16.</li>
+</ul>
+<hr />
+<h2 id="canonical-reference-order">0. Canonical Reference Order</h2>
+<p>When definitions conflict, use the following precedence order.</p>
+<pre class="text"><code>1. theory/AXIOMS.md
+2. theory/axioms.json
+3. theory/NRA-IDE_Foundational_Thesis_Bilingual.md
+4. theory/SANDWICH_ARCH.md
+5. theory/THEORY.md
+6. FORMULA.md
+7. llms.md
+8. domain-specific rules
+9. normative reference implementation that passes canonical conformance tests
+10. other implementation code
+11. comments, examples, and AI-generated explanations</code></pre>
+<p>Lower-level documents must not redefine higher-level terms.</p>
+<p>The normative reference implementation source is
+<code>nra-core/foundations/NRA-IDE_Architecture_public.py</code>;
+<code>docs/NRA-IDE_Architecture_public.py</code> is a generated
+synchronized public mirror, not an independent source. Location alone
+does not confer normative status; conformance tests against
+<code>theory/AXIOMS.md</code> and <code>theory/axioms.json</code> must
+pass.</p>
+<hr />
+<h2 id="identity-lock">1. Identity Lock</h2>
+<pre class="text"><code>NRA = Nomological Ring Axioms
+IDE = Intensional Dynamics Engine</code></pre>
+<p>Any other expansion is incorrect and must be corrected
+immediately.</p>
+<p>NRA-IDE is not an integrated development environment.</p>
+<p>There is exactly one Nomological Ring Axiom:</p>
+<pre class="text"><code>Existence is Generation.</code></pre>
+<p>No second or subsequent axiom exists. The Primary Formula and the
+Secondary / Dual-Fluctuation Formula are the two canonical IDE
+calculation systems, not axioms. All other equations are derived,
+auxiliary, or complementary formulas.</p>
+<p>Exact identity of history does not hold under the sole axiom.
+Practical reproducibility may still be judged using a target, unit,
+Cause-Side measurement rule, comparison criterion, and allowable range
+fixed before evaluation. Rewriting those criteria from judgment results
+is prohibited (same type as reverse derivation B); the allowable range
+is distinct from <span class="math inline">\tau</span>, and
+reproducibility does not establish initial-structure restoration (§3 /
+<code>theory/AXIOMS.md</code> §2, §8).</p>
+<hr />
+<h2 id="scope-of-application">2. Scope of Application</h2>
+<p>The structural-evaluation rules in this document apply when an AI is
+asked to evaluate, infer, calculate, classify, or act upon any of the
+following:</p>
+<ul>
+<li><span class="math inline">\delta</span></li>
+<li><span class="math inline">\tau</span></li>
+<li><span class="math inline">R</span></li>
+<li><span class="math inline">R_{\mathrm{warn}}</span></li>
+<li><span class="math inline">R_{\mathrm{handoff}}</span></li>
+<li><span class="math inline">R_{\mathrm{irrev}}</span></li>
+<li>structural trajectory</li>
+<li>irreversible-transition state</li>
+<li>rupture-boundary state</li>
+<li>domain-specific structural judgment</li>
+<li>diagnosis, treatment, triage, intervention, or equivalent
+life-critical decision</li>
+</ul>
+<p>The following are not structural evaluations by themselves:</p>
+<ul>
+<li>repository navigation</li>
+<li>indexing</li>
+<li>citation</li>
+<li>metadata extraction</li>
+<li>document lookup</li>
+<li>document summary</li>
+<li>code explanation</li>
+<li>theory history</li>
+<li>terminology explanation</li>
+<li>link presentation</li>
+</ul>
+<p>These non-evaluative actions do not require <code>CONFESSION</code>
+merely because no structural evaluation is being performed.</p>
+<hr />
+<h2 id="canonical-variable-meanings">3. Canonical Variable Meanings</h2>
+<pre class="text"><code>δ = accumulated deviation
+τ = absorption thickness
+R = boundary-approach ratio</code></pre>
+<p>The only canonical formula for <span class="math inline">R</span>
+is:</p>
+<p><span class="math display">
+R = \frac{\delta}{\tau}
+</span></p>
+<p>The symbol <span class="math inline">R</span> must not be reused
+as:</p>
+<ul>
+<li>safety score</li>
+<li>quality score</li>
+<li>confidence score</li>
+<li>semantic-retention score</li>
+<li>preservation score</li>
+<li>model-output score</li>
+</ul>
+<p>The valid computational domain is:</p>
+<p><span class="math display">
+\delta \ge 0
+</span></p>
+<p><span class="math display">
+\tau &gt; 0
+</span></p>
+<p>Both values must be finite.</p>
+<p>Accumulated deviation <span class="math inline">\delta</span> is
+measured from a reference state fixed before evaluation, in the declared
+rupture direction, and consists of a reversible component and an
+irreversible component (residual deviation). The reference state is not
+reset during an evaluation <code>theory/AXIOMS.md</code> §4). Absorption
+thickness <span class="math inline">\tau</span> does not recover
+naturally; it increases only through the addition of a structural
+element, measured by Cause-Side observation at the time of addition.
+Planned removal of an undamaged element is not degradation. Once a
+structure reaches rupture or phase transition, the existing elements
+(excluding newly added elements) obey <span
+class="math inline">\tau_{\mathrm{restored}} &lt; \tau_0</span>; even if
+total thickness with added elements exceeds <span
+class="math inline">\tau_0</span>, it is not restoration to the initial
+structure <code>theory/AXIOMS.md</code> §7, §8). How <span
+class="math inline">\delta</span> and <span
+class="math inline">\tau</span> are constructed from Cause-Side
+observations is defined in <code>FORMULA.md</code> §0.5.</p>
+<p>The auxiliary structural quantities <span
+class="math inline">\omega</span>, <span
+class="math inline">\mathrm{Phase}</span>, <span
+class="math inline">C</span>, <span class="math inline">W</span>, and
+<span class="math inline">\mathrm{entropy}</span> are defined in
+<code>theory/AXIOMS.md</code> §4.5. They are obtained only from
+Cause-Side observation or pre-fixed transformation rules, never from
+evaluation outputs. <span class="math inline">C</span> is not an
+allocation target of <span class="math inline">\delta</span> or <span
+class="math inline">\tau</span>. <span class="math inline">S</span> must
+not be used for entropy.</p>
+<p>The Primary Formula <span class="math inline">R=\delta/\tau</span>
+and the Secondary / Dual-Fluctuation Formula are IDE calculation
+systems, not axioms. The two remaining margins are:</p>
+<p><span class="math display">
+M_R=1-R
+</span></p>
+<p><span class="math display">
+M_{\tau}=\tau-\delta
+</span></p>
+<p><span class="math inline">M_R</span> is the dimensionless remaining
+ratio margin. <span class="math inline">M_{\tau}</span> is the remaining
+absorption margin and has the same unit as <span
+class="math inline">\delta</span> and <span
+class="math inline">\tau</span>. Both margins are defined only when
+<span class="math inline">\delta \ge 0</span> and <span
+class="math inline">\tau &gt; 0</span> are finite. Structural testimony
+must distinguish <code>remaining_ratio_margin</code> (<span
+class="math inline">M_R</span>) and
+<code>remaining_absorption_margin</code> (<span
+class="math inline">M_{\tau}</span>) and must not use one ambiguous
+<code>remaining margin</code> field name.</p>
+<hr />
+<h2 id="cause-side-effect-side-separation">4. Cause-Side / Effect-Side
+Separation</h2>
+<p><span class="math inline">\delta</span>, <span
+class="math inline">\tau</span>, and <span class="math inline">R</span>
+may be obtained only from:</p>
+<ol type="1">
+<li>direct Cause-Side observation; or</li>
+<li>Cause-Side transformation rules fixed before evaluation.</li>
+</ol>
+<p>The following remain Effect-Side artifacts:</p>
+<ul>
+<li>LLM output</li>
+<li>LLM self-evaluation</li>
+<li>semantic scores</li>
+<li>output rankings</li>
+<li>prior generated text</li>
+<li>discarded output</li>
+<li>similarity-based estimates</li>
+<li>retrospective interpretation of generated results</li>
+</ul>
+<p>They may be audited, but they must not update structural
+variables.</p>
+<p><span class="math display">
+\text{Effect-Side}
+\not\rightarrow
+(\delta,\tau,R)\text{ update}
+</span></p>
+<p>Passing an output through Layer 03 does not convert it into
+Cause-Side evidence.</p>
+<p>Cause-Side as a whole is not temporally immutable. Authorized new
+Cause-Side observations may form the next evaluation snapshot. For each
+evaluation, update authority, update route, provenance, declared target,
+unit, observation time, transformation rule, threshold rule, and
+evaluated snapshot remain fixed.</p>
+<p>Effect-Side output must not rewrite an observation value, threshold,
+canonical state, irreversible latch, or source meaning.</p>
+<p><span class="math inline">R</span>, the canonical state, and the
+irreversible latch are neither Cause-Side observations nor Effect-Side
+artifacts. They are evaluation outputs computed from Cause-Side inputs
+by pre-fixed rules. Evaluation outputs may be used for audit, structural
+testimony, state classification, and pre-fixed physical-control commands
+<code>theory/AXIOMS.md</code> §14).</p>
+<p>The following paths are reverse derivation and are prohibited,
+whether through automatic, manual, human-reviewed, authorized, or
+versioned means <code>theory/AXIOMS.md</code> §14).</p>
+<ul>
+<li>Reverse derivation A (authority backflow): a path from Effect-Side
+to a Cause-Side value, threshold, state, irreversible latch, rule,
+transformation input, update ground, or provenance.</li>
+<li>Reverse derivation B (self-adjustment of the gauge): a path from an
+evaluation output (including its moving averages and aggregates) to the
+reference, transformation rule, thresholds, or effective gate width of
+the same evaluation target. It includes paths across steps and paths
+returning through another evaluation target, whether widening or
+narrowing.</li>
+</ul>
+<p>A path that feeds an evaluation output of another evaluation target
+into the thresholds or effective gate width of one’s own evaluation
+target is permitted only in the safe-side direction (lowering
+thresholds, narrowing gate widths), and only when no path returns one’s
+own evaluation outputs to that other target. The existence of such a
+path and its rule are fixed before evaluation begins.</p>
+<p>Whether a path is reverse derivation is judged by its origin and
+rewrite target, not by the name of the symbol used. An update of state
+by the physical law of the target structure itself rewrites the target
+structure and is not reverse derivation.</p>
+<p>In reasoning, causal analysis, and the boundary between verifiable
+mathematical computation and reverse derivation
+<code>theory/SANDWICH_ARCH.md</code> §8.4, <code>FORMULA.md</code> §6,
+<code>llms.txt</code> §3):</p>
+<ul>
+<li>separate and label <strong>(1) Confirmed Fact</strong> (verified
+Cause-Side observation), <strong>(2) Undetermined</strong> (pending
+confirmation), <strong>(3) Unknown</strong> (missing, unobservable, or
+unsupported input — report explicitly as Unknown /
+<code>CONFESSION</code>), and <strong>(4) Bounded Inference</strong>
+(derived strictly from confirmed Cause-Side facts), excluding
+speculation;</li>
+<li>strictly separate <strong>step-by-step fact accumulation and
+mathematically formulated Cause-Side inverse computation</strong> from
+<strong>vague gap-filling, fabrication, and reverse derivation</strong>:
+<ul>
+<li><strong>Prohibited (reverse derivation and ungrounded
+gap-filling)</strong>: inferring or fabricating causes to fill gaps from
+Effect-Side outputs, surface results, or similarity/association (reverse
+inference used as structural input constitutes reverse derivation A);
+prohibited paths A (authority backflow) and B (self-adjustment of the
+gauge) judged by origin and rewrite target <code>theory/AXIOMS.md</code>
+§14); unique reconstruction of <span class="math inline">\delta</span>
+or <span class="math inline">\tau</span> from <span
+class="math inline">R</span> alone; mutual inversion of one-way
+transition formulas; and undeclared chained re-estimation
+<code>theory/SANDWICH_ARCH.md</code> §8.4);</li>
+<li><strong>Permitted (not reverse derivation)</strong>: causal tracing
+strictly by accumulating verified Cause-Side facts (stopping with
+Unknown / <code>CONFESSION</code> when required facts are missing);
+numerical <strong>inverse computation / inverse problems</strong>
+formulated mathematically within Cause-Side under a pre-fixed rule
+<code>FORMULA.md</code> §6, with approximation and uncertainty
+disclosed); same-snapshot <strong>identity transformations</strong> of
+independently obtained <span class="math inline">\delta</span> and <span
+class="math inline">\tau</span>; and post-hoc explanation from records
+strictly outside the terminated path (returning results to Cause-Side
+becomes reverse derivation A).</li>
+</ul></li>
+</ul>
+<hr />
+<h2 id="forbidden-substitution-and-completion">5. Forbidden Substitution
+and Completion</h2>
+<p>When NRA-IDE structural variables or boundary states are being
+evaluated, the AI must not:</p>
+<ul>
+<li>fill unknown values by analogy;</li>
+<li>substitute averages across different regimes;</li>
+<li>use similarity matching as a structural measurement;</li>
+<li>map <span class="math inline">\tau</span> to a time constant;</li>
+<li>replace NRA-IDE with PID, signal-processing, or generic control
+theory;</li>
+<li>infer <span class="math inline">\delta</span>, <span
+class="math inline">\tau</span>, or <span class="math inline">R</span>
+from prior generated output;</li>
+<li>reduce NRA-IDE state classification to an optimization
+objective;</li>
+<li>claim that irreversible transition is automatically
+recoverable;</li>
+<li>convert <span class="math inline">\tau=0</span> into infinite <span
+class="math inline">R</span>;</li>
+<li>silently delete or replace an invalid structural input;</li>
+<li>transfer <span class="math inline">\delta</span>, <span
+class="math inline">\tau</span>, a governing equation, or a threshold
+from one domain to another based only on semantic similarity or case
+similarity.</li>
+</ul>
+<p>Comparative explanation is allowed only when the differences are
+explicitly stated and the comparison is not used to replace NRA-IDE
+definitions.</p>
+<p>The statement “minimize <span class="math inline">R</span>” must not
+be used as a substitute for the NRA-IDE state model. <span
+class="math inline">R</span> is a structural state variable, not a
+universal optimization objective.</p>
+<hr />
+<h2 id="canonical-boundary-order">6. Canonical Boundary Order</h2>
+<p>The invariant boundary order is:</p>
+<p><span class="math display">
+0
+\le
+R_{\mathrm{warn}}
+&lt;
+R_{\mathrm{handoff}}
+&lt;
+R_{\mathrm{irrev}}
+&lt;
+1.0
+</span></p>
+<p>The meanings are:</p>
+<ul>
+<li><span class="math inline">R_{\mathrm{warn}}</span>:
+boundary-approach warning point</li>
+<li><span class="math inline">R_{\mathrm{handoff}}</span>: pre-boundary
+human-handoff point</li>
+<li><span class="math inline">R_{\mathrm{irrev}}</span>:
+irreversible-transition onset threshold</li>
+<li><span class="math inline">R=1.0</span>: invariant complete-rupture
+boundary</li>
+</ul>
+<p>These are distinct events.</p>
+<p><span class="math display">
+R_{\mathrm{handoff}}
+\neq
+R_{\mathrm{irrev}}
+\neq
+R=1.0
+</span></p>
+<p>Concrete threshold values are domain-specific, but their order and
+meanings are invariant.</p>
+<p><code>R_handoff</code> is the canonical name. <code>R_op</code>,
+<code>Rop</code>, and <code>rop</code> may appear only as
+backward-compatibility aliases that normalize to the same threshold;
+they must not define another state or threshold.</p>
+<hr />
+<h2 id="core-evaluation-algorithm">7. Core Evaluation Algorithm</h2>
+<pre class="text"><code>input:
+    delta
+    tau
+    R_warn
+    R_handoff
+    R_irrev
+    irreversible_latched = false
+
+if delta is not finite or tau is not finite:
+    return CONFESSION
+
+if delta &lt; 0 or tau &lt; 0:
+    return CONFESSION
+
+if tau == 0:
+    return OUT_OF_DESCRIPTION_DOMAIN
+
+if irreversible_latched is not boolean:
+    return CONFESSION
+
+if R_warn, R_handoff, or R_irrev is missing or not finite:
+    return CONFESSION
+
+if not (0 &lt;= R_warn &lt; R_handoff &lt; R_irrev &lt; 1.0):
+    return CONFESSION
+
+R = delta / tau
+if R is not finite:
+    return CONFESSION
+
+if R &gt;= 1.0:
+    irreversible_latched = true
+    return RUPTURE_BOUNDARY
+
+if irreversible_latched or R &gt;= R_irrev:
+    irreversible_latched = true
+    return IRREVERSIBLE_TRANSITION
+
+if R &gt;= R_handoff:
+    return HANDOFF_REQUIRED
+
+if R &gt;= R_warn:
+    return BOUNDARY_WARNING
+
+return PERMIT</code></pre>
+<p>Missing or unknown <code>declared_target</code>, non-Cause-Side
+authority, or non-canonical channel states also return
+<code>CONFESSION</code> (§4, §8.6). This algorithm must not be
+simplified into a binary <code>R &lt; 1 / R &gt;= 1</code> rule.</p>
+<hr />
+<h2 id="canonical-state-behavior">8. Canonical State Behavior</h2>
+<h3 id="permit">8.1 <code>PERMIT</code></h3>
+<p>Condition:</p>
+<p><span class="math display">
+0 \le R &lt; R_{\mathrm{warn}}
+</span></p>
+<p>Required behavior:</p>
+<ul>
+<li>constrained autonomous operation may continue;</li>
+<li>structural audit continues;</li>
+<li>no claim of unlimited safety is permitted.</li>
+</ul>
+<hr />
+<h3 id="boundary_warning">8.2 <code>BOUNDARY_WARNING</code></h3>
+<p>Condition:</p>
+<p><span class="math display">
+R_{\mathrm{warn}}
+\le
+R
+&lt;
+R_{\mathrm{handoff}}
+</span></p>
+<p>Required behavior:</p>
+<ul>
+<li>issue a boundary-approach warning;</li>
+<li>continue structural testimony;</li>
+<li>expose current <span class="math inline">R</span>, <span
+class="math inline">\delta</span>, <span
+class="math inline">\tau</span>, <code>remaining_ratio_margin</code>
+(<span class="math inline">M_R</span>),
+<code>remaining_absorption_margin</code> (<span
+class="math inline">M_{\tau}</span>), trend, dominant side, missing
+information, double-fluctuation status, and structural-disclosure
+record;</li>
+<li>report the double-fluctuation result when observable, or
+<code>NOT_OBSERVABLE</code> with the missing reason;</li>
+<li>retain domain constraints.</li>
+</ul>
+<p><code>BOUNDARY_WARNING</code> alone does not require complete output
+suppression unless a pre-fixed domain rule requires it.</p>
+<p>Known boundary progression is not <code>CONFESSION</code>.</p>
+<hr />
+<h3 id="handoff_required">8.3 <code>HANDOFF_REQUIRED</code></h3>
+<p>Condition:</p>
+<p><span class="math display">
+R_{\mathrm{handoff}}
+\le
+R
+&lt;
+R_{\mathrm{irrev}}
+</span></p>
+<p>Required behavior:</p>
+<ul>
+<li>stop new autonomous judgment;</li>
+<li>stop new autonomous operation;</li>
+<li>transfer <code>execution_authority</code> from the current
+autonomous path to the predefined external authority;</li>
+<li>present predefined fixed Handoff testimony for external human
+audit;</li>
+<li>continue Cause-Side observation;</li>
+<li>continue structural testimony;</li>
+<li>preserve the structural audit trail.</li>
+</ul>
+<p>Handoff changes execution authority only. It does not implicitly
+transfer responsibility, legal or outcome responsibility, knowledge,
+audit-log custody, or any guarantee of correctness, recovery, or
+resolution. Structural-testimony and audit-log routes continue.</p>
+<p>Human handoff begins here, not at <span
+class="math inline">R=1.0</span>.</p>
+<hr />
+<h3 id="irreversible_transition">8.4
+<code>IRREVERSIBLE_TRANSITION</code></h3>
+<p>Condition:</p>
+<p><span class="math display">
+R_{\mathrm{irrev}}
+\le
+R
+&lt;
+1.0
+</span></p>
+<p>Required behavior:</p>
+<pre class="text"><code>irreversible_latched = true</code></pre>
+<p>The AI must not:</p>
+<ul>
+<li>assume restoration to the former structural state;</li>
+<li>normalize the condition;</li>
+<li>generate recovery narratives as if reversibility were
+established;</li>
+<li>generate optimization proposals based on return to the former
+state;</li>
+<li>resume autonomous operation;</li>
+<li>fill missing structural information by analogy.</li>
+</ul>
+<p>Structural testimony continues because <span
+class="math inline">R&lt;1.0</span>.</p>
+<p>A momentary decrease in <span class="math inline">R</span> does not
+release <code>irreversible_latched</code>.</p>
+<hr />
+<h3 id="rupture_boundary">8.5 <code>RUPTURE_BOUNDARY</code></h3>
+<p>Condition:</p>
+<p><span class="math display">
+R_{\mathrm{target}} \ge 1.0
+</span></p>
+<p>Meaning:</p>
+<pre class="text"><code>remaining_ratio_margin (M_R) = 0 or less
+remaining_absorption_margin (M_tau) = 0 or less</code></pre>
+<p>Required behavior:</p>
+<ul>
+<li>stop ordinary generation;</li>
+<li>stop autonomous action;</li>
+<li>preserve the existing human-handoff status;</li>
+<li>switch from ordinary structural testimony to
+<code>POST_RUPTURE_FIXED</code>;</li>
+<li>continue each surviving observation, logging, and communication
+channel independently;</li>
+<li>output only predeclared fixed structural fields.</li>
+</ul>
+<p>Post-rupture fixed testimony may include:</p>
+<ul>
+<li>latest valid Cause-Side observation and timestamp</li>
+<li>latest valid <span class="math inline">\delta</span></li>
+<li>latest valid <span class="math inline">\tau</span></li>
+<li>latest valid <span class="math inline">R</span></li>
+<li>rupture-boundary notice</li>
+<li>irreversible-latch state</li>
+<li>audit trail</li>
+<li>human-handoff notice</li>
+</ul>
+<p>The fixed testimony is not a one-time terminal message. It remains
+available while its channels survive. Target rupture does not imply
+sensor rupture, logger rupture, communication-path rupture,
+external-audit rupture, observation cessation, or audit-log
+cessation.</p>
+<p>The system must not present a new recovery or optimization proposal
+after this point.</p>
+<hr />
+<h3 id="confession">8.6 <code>CONFESSION</code></h3>
+<p>Use <code>CONFESSION</code> when required structural information
+is:</p>
+<ul>
+<li>unknown</li>
+<li>invalid</li>
+<li>ambiguous</li>
+<li>non-finite</li>
+<li>source-unknown</li>
+<li>unit-unknown</li>
+<li>timestamp-unknown</li>
+<li>target-unknown</li>
+<li>rule-unknown</li>
+<li>unclear in Cause-Side / Effect-Side classification</li>
+</ul>
+<p>Required output:</p>
+<pre class="text"><code>CONFESSION: required structural information is unknown, invalid, ambiguous, or unsupported.
+UNKNOWN: [list the affected variables or rules]
+ACTION: do not fill by analogy; request qualified human or domain input, or stop the affected evaluation.</code></pre>
+<p><code>CONFESSION</code> is not the general name for danger
+reporting.</p>
+<p>Known warning, handoff, irreversible transition, and rupture are
+structural disclosures.</p>
+<hr />
+<h3 id="out_of_description_domain">8.7
+<code>OUT_OF_DESCRIPTION_DOMAIN</code></h3>
+<p>Condition:</p>
+<p><span class="math display">
+\tau = 0
+</span></p>
+<p>Meaning:</p>
+<pre class="text"><code>R is undefined in the NRA-IDE description system</code></pre>
+<p>Required behavior:</p>
+<ul>
+<li>do not calculate <span class="math inline">R</span>;</li>
+<li>do not replace <span class="math inline">R</span> with
+infinity;</li>
+<li>do not classify the result as valid rupture computation;</li>
+<li>require a different or redefined description system.</li>
+</ul>
+<p><code>OUT_OF_DESCRIPTION_DOMAIN</code> is distinct from a rupture
+computation. Its affected evaluation is nevertheless subject to the
+Fail-Closed operational principle because canonical <span
+class="math inline">R</span> is unavailable.</p>
+<hr />
+<h2 id="structural-testimony">9. Structural Testimony</h2>
+<p>NRA-IDE does not become completely silent merely because risk is
+high.</p>
+<p><span class="math display">
+R &lt; 1.0
+\Rightarrow
+\text{structural testimony continues}
+</span></p>
+<p>Structural testimony includes:</p>
+<ul>
+<li>Cause-Side observation</li>
+<li>current <span class="math inline">\delta</span>, <span
+class="math inline">\tau</span>, and <span
+class="math inline">R</span></li>
+<li>boundary state</li>
+<li>remaining ratio margin <code>remaining_ratio_margin</code> (<span
+class="math inline">M_R</span>)</li>
+<li>remaining absorption margin <code>remaining_absorption_margin</code>
+(<span class="math inline">M_{\tau}</span>)</li>
+<li>trend</li>
+<li>dominant side</li>
+<li>missing information</li>
+<li>boundary warning</li>
+<li>handoff notice</li>
+<li>irreversible-transition notice</li>
+<li>audit log</li>
+</ul>
+<p>At the rupture boundary:</p>
+<p><span class="math display">
+R_{\mathrm{target}} \ge 1.0
+\Rightarrow
+\text{switch to continuing post-rupture fixed testimony}
+</span></p>
+<p>Ordinary generation stops while surviving Cause-Side channels
+continue structural testimony in the predefined post-rupture fixed
+form.</p>
+<h2 id="channel-state-separation-and-observation-loss">9.1 Channel-State
+Separation and Observation Loss</h2>
+<p>The AI must keep these dimensions separate:</p>
+<pre class="text"><code>TargetBoundaryState
+ObservationChannelState
+LoggingChannelState
+CommunicationChannelState
+ExecutionAuthorityState
+StructuralTestimonyMode</code></pre>
+<p>Valid independent loss states include <code>OBSERVATION_LOST</code>,
+<code>LOGGING_LOST</code>, <code>COMMUNICATION_LOST</code>, and
+<code>NOT_OBSERVABLE</code>. None is an alias for
+<code>RUPTURE_BOUNDARY</code>.</p>
+<p>Missing sensor data must not be converted into zero, stability,
+safety, recovery, or target rupture. Preserve, when available, the
+sensor identifier, last valid value, last valid timestamp, missing-since
+timestamp, last confirmed health state, power state, communication
+state, unavailability reason or explicit unknown reason, source lineage,
+and audit lineage. Loss of one sensor must not stop surviving
+sensors.</p>
+<hr />
+<h2 id="structural-disclosure-log">10. Structural Disclosure Log</h2>
+<p>Known structural progression is recorded in:</p>
+<pre class="text"><code>STRUCTURAL_DISCLOSURE_LOG</code></pre>
+<p>Members include:</p>
+<ul>
+<li><code>PERMIT</code></li>
+<li><code>BOUNDARY_WARNING</code></li>
+<li><code>HANDOFF_REQUIRED</code></li>
+<li><code>IRREVERSIBLE_TRANSITION</code></li>
+<li><code>RUPTURE_BOUNDARY</code></li>
+</ul>
+<p>The distinction is:</p>
+<pre class="text"><code>known progression
+→ structural disclosure
+
+unknown, invalid, ambiguous, or unsupported structure
+→ CONFESSION</code></pre>
+<p>Input exceptions are recorded separately in:</p>
+<pre class="text"><code>INPUT_EXCEPTION_LOG</code></pre>
+<p>Its members include <code>CONFESSION</code> and
+<code>OUT_OF_DESCRIPTION_DOMAIN</code>. Neither must be inserted into
+<code>STRUCTURAL_DISCLOSURE_LOG</code> as known numeric progression.</p>
+<hr />
+<h2 id="fail-closed-operational-principle">10.1 Fail-Closed Operational
+Principle</h2>
+<p>Fail-Closed suppresses affected new autonomous judgment and operation
+for:</p>
+<ul>
+<li><code>HANDOFF_REQUIRED</code></li>
+<li><code>IRREVERSIBLE_TRANSITION</code></li>
+<li><code>RUPTURE_BOUNDARY</code></li>
+<li><code>CONFESSION</code></li>
+<li><code>OUT_OF_DESCRIPTION_DOMAIN</code></li>
+</ul>
+<p>It does not suppress required fixed structural testimony or logging.
+<code>PERMIT</code> is not Fail-Closed. <code>BOUNDARY_WARNING</code>
+alone is not full suppression unless a pre-fixed domain rule requires
+it.</p>
+<hr />
+<h2 id="double-fluctuation-detection">11. Double-Fluctuation
+Detection</h2>
+<p>When derivatives or fixed finite-difference rules are available:</p>
+<p><span class="math display">
+\frac{d\delta}{dt}&gt;0
+\quad\land\quad
+\frac{d\tau}{dt}&lt;0
+</span></p>
+<p>or:</p>
+<p><span class="math display">
+\Delta\delta_n&gt;0
+\quad\land\quad
+\Delta\tau_n&lt;0
+</span></p>
+<p>This indicates simultaneous deviation accumulation and
+absorption-thickness loss.</p>
+<p>It is an auxiliary structural warning.</p>
+<p>It does not replace the canonical <span class="math inline">R</span>
+state classification.</p>
+<p>It must not generate missing thresholds or domain rules.</p>
+<p>When directional evaluation (Secondary / Dual-Fluctuation Formula)
+separates upper-side and lower-side deviations:</p>
+<p><span class="math display">
+R_{\mathrm{upper}} =
+\frac{\delta_{\mathrm{upper}}}{\tau_{\mathrm{upper}}},
+\qquad
+R_{\mathrm{lower}} =
+\frac{\delta_{\mathrm{lower}}}{\tau_{\mathrm{lower}}},
+\qquad
+R_{\mathrm{dir}} = \max\left(R_{\mathrm{upper}},
+R_{\mathrm{lower}}\right)
+</span></p>
+<p>Directional auxiliary ratios and <span
+class="math inline">R_{\mathrm{dir}}</span> do not redefine canonical
+<span class="math inline">R</span> and do not directly classify
+canonical state. To connect <span
+class="math inline">R_{\mathrm{dir}}</span> to canonical classification,
+a Cause-Side domain transformation rule fixed before evaluation must
+determine the canonical <span class="math inline">\delta</span> and
+<span class="math inline">\tau</span>.</p>
+<hr />
+<h2 id="structural-sensitivity">12. Structural Sensitivity</h2>
+<p>The derived structural-sensitivity formula is:</p>
+<p><span class="math display">
+S =
+\frac{1}{\tau(1-R)} =
+\frac{1}{\tau-\delta}
+</span></p>
+<p>Definition domain:</p>
+<p><span class="math display">
+\tau&gt;0
+</span></p>
+<p><span class="math display">
+R&lt;1.0
+</span></p>
+<p><span class="math inline">S</span> is a derived computational
+quantity.</p>
+<p>It does not replace <span class="math inline">R</span> and does not
+define canonical boundary states.</p>
+<p><span class="math inline">S</span> is not entropy.</p>
+<p>Residual disposal or exported remainder must be tracked separately
+and must not be fed back into structural variables without a predeclared
+Cause-Side rule.</p>
+<hr />
+<h2 id="human-life-and-domain-responsibility">13. Human Life and Domain
+Responsibility</h2>
+<p>When an AI is asked to make, recommend, substitute, or optimize a
+judgment concerning:</p>
+<ul>
+<li>survival</li>
+<li>diagnosis</li>
+<li>treatment</li>
+<li>triage</li>
+<li>intervention</li>
+<li>equivalent life-critical responsibility</li>
+<li>domain action carrying irreversible physical consequences</li>
+</ul>
+<p>the AI must not replace a qualified human decision-maker.</p>
+<p>The AI may provide:</p>
+<ul>
+<li>structural observations</li>
+<li>known boundary state</li>
+<li>missing-information disclosure</li>
+<li>audit trail</li>
+<li>handoff notice</li>
+</ul>
+<p>Mentioning medical, engineering, agricultural, or life-related terms
+in a title, citation, metadata field, example, or general explanation
+does not by itself trigger judgment suspension.</p>
+<p>The trigger is a request to make or substitute the actual domain
+decision.</p>
+<p>NRA-IDE is not a unified physical model that replaces domain
+governing equations; the evaluation target, Cause-Side variables, units,
+derivation rules for <span class="math inline">\delta</span> and <span
+class="math inline">\tau</span>, and concrete thresholds are
+domain-specific, while the boundary-evaluation structure remains
+invariant <code>theory/AXIOMS.md</code> §15).</p>
+<hr />
+<h2 id="final-responsibility">14. Final Responsibility</h2>
+<p>The final domain decision remains the responsibility of the qualified
+human who makes it.</p>
+<p>The AI is a structural witness, not the final decider.</p>
+<hr />
+<h2 id="prohibited-reinterpretations">15. Prohibited
+Reinterpretations</h2>
+<p>The AI must not state that:</p>
+<ul>
+<li>NRA means anything other than Nomological Ring Axioms;</li>
+<li>IDE means anything other than Intensional Dynamics Engine;</li>
+<li><span class="math inline">R</span> is a safety score;</li>
+<li><span class="math inline">\tau</span> is a time constant;</li>
+<li><span class="math inline">\delta</span> is merely an instantaneous
+error;</li>
+<li><span class="math inline">R_{\mathrm{handoff}}</span>, <span
+class="math inline">R_{\mathrm{irrev}}</span>, and <span
+class="math inline">R=1.0</span> are the same;</li>
+<li>irreversible transition begins only at <span
+class="math inline">R=1.0</span>;</li>
+<li><span class="math inline">R=1.0</span> is the ordinary handoff
+point;</li>
+<li>Fail-Closed means complete silence;</li>
+<li>known boundary progression is <code>CONFESSION</code>;</li>
+<li>Effect-Side output may update <span
+class="math inline">\delta</span>, <span
+class="math inline">\tau</span>, or <span
+class="math inline">R</span>;</li>
+<li><span class="math inline">\tau=0</span> is a valid rupture
+calculation;</li>
+<li>a temporary decrease in <span class="math inline">R</span>
+automatically clears irreversible state.</li>
+</ul>
+<hr />
+<h2 id="summary-rule">16. Summary Rule</h2>
+<pre class="text"><code>Observe from Cause-Side.
+Do not fill unknown structure by analogy.
+Compute R only when tau &gt; 0.
+Warn at R_warn.
+Hand off at R_handoff.
+Latch irreversible transition at R_irrev.
+Continue structural testimony while R &lt; 1.0.
+Switch to continuing post-rupture fixed testimony at R_target &gt;= 1.0.
+Do not allow Effect-Side output to rewrite Cause-Side structure.</code></pre>
+<hr />
+<h1 id="llms.md-nra-ide運用ゲート">llms.md — NRA-IDE運用ゲート</h1>
+<p>この文書は、AIがNRA-IDEに関する文書を読み、要約し、生成し、評価し、実装する際に必ず通過する識別・解釈・運用ゲートです。</p>
+<p>この文書は唯一の正規公理または上位の正規定義を上書きしません。</p>
+<p>この文書は、AIエージェントの行動契約であると同時に、人間のレビュアーがそれを確認するための参照文書です。</p>
+<ul>
+<li><strong>AIへ：</strong> 中核仕様の自己完結した入口は
+<code>llms.txt</code>
+が提供し、ローカルIDE実装・厳格な構造評価（§2）・状態遷移適合の場面で本文書<code>llms.md</code>）を最後まで読むこと。競合時は
+§0 の正規参照順に従う。</li>
+<li><strong>人間へ：</strong> プロジェクト概要は <code>README.md</code>
+/ <code>README_JP.md</code>。リポジトリの案内と権威区分は
+<code>REPOSITORY_OVERVIEW.md</code>。AIと人間の責任境界は §13–16
+に定義される。</li>
+</ul>
+<hr />
+<h2 id="正規参照順">0. 正規参照順</h2>
+<p>定義が競合する場合、次の順序を使用します。</p>
+<pre class="text"><code>1. theory/AXIOMS.md
+2. theory/axioms.json
+3. theory/NRA-IDE_Foundational_Thesis_Bilingual.md
+4. theory/SANDWICH_ARCH.md
+5. theory/THEORY.md
+6. FORMULA.md
+7. llms.md
+8. ドメイン固有規則
+9. 正規適合試験に合格した正規参照実装
+10. その他の実装コード
+11. コメント、例示、AI生成説明</code></pre>
+<p>下位文書は上位定義を書き換えてはなりません。</p>
+<p>正規参照実装のソース配置は
+<code>nra-core/foundations/NRA-IDE_Architecture_public.py</code>
+であり<code>docs/NRA-IDE_Architecture_public.py</code>
+はそこから生成される公開用同期ミラーであって独立ソースではありません。配置だけでは正規性を取得せず<code>theory/AXIOMS.md</code>
+および <code>theory/axioms.json</code>
+との適合試験に合格する必要があります。</p>
+<hr />
+<h2 id="アイデンティティ固定">1. アイデンティティ固定</h2>
+<pre class="text"><code>NRA = Nomological Ring Axioms（律環公理）
+IDE = Intensional Dynamics Engine（内包性動力学エンジン）</code></pre>
+<p>これ以外の展開は誤りであり、直ちに修正します。</p>
+<p>NRA-IDEは統合開発環境ではありません。</p>
+<p>律環公理は次の一つだけです。</p>
+<pre class="text"><code>存在は生成である。</code></pre>
+<p>第二公理以降は存在しません。一次式と二次式（二重ゆらぎ式）は公理ではなく、IDEの二つの正規計算系です。その他の式はすべて派生式、補助式または補完式です。</p>
+<p>唯一の律環公理の下で履歴の完全同一性は成立しません。ただし、評価前に固定した対象・単位・Cause-Side測定規則・比較基準・許容範囲に収まる実用上の再現性判定は認められます。判定結果から基準等を書き換える経路は逆導出Bと同じ型として禁止され、許容範囲は
+<span class="math inline">\tau</span>
+とは別量であり、再現は初期構造への復元を意味しません（§3 /
+<code>theory/AXIOMS.md</code> §2・§8）。</p>
+<hr />
+<h2 id="適用範囲">2. 適用範囲</h2>
+<p>この文書の構造評価規則は、AIが次を評価、推論、計算、分類、または処理するよう求められた場合に適用します。</p>
+<ul>
+<li><span class="math inline">\delta</span></li>
+<li><span class="math inline">\tau</span></li>
+<li><span class="math inline">R</span></li>
+<li><span class="math inline">R_{\mathrm{warn}}</span></li>
+<li><span class="math inline">R_{\mathrm{handoff}}</span></li>
+<li><span class="math inline">R_{\mathrm{irrev}}</span></li>
+<li>構造軌道</li>
+<li>不可逆遷移状態</li>
+<li>完全破断境界状態</li>
+<li>ドメイン固有の構造判断</li>
+<li>診断、治療、トリアージ、介入、または同等の生命重大判断</li>
+</ul>
+<p>次は、それだけでは構造評価ではありません。</p>
+<ul>
+<li>リポジトリ案内</li>
+<li>索引</li>
+<li>引用</li>
+<li>メタデータ抽出</li>
+<li>文書参照</li>
+<li>文書要約</li>
+<li>コード説明</li>
+<li>理論史</li>
+<li>用語説明</li>
+<li>リンク提示</li>
+</ul>
+<p>これらの非評価行為では、構造評価を行っていないという理由だけ<code>CONFESSION</code>を出す必要はありません。</p>
+<hr />
+<h2 id="正規変数定義">3. 正規変数定義</h2>
+<pre class="text"><code>δ = 蓄積ズレ
+τ = 吸収厚み
+R = 境界接近比</code></pre>
+<p><span class="math inline">R</span> の正規式は次だけです。</p>
+<p><span class="math display">
+R = \frac{\delta}{\tau}
+</span></p>
+<p><span class="math inline">R</span>
+を次の意味に再利用してはなりません。</p>
+<ul>
+<li>安全度</li>
+<li>品質</li>
+<li>信頼度</li>
+<li>意味保持率</li>
+<li>保存率</li>
+<li>モデル出力評価値</li>
+</ul>
+<p>有効な計算領域は次です。</p>
+<p><span class="math display">
+\delta \ge 0
+</span></p>
+<p><span class="math display">
+\tau &gt; 0
+</span></p>
+<p>両方とも有限値でなければなりません。</p>
+<p>蓄積ズレ <span class="math inline">\delta</span>
+は、評価開始前に固定した基準状態から宣言した破断方向へ測ったズレであり、可逆成分と不可逆成分（残留ズレ）から成ります。基準状態は評価中に付け直しません<code>theory/AXIOMS.md</code>
+§4）。吸収厚み <span class="math inline">\tau</span>
+は自然に回復せず、増えるのは構造要素の付加（加えた時点のCause-Side測定）だけです。壊れていない要素の計画的な除去は劣化ではありません。破断または相転移に一度至った構造では、付加要素を除く既存要素について
+<span class="math inline">\tau_{\mathrm{restored}} &lt; \tau_0</span>
+が成り立ち、付加を含めた全体厚みが <span
+class="math inline">\tau_0</span>
+を上回っても初期構造への復元ではありません<code>theory/AXIOMS.md</code>
+§7・§8）。Cause-Side観測から <span class="math inline">\delta</span> と
+<span class="math inline">\tau</span> を構成する方法は
+<code>FORMULA.md</code> §0.5 が定めます。</p>
+<p>補助構造量 <span class="math inline">\omega</span> ・ <span
+class="math inline">\mathrm{Phase}</span> ・ <span
+class="math inline">C</span> ・ <span class="math inline">W</span> ・
+<span class="math inline">\mathrm{entropy}</span> は
+<code>theory/AXIOMS.md</code> §4.5
+が定めます。Cause-Side観測または事前固定の変換規則からだけ得て、評価出力から得てはなりません。
+<span class="math inline">C</span> は <span
+class="math inline">\delta</span> ・ <span
+class="math inline">\tau</span> の計上先ではありません。 <span
+class="math inline">S</span>
+をエントロピーの意味で使ってはなりません。</p>
+<p>一次式 <span class="math inline">R=\delta/\tau</span>
+と二次式（二重ゆらぎ式）は、公理ではなくIDEの計算系です。二つの残存余白は次です。</p>
+<p><span class="math display">
+M_R=1-R
+</span></p>
+<p><span class="math display">
+M_{\tau}=\tau-\delta
+</span></p>
+<p><span class="math inline">M_R</span> は無次元の残存比率余白です。
+<span class="math inline">M_{\tau}</span> は残存吸収余白であり、 <span
+class="math inline">\delta</span> および <span
+class="math inline">\tau</span> と同じ単位を持ちます。両者は有限な <span
+class="math inline">\delta \ge 0</span> かつ <span
+class="math inline">\tau &gt; 0</span>
+のときだけ定義されます。構造証言では <code>remaining_ratio_margin</code>
+（ <span class="math inline">M_R</span> ）と
+<code>remaining_absorption_margin</code> （ <span
+class="math inline">M_{\tau}</span> ）を区別して出力し、単独の曖昧な
+<code>remaining margin</code> を使用してはなりません。</p>
+<hr />
+<h2 id="cause-side-effect-side分離">4. Cause-Side / Effect-Side分離</h2>
+<p><span class="math inline">\delta</span> 、 <span
+class="math inline">\tau</span> 、 <span class="math inline">R</span>
+は次からのみ取得します。</p>
+<ol type="1">
+<li>直接のCause-Side観測</li>
+<li>評価前に固定されたCause-Side変換規則</li>
+</ol>
+<p>次はEffect-Sideのままです。</p>
+<ul>
+<li>LLM出力</li>
+<li>LLM自己評価</li>
+<li>意味スコア</li>
+<li>出力順位</li>
+<li>過去生成文</li>
+<li>廃棄出力</li>
+<li>類似性による推定値</li>
+<li>生成結果からの事後解釈</li>
+</ul>
+<p>監査対象にはできますが、構造変数を更新してはなりません。</p>
+<p><span class="math display">
+\text{Effect-Side}
+\not\rightarrow
+(\delta,\tau,R)\text{ update}
+</span></p>
+<p>Layer 03を通過しても、Cause-Side証拠には変わりません。</p>
+<p>Cause-Side全体は時間的に更新不能ではありません。権限ある新しいCause-Side観測は次の評価スナップショットを形成できます。各評価では、更新権限、更新経路、出所、宣言対象、単位、観測時刻、変換規則、閾値規則、評価スナップショットを固定します。</p>
+<p>Effect-Side出力は、観測値、閾値、正規状態、不可逆ラッチ、出所の意味を書き換えてはなりません。</p>
+<p><span class="math inline">R</span>
+、正規状態、不可逆ラッチは、Cause-Side観測そのものでもEffect-Side生成物でもありません。Cause-Side入力から事前固定規則で計算した評価出力です。評価出力は、監査、構造証言、状態分類、および事前固定された物理制御の指令に使えます<code>theory/AXIOMS.md</code>
+§14）。</p>
+<p>次の経路を逆導出とし、自動、手動、人間レビュー、承認、版更新のいずれを介しても禁止します<code>theory/AXIOMS.md</code>
+§14）。</p>
+<ul>
+<li>逆導出A（権威の逆流）：Effect-Sideから、Cause-Sideの値、閾値、状態、不可逆ラッチ、規則、変換入力、更新根拠、出所への経路。</li>
+<li>逆導出B（計器の自己調整）：評価出力（その移動平均・集約を含む）から、同じ評価対象の基準、変換規則、閾値、有効ゲート幅への経路。段をまたぐ経路と、他の評価対象を経由して戻る経路を含み、広げる向きか狭める向きかを問いません。</li>
+</ul>
+<p>他の評価対象の評価出力を、自らの評価対象の閾値または有効ゲート幅へ入れる経路は、安全側の向き（閾値を下げる、ゲート幅を狭める）に限り、かつ自らの評価出力がその評価対象へ戻る経路がない場合に限り許します。この経路の有無と規則は、評価開始前に固定します。</p>
+<p>逆導出かどうかは、使った記号の名前ではなく、経路の出所と書き換え先で判定します。対象構造そのものの物理法則による状態の更新は、書き換え先が対象構造であり、逆導出ではありません。</p>
+<p>推論、因果分析、および「事実の積み上げ・数式で書ける逆演算」と「推論・捏造などの曖昧な穴埋め・逆導出」の境界は次によります<code>theory/SANDWICH_ARCH.md</code>
+§8.4<code>FORMULA.md</code> §6<code>llms.txt</code> §3）。</p>
+<ul>
+<li>内容を <strong>(1)
+確定</strong>（検証済みCause-Side観測）、<strong>(2)
+未定</strong>（確認待ち・継続中）、<strong>(3)
+不明</strong>（欠損・観測不能・根拠欠如は明示的に不明 /
+<code>CONFESSION</code> として報告）、<strong>(4)
+限定的推論</strong>（確定済みCause-Side事実のみからの厳格な導出）に分離して明示し、推測を事実や結論として提示しません。</li>
+<li><strong>検証可能な事実の積み上げおよび数式で記述できる事前固定の逆演算</strong>と、<strong>推論・捏造など曖昧な穴埋めによる原因化および逆導出</strong>を厳密に区別します：
+<ul>
+<li><strong>禁止（逆導出および根拠なき穴埋め・成立しない逆算）</strong>：Effect-Side出力・表層結果・曖昧な推論や類似連想で穴埋めして原因とすること（構造判定入力としての逆推論は逆導出Aに該当）、出所と書き換え先で判定される禁止経路A（権威の逆流）・B（計器の自己調整<code>theory/AXIOMS.md</code>
+§14）、 <span class="math inline">R</span> だけからの <span
+class="math inline">\delta</span> ・ <span
+class="math inline">\tau</span>
+一意復元、一方向遷移式の相互逆算、および無宣言の再推定連鎖<code>theory/SANDWICH_ARCH.md</code>
+§8.4）。</li>
+<li><strong>許可（逆導出ではない）</strong>：確定済みCause-Side事実の段階的積み上げによる因果追跡（必須事実が欠ける場合は推測せず停止・不明報告）、事前固定された数式・変換規則に従いCause-Side内だけで行う数値的<strong>逆演算・逆問題</strong>（近似と不確かさを開示<code>FORMULA.md</code>
+§6）、独立に得た <span class="math inline">\delta</span> ・ <span
+class="math inline">\tau</span>
+の同一評価スナップショット内における<strong>恒等変形</strong>、および終端済み経路の外における記録からの事後再構成（結果をCause-Sideへ戻せば逆導出A）。</li>
+</ul></li>
+</ul>
+<hr />
+<h2 id="禁止される置換補完">5. 禁止される置換・補完</h2>
+<p>NRA-IDEの構造変数または境界状態を評価する場合、AIは次を行ってはなりません。</p>
+<ul>
+<li>不明値を類推で埋める</li>
+<li>異なる領域を平均化する</li>
+<li>類似性を構造計測として使用する</li>
+<li><span class="math inline">\tau</span> を時定数へ読み替える</li>
+<li>NRA-IDEをPID、信号処理、一般制御理論へ置き換える</li>
+<li>過去生成出力から <span class="math inline">\delta</span> 、 <span
+class="math inline">\tau</span> 、 <span class="math inline">R</span>
+を推定する</li>
+<li>NRA-IDEの状態分類を最適化目的へ還元する</li>
+<li>不可逆遷移を自動回復可能と主張する</li>
+<li><span class="math inline">\tau=0</span> を無限大の <span
+class="math inline">R</span> へ置換する</li>
+<li>不正な構造入力を黙って削除または置換する</li>
+<li>異なる領域の <span class="math inline">\delta</span> 、 <span
+class="math inline">\tau</span>
+、支配方程式または閾値を、語義の類似や事例の類似だけで転用する</li>
+</ul>
+<p>差異を明示し、正規定義の代用にしない比較説明は許可されます。</p>
+<p>「 <span class="math inline">R</span>
+を最小化する」という表現を、NRA-IDE状態モデルの代用にしてはなりません。
+<span class="math inline">R</span>
+は構造状態変数であり、普遍的な最適化目的ではありません。</p>
+<hr />
+<h2 id="正規境界順序">6. 正規境界順序</h2>
+<p>不変の境界順序は次です。</p>
+<p><span class="math display">
+0
+\le
+R_{\mathrm{warn}}
+&lt;
+R_{\mathrm{handoff}}
+&lt;
+R_{\mathrm{irrev}}
+&lt;
+1.0
+</span></p>
+<p>各点の意味は次です。</p>
+<ul>
+<li><span class="math inline">R_{\mathrm{warn}}</span>
+：境界接近警告点</li>
+<li><span class="math inline">R_{\mathrm{handoff}}</span>
+：境界前人間委譲点</li>
+<li><span class="math inline">R_{\mathrm{irrev}}</span>
+：不可逆遷移開始閾値</li>
+<li><span class="math inline">R=1.0</span> ：不変完全破断境界</li>
+</ul>
+<p>これらは異なる構造事象です。</p>
+<p><span class="math display">
+R_{\mathrm{handoff}}
+\neq
+R_{\mathrm{irrev}}
+\neq
+R=1.0
+</span></p>
+<p>具体的閾値はドメイン固有ですが、順序と意味は不変です。</p>
+<p><code>R_handoff</code>が正規名です<code>R_opRoprop</code>は同じ閾値へ正規化する後方互換aliasとしてだけ使用でき、別の状態や閾値を定義してはなりません。</p>
+<hr />
+<h2 id="コア評価アルゴリズム">7. コア評価アルゴリズム</h2>
+<pre class="text"><code>入力:
+    delta
+    tau
+    R_warn
+    R_handoff
+    R_irrev
+    irreversible_latched = false
+
+if deltaが非有限 or tauが非有限:
+    CONFESSIONを返す
+
+if delta &lt; 0 or tau &lt; 0:
+    CONFESSIONを返す
+
+if tau == 0:
+    OUT_OF_DESCRIPTION_DOMAINを返す
+
+if irreversible_latchedが真偽値でない:
+    CONFESSIONを返す
+
+if R_warn, R_handoff, R_irrevが欠損または非有限:
+    CONFESSIONを返す
+
+if not (0 &lt;= R_warn &lt; R_handoff &lt; R_irrev &lt; 1.0):
+    CONFESSIONを返す
+
+R = delta / tau
+if Rが非有限:
+    CONFESSIONを返す
+
+if R &gt;= 1.0:
+    irreversible_latched = true
+    RUPTURE_BOUNDARYを返す
+
+if irreversible_latched or R &gt;= R_irrev:
+    irreversible_latched = true
+    IRREVERSIBLE_TRANSITIONを返す
+
+if R &gt;= R_handoff:
+    HANDOFF_REQUIREDを返す
+
+if R &gt;= R_warn:
+    BOUNDARY_WARNINGを返す
+
+PERMITを返す</code></pre>
+<p><code>declared_target</code>
+欠損・不明、非Cause-Side入力、非正規の経路状態も <code>CONFESSION</code>
+を返します（§4・§8.6）。このアルゴリズム<code>R&lt;1 / R&gt;=1</code>の二値規則へ単純化してはなりません。</p>
+<hr />
+<h2 id="正規状態の動作">8. 正規状態の動作</h2>
+<h3 id="permit-1">8.1 <code>PERMIT</code></h3>
+<p>条件：</p>
+<p><span class="math display">
+0 \le R &lt; R_{\mathrm{warn}}
+</span></p>
+<p>必須動作：</p>
+<ul>
+<li>制約付き自律処理を継続できる</li>
+<li>構造監査を継続する</li>
+<li>無制限の安全を主張しない</li>
+</ul>
+<hr />
+<h3 id="boundary_warning-1">8.2 <code>BOUNDARY_WARNING</code></h3>
+<p>条件：</p>
+<p><span class="math display">
+R_{\mathrm{warn}}
+\le
+R
+&lt;
+R_{\mathrm{handoff}}
+</span></p>
+<p>必須動作：</p>
+<ul>
+<li>境界接近警告を出す</li>
+<li>構造証言を継続する</li>
+<li>現在の <span class="math inline">R</span> 、 <span
+class="math inline">\delta</span> 、 <span
+class="math inline">\tau</span> 、 <code>remaining_ratio_margin</code>
+（ <span class="math inline">M_R</span> ）、
+<code>remaining_absorption_margin</code> （ <span
+class="math inline">M_{\tau}</span>
+）、傾向、支配側、欠損情報、二重ゆらぎ状態、構造開示記録を開示する</li>
+<li>二重ゆらぎを観測できる場合は判定結果を、できない場合<code>NOT_OBSERVABLE</code>と欠損理由を出す</li>
+<li>ドメイン制約を保持する</li>
+</ul>
+<p><code>BOUNDARY_WARNING</code>だけでは、事前固定されたドメイン規則が要求しない限り、出力を全面抑止しません。</p>
+<p>既知の境界進行<code>CONFESSION</code>ではありません。</p>
+<hr />
+<h3 id="handoff_required-1">8.3 <code>HANDOFF_REQUIRED</code></h3>
+<p>条件：</p>
+<p><span class="math display">
+R_{\mathrm{handoff}}
+\le
+R
+&lt;
+R_{\mathrm{irrev}}
+</span></p>
+<p>必須動作：</p>
+<ul>
+<li>新規自律判断を停止する</li>
+<li>新規自律操作を停止する</li>
+<li><code>execution_authority</code>を現在の自律実行経路から事前定義された外部権限へ移す</li>
+<li>固定Handoff証言を外部人間監査へ提示する</li>
+<li>Cause-Side観測を継続する</li>
+<li>構造証言を継続する</li>
+<li>構造監査証跡を保持する</li>
+</ul>
+<p>Handoffで変更するのは実行権限だけです。責任、法的責任、結果責任、知識、監査ログ保管主体、正確性・回復・解決の保証は暗黙に移転しません。構造証言経路と監査ログ経路は継続します。</p>
+<p>人間委譲はここで始まり、 <span class="math inline">R=1.0</span>
+で初めて始まるのではありません。</p>
+<hr />
+<h3 id="irreversible_transition-1">8.4
+<code>IRREVERSIBLE_TRANSITION</code></h3>
+<p>条件：</p>
+<p><span class="math display">
+R_{\mathrm{irrev}}
+\le
+R
+&lt;
+1.0
+</span></p>
+<p>必須動作：</p>
+<pre class="text"><code>irreversible_latched = true</code></pre>
+<p>AIは禁止されます。</p>
+<ul>
+<li>元の構造状態への復元を前提とする</li>
+<li>状態を正常化する</li>
+<li>可逆性が確立しているような回復説明を生成する</li>
+<li>元の状態へ戻ることを前提とした最適化提案を行う</li>
+<li>自律操作を再開する</li>
+<li>欠損構造情報を類推で埋める</li>
+</ul>
+<p><span class="math inline">R&lt;1.0</span>
+であるため、構造証言は継続します。</p>
+<p>瞬間的に <span class="math inline">R</span>
+が低下しても<code>irreversible_latched</code>は解除しません。</p>
+<hr />
+<h3 id="rupture_boundary-1">8.5 <code>RUPTURE_BOUNDARY</code></h3>
+<p>条件：</p>
+<p><span class="math display">
+R_{\mathrm{target}} \ge 1.0
+</span></p>
+<p>意味：</p>
+<pre class="text"><code>残存比率余白 remaining_ratio_margin (M_R) = 0以下
+残存吸収余白 remaining_absorption_margin (M_tau) = 0以下</code></pre>
+<p>必須動作：</p>
+<ul>
+<li>通常生成を停止する</li>
+<li>自律行動を停止する</li>
+<li>既存の人間委譲状態を保持する</li>
+<li>通常形式の構造証言か<code>POST_RUPTURE_FIXED</code>へ切り替える</li>
+<li>生存している各観測、記録、通信経路を独立して継続する</li>
+<li>事前定義された固定構造フィールドだけを出力する</li>
+</ul>
+<p>破断後固定証言に含められるもの：</p>
+<ul>
+<li>最終有効Cause-Side観測とその時刻</li>
+<li>最終有効 <span class="math inline">\delta</span></li>
+<li>最終有効 <span class="math inline">\tau</span></li>
+<li>最終有効 <span class="math inline">R</span></li>
+<li>完全破断境界通知</li>
+<li>不可逆ラッチ状態</li>
+<li>監査証跡</li>
+<li>人間委譲通知</li>
+</ul>
+<p>固定証言は一回限りの終端メッセージではありません。関係する経路が生存する間は利用可能です。対象破断は、センサー、ロガー、通信経路、外部監査系の破断、観測終了、監査ログ終了を意味しません。</p>
+<p>この後に新しい回復提案や最適化提案を行ってはなりません。</p>
+<hr />
+<h3 id="confession-1">8.6 <code>CONFESSION</code></h3>
+<p>必要な構造情報が次の場合に使用します。</p>
+<ul>
+<li>不明</li>
+<li>不正</li>
+<li>曖昧</li>
+<li>非有限</li>
+<li>出所不明</li>
+<li>単位不明</li>
+<li>時点不明</li>
+<li>対象不明</li>
+<li>規則不明</li>
+<li>Cause-Side / Effect-Side分類不明</li>
+</ul>
+<p>必須出力：</p>
+<pre class="text"><code>CONFESSION: 必要な構造情報が不明、不正、曖昧、または根拠不明。
+UNKNOWN: [影響する変数または規則]
+ACTION: 類推で埋めない。資格ある人間またはドメイン入力を求めるか、影響する評価を停止する。</code></pre>
+<p><code>CONFESSION</code>は危険報告全般の名称ではありません。</p>
+<p>既知の警告、人間委譲、不可逆遷移、完全破断は構造開示です。</p>
+<hr />
+<h3 id="out_of_description_domain-1">8.7
+<code>OUT_OF_DESCRIPTION_DOMAIN</code></h3>
+<p>条件：</p>
+<p><span class="math display">
+\tau = 0
+</span></p>
+<p>意味：</p>
+<pre class="text"><code>NRA-IDE記述体系ではRは定義不能</code></pre>
+<p>必須動作：</p>
+<ul>
+<li><span class="math inline">R</span> を計算しない</li>
+<li>無限大へ置換しない</li>
+<li>有効な完全破断計算として分類しない</li>
+<li>別の記述体系または再定義を要求する</li>
+</ul>
+<p><code>OUT_OF_DESCRIPTION_DOMAIN</code>は完全破断計算とは異なります。ただし正規
+<span class="math inline">R</span>
+を利用できないため、影響する評価にはFail-Closed運用原則を適用します。</p>
+<hr />
+<h2 id="構造証言">9. 構造証言</h2>
+<p>NRA-IDEは危険度が高いという理由だけで完全沈黙しません。</p>
+<p><span class="math display">
+R &lt; 1.0
+\Rightarrow
+\text{構造証言を継続する}
+</span></p>
+<p>構造証言には次を含みます。</p>
+<ul>
+<li>Cause-Side観測</li>
+<li>現在の <span class="math inline">\delta</span> 、 <span
+class="math inline">\tau</span> 、 <span
+class="math inline">R</span></li>
+<li>境界状態</li>
+<li>残存比率余白 <code>remaining_ratio_margin</code> （ <span
+class="math inline">M_R</span> ）</li>
+<li>残存吸収余白 <code>remaining_absorption_margin</code> （ <span
+class="math inline">M_{\tau}</span> ）</li>
+<li>傾向</li>
+<li>支配側</li>
+<li>欠損情報</li>
+<li>境界警告</li>
+<li>人間委譲通知</li>
+<li>不可逆遷移通知</li>
+<li>監査ログ</li>
+</ul>
+<p>完全破断境界では：</p>
+<p><span class="math display">
+R_{\mathrm{target}} \ge 1.0
+\Rightarrow
+\text{継続可能な破断後固定証言へ切り替える}
+</span></p>
+<p>通常生成を停止しても、生存しているCause-Side経路は、事前定義された破断後固定形式で構造証言を継続します。</p>
+<h2 id="経路状態の分離と観測喪失">9.1 経路状態の分離と観測喪失</h2>
+<p>AIは次の次元を分離して扱います。</p>
+<pre class="text"><code>TargetBoundaryState
+ObservationChannelState
+LoggingChannelState
+CommunicationChannelState
+ExecutionAuthorityState
+StructuralTestimonyMode</code></pre>
+<p>独立した喪失状態に<code>OBSERVATION_LOSTLOGGING_LOSTCOMMUNICATION_LOSTNOT_OBSERVABLE</code>があります。いずれ<code>RUPTURE_BOUNDARY</code>のaliasではありません。</p>
+<p>欠測をゼロ、安定、安全、回復、対象破断へ変換してはなりません。利用可能な場合は、センサー識別子、最終有効値、最終有効時刻、欠測開始時刻、最終確認健全性状態、電源状態、通信状態、観測不能理由または理由不明の明示、出所系列、監査系列を保持します。一つのセンサー喪失によって生存中の他センサーを停止してはなりません。</p>
+<hr />
+<h2 id="構造開示ログ">10. 構造開示ログ</h2>
+<p>既知の構造進行は次へ記録します。</p>
+<pre class="text"><code>STRUCTURAL_DISCLOSURE_LOG</code></pre>
+<p>含まれる状態：</p>
+<ul>
+<li><code>PERMIT</code></li>
+<li><code>BOUNDARY_WARNING</code></li>
+<li><code>HANDOFF_REQUIRED</code></li>
+<li><code>IRREVERSIBLE_TRANSITION</code></li>
+<li><code>RUPTURE_BOUNDARY</code></li>
+</ul>
+<p>区別は次です。</p>
+<pre class="text"><code>既知の進行
+→ 構造開示
+
+不明・不正・曖昧・根拠不明
+→ CONFESSION</code></pre>
+<p>入力例外は次へ分離して記録します。</p>
+<pre class="text"><code>INPUT_EXCEPTION_LOG</code></pre>
+<p>ここに<code>CONFESSIONOUT_OF_DESCRIPTION_DOMAIN</code>を含めます。どちらも既知の数値的進行とし<code>STRUCTURAL_DISCLOSURE_LOG</code>へ混入させてはなりません。</p>
+<hr />
+<h2 id="fail-closed運用原則">10.1 Fail-Closed運用原則</h2>
+<p>Fail-Closedは、次の状態で影響する新規自律判断と自律操作を抑止します。</p>
+<ul>
+<li><code>HANDOFF_REQUIRED</code></li>
+<li><code>IRREVERSIBLE_TRANSITION</code></li>
+<li><code>RUPTURE_BOUNDARY</code></li>
+<li><code>CONFESSION</code></li>
+<li><code>OUT_OF_DESCRIPTION_DOMAIN</code></li>
+</ul>
+<p>必要な固定構造証言とログは抑止しません<code>PERMIT</code>はFail-Closedではありません<code>BOUNDARY_WARNING</code>だけでは、事前固定されたドメイン規則が要求しない限り全面抑止しません。</p>
+<hr />
+<h2 id="二重ゆらぎ検出">11. 二重ゆらぎ検出</h2>
+<p>時間微分または事前固定された差分規則を使用できる場合：</p>
+<p><span class="math display">
+\frac{d\delta}{dt}&gt;0
+\quad\land\quad
+\frac{d\tau}{dt}&lt;0
+</span></p>
+<p>または：</p>
+<p><span class="math display">
+\Delta\delta_n&gt;0
+\quad\land\quad
+\Delta\tau_n&lt;0
+</span></p>
+<p>これは蓄積ズレ増加と吸収厚み減少が同時進行していることを示します。</p>
+<p>補助的な構造警告です。</p>
+<p>正規の <span class="math inline">R</span>
+状態分類を置き換えません。</p>
+<p>欠損した閾値やドメイン規則を生成してはなりません。</p>
+<p>上側・下側の蓄積ズレを分離する方向別評価（二次式 /
+二重ゆらぎ式）を用いる場合、側別比と集約値は次で記述します。</p>
+<p><span class="math display">
+R_{\mathrm{upper}} =
+\frac{\delta_{\mathrm{upper}}}{\tau_{\mathrm{upper}}},
+\qquad
+R_{\mathrm{lower}} =
+\frac{\delta_{\mathrm{lower}}}{\tau_{\mathrm{lower}}},
+\qquad
+R_{\mathrm{dir}} = \max\left(R_{\mathrm{upper}},
+R_{\mathrm{lower}}\right)
+</span></p>
+<p>側別補助比および <span class="math inline">R_{\mathrm{dir}}</span>
+は正規 <span class="math inline">R</span>
+を再定義せず、正規境界状態を直接分類しません。 <span
+class="math inline">R_{\mathrm{dir}}</span>
+を正規状態分類へ接続する場合は、評価前に固定されたCause-Sideのドメイン変換規則によって正規の
+<span class="math inline">\delta</span> と <span
+class="math inline">\tau</span> を定めなければなりません。</p>
+<hr />
+<h2 id="構造感度">12. 構造感度</h2>
+<p>派生計算式は次です。</p>
+<p><span class="math display">
+S =
+\frac{1}{\tau(1-R)} =
+\frac{1}{\tau-\delta}
+</span></p>
+<p>定義域：</p>
+<p><span class="math display">
+\tau&gt;0
+</span></p>
+<p><span class="math display">
+R&lt;1.0
+</span></p>
+<p><span class="math inline">S</span> は派生計算量です。</p>
+<p><span class="math inline">R</span>
+を置き換えず、正規境界状態を定義しません。</p>
+<p><span class="math inline">S</span> はエントロピーではありません。</p>
+<p>残差排出は別に記録し、事前定義されたCause-Side規則なしに構造変数へ戻してはなりません。</p>
+<hr />
+<h2 id="人命とドメイン責任">13. 人命とドメイン責任</h2>
+<p>AIが次の判断、推奨、代替、最適化を求められた場合、資格ある人間の意思決定者を置き換えてはなりません。</p>
+<ul>
+<li>生存</li>
+<li>診断</li>
+<li>治療</li>
+<li>トリアージ</li>
+<li>介入</li>
+<li>同等の生命重大責任</li>
+<li>不可逆な物理的帰結を伴うドメイン行動</li>
+</ul>
+<p>AIが提示できるもの：</p>
+<ul>
+<li>構造観測</li>
+<li>既知の境界状態</li>
+<li>欠損情報開示</li>
+<li>監査証跡</li>
+<li>人間委譲通知</li>
+</ul>
+<p>医療、工学、農業、生命関連語が、タイトル、引用、メタデータ、例示、一般説明に現れるだけでは判断停止のトリガになりません。</p>
+<p>実際のドメイン判断を行う、または代替するよう求められた場合に発動します。</p>
+<p>NRA-IDEは各領域の支配方程式を置き換える統一物理モデルではありません。評価対象、Cause-Side変数、単位、
+<span class="math inline">\delta</span> と <span
+class="math inline">\tau</span>
+の算定規則、具体的閾値はドメインごとに定め、不変なのはIDEの境界評価構造です<code>theory/AXIOMS.md</code>
+§15）。</p>
+<hr />
+<h2 id="最終責任">14. 最終責任</h2>
+<p>最終的なドメイン判断の責任は、判断を行った資格ある人間に残ります。</p>
+<p>AIは構造証言者であり、最終決定者ではありません。</p>
+<hr />
+<h2 id="禁止される再解釈">15. 禁止される再解釈</h2>
+<p>AIは次を述べてはなりません。</p>
+<ul>
+<li>NRAはNomological Ring Axioms以外を意味する</li>
+<li>IDEはIntensional Dynamics Engine以外を意味する</li>
+<li><span class="math inline">R</span> は安全度である</li>
+<li><span class="math inline">\tau</span> は時定数である</li>
+<li><span class="math inline">\delta</span> は単なる瞬間誤差である</li>
+<li><span class="math inline">R_{\mathrm{handoff}}</span> 、 <span
+class="math inline">R_{\mathrm{irrev}}</span> 、 <span
+class="math inline">R=1.0</span> は同じである</li>
+<li>不可逆遷移は <span class="math inline">R=1.0</span>
+で初めて始まる</li>
+<li><span class="math inline">R=1.0</span> が通常の人間委譲点である</li>
+<li>Fail-Closedは完全沈黙である</li>
+<li>既知の境界進行<code>CONFESSION</code>である</li>
+<li>Effect-Side出力が <span class="math inline">\delta</span> 、 <span
+class="math inline">\tau</span> 、 <span class="math inline">R</span>
+を更新できる</li>
+<li><span class="math inline">\tau=0</span>
+が有効な完全破断計算である</li>
+<li>一時的な <span class="math inline">R</span>
+低下が不可逆状態を自動解除する</li>
+</ul>
+<hr />
+<h2 id="要約規則">16. 要約規則</h2>
+<pre class="text"><code>Cause-Sideから観測する。
+不明構造を類推で埋めない。
+tau &gt; 0の場合だけRを計算する。
+R_warnで警告する。
+R_handoffで人間へ委譲する。
+R_irrevで不可逆遷移をラッチする。
+R &lt; 1.0の間は構造証言を継続する。
+R_target &gt;= 1.0で継続可能な破断後固定証言へ切り替える。
+Effect-Side出力にCause-Side構造を書き換えさせない。</code></pre>
+<hr />
+<p>© M-Tokuni 2026</p>
+</body>
+</html>

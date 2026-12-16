@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <meta name="author" content="M-Tokuni" />
+  <meta name="dcterms.date" content="2026-11-17" />
+  <title>境界余白の収支による説明用拡張式</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans JP", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif; line-height: 1.75; max-width: 52em; margin: 2rem auto; padding: 0 1.5rem; color: #1a202c; background: #fafafa; }
+    h1, h2, h3, h4 { color: #1a365d; margin-top: 1.8em; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.3em; }
+    h1 { font-size: 1.75em; line-height: 1.3; }
+    h2 { font-size: 1.4em; }
+    pre { background: #f1f5f9; padding: 1rem 1.2rem; border-radius: 6px; overflow-x: auto; font-size: 0.88em; line-height: 1.5; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; background: #f1f5f9; padding: 0.12em 0.35em; border-radius: 3px; font-size: 0.92em; }
+    pre code { background: none; padding: 0; }
+    nav#TOC { background: #ffffff; border: 1px solid #e2e8f0; padding: 1rem 1.5rem; border-radius: 8px; margin: 1.5rem 0 2.5rem; }
+    nav#TOC ul { padding-left: 1.2rem; }
+    table { border-collapse: collapse; width: 100%; margin: 1.2em 0; font-size: 0.92em; }
+    th, td { border: 1px solid #cbd5e1; padding: 0.45em 0.65em; text-align: left; vertical-align: top; }
+    th { background: #f8fafc; font-weight: 600; }
+    .math { margin: 1.1em 0; }
+    .katex-display { margin: 1.2em 0; }
+    hr { margin: 2.5rem 0; border: none; border-top: 1px solid #cbd5e1; }
+    p, li { margin: 0.55em 0; }
+    header#title-block-header { margin-bottom: 1.5rem; }
+    .subtitle, .author, .date { color: #4a5568; font-size: 0.95em; }
+    footer { margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid #e2e8f0; font-size: 0.88em; color: #64748b; text-align: center; }
+
+    html {
+      line-height: 1.5;
+      font-family: Georgia, serif;
+      font-size: 20px;
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 1em;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, 'Lucida Console', Consolas, monospace;
+      font-size: 85%;
+      margin: 0;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    span.underline{text-decoration: underline;}
+    div.column{display: inline-block; vertical-align: top; width: 50%;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+  </style>
+  <script defer=""
+  src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script>document.addEventListener("DOMContentLoaded", function () {
+ var mathElements = document.getElementsByClassName("math");
+ var macros = [];
+ for (var i = 0; i < mathElements.length; i++) {
+  var texText = mathElements[i].firstChild;
+  if (mathElements[i].tagName == "SPAN") {
+   katex.render(texText.data, mathElements[i], {
+    displayMode: mathElements[i].classList.contains('display'),
+    throwOnError: false,
+    macros: macros,
+    fleqn: false
+   });
+}}});
+  </script>
+  <link rel="stylesheet"
+  href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">境界余白の収支による説明用拡張式</h1>
+<p class="author">M-Tokuni</p>
+<p class="date">2026-11-17</p>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a
+href="#境界余白の収支による説明用拡張式">境界余白の収支による説明用拡張式</a>
+<ul>
+<li><a href="#なぜ式を立てるのか">1. なぜ式を立てるのか</a></li>
+<li><a href="#考え方がここへ至った経緯">2.
+考え方がここへ至った経緯</a></li>
+<li><a href="#正典から固定する条件">3. 正典から固定する条件</a>
+<ul>
+<li><a
+href="#三種類の境界と四種類の遷移">三種類の境界と四種類の遷移</a></li>
+</ul></li>
+<li><a href="#基礎式から閾値余白へ">4. 基礎式から閾値余白へ</a></li>
+<li><a href="#説明用拡張式の導出">5. 説明用拡張式の導出</a>
+<ul>
+<li><a href="#総量だけで成立する更新式">5.1
+総量だけで成立する更新式</a></li>
+<li><a href="#内訳が分かるときの四つの寄与">5.2
+内訳が分かるときの四つの寄与</a></li>
+<li><a href="#分解の規約と二重計上の防止">5.3
+分解の規約と二重計上の防止</a></li>
+</ul></li>
+<li><a href="#経過を保存する式と境界へ達する条件">6.
+経過を保存する式と、境界へ達する条件</a>
+<ul>
+<li><a href="#観測された更新の累積">6.1 観測された更新の累積</a></li>
+<li><a href="#次の更新に対する境界到達条件">6.2
+次の更新に対する境界到達条件</a></li>
+<li><a href="#可逆成分を0とした比較と履歴の保持">6.3
+可逆成分を0とした比較と、履歴の保持</a></li>
+</ul></li>
+<li><a href="#一続きの変化として読む数値例">7.
+一続きの変化として読む数値例</a></li>
+<li><a href="#どの情報からどこまで説明できるか">8.
+どの情報から、どこまで説明できるか</a></li>
+<li><a href="#成立判定と検証の範囲">9. 成立判定と検証の範囲</a></li>
+<li><a href="#参照">参照</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1
+id="境界余白の収支による説明用拡張式">境界余白の収支による説明用拡張式</h1>
+<h2 id="なぜ式を立てるのか">1. なぜ式を立てるのか</h2>
+<p>NRA-IDEの一次式は、蓄積ズレと吸収厚みの関係を短い形で示す。</p>
+<p><span class="math display">
+R_n=\frac{\delta_n}{\tau_n}
+\tag{1}
+</span></p>
+<p>この短さは基礎式としての強みである。一方、説明するときには「何が変わって境界へ近づいたのか」「どの変化が余白を減らし、どの変化が増やしたのか」「今の余白が次の事象で尽きる条件は何か」が見えにくい。</p>
+<p>本稿は、この説明をその都度の言い換えに任せず、<strong>固定された境界に対する余白の収支</strong>として書く。基礎式に含まれる関係を展開し、各項の意味、符号、単位、必要な観測、適用の終了条件を同時に固定することが目的である。数学的新規性や新しい物理法則の発見は主張しない。</p>
+<p>中心となる形は次である。各記号と成立条件は§3〜§5で定める。</p>
+<p><span class="math display">
+\boxed{
+m_{\theta,n}
+=m_{\theta,n-1}
+-\Delta q_n-\Delta p_n
++\theta\Delta\tau^{\mathrm{deg}}_n
++\theta\Delta\tau^{\mathrm{comp}}_n
+}
+\tag{2}
+</span></p>
+<p>これは「前にあった余白に、それぞれの物理的変化の寄与を加えたものが、今の余白になる」という説明式である。既存草案の閾値余白を、更新と経過を説明する形へ展開した恒等式であり、第三の正規IDE計算系ではない。</p>
+<h2 id="考え方がここへ至った経緯">2. 考え方がここへ至った経緯</h2>
+<p>以下は収録文書の参照関係と、今回の利用者による趣旨の明示を整理したものだ。保存時刻だけから執筆順の全過程を推定したものではない。</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>段階</th>
+<th>考え方・問題意識</th>
+<th>今回引き継ぐもの</th>
+<th>今回の整理</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a
+href="../../note/06_対話セッション記録/現実の開放系を記述する「泥臭い応用式」の骨格計算不可能性と「不明」を内包する構造動力学.md">泥臭い応用式の記録</a></td>
+<td>現場には内部作用、外部との相互作用、予見しなかった事象がある</td>
+<td>現場の変化を基礎式と結び付けたいという問題意識</td>
+<td>不明を物理的な加算項にせず、観測された作用・残留・厚み変化として扱う</td>
+</tr>
+<tr class="even">
+<td><a
+href="../../note/06_対話セッション記録/NRA-IDE_開いた動的構造式.md">開いた動的構造式の記録</a></td>
+<td>存在・状態・境界・遷移・履歴の混同を減らす</td>
+<td>対象の変化と、観測・記述・評価の区別</td>
+<td>型の整理を、何を計算へ入れられるかという適用条件へつなぐ</td>
+</tr>
+<tr class="odd">
+<td><a
+href="../../note/06_対話セッション記録/NRA-IDE_開いた動的構造式と泥臭い応用式の対照精査および正典v2.5整合報告.md">対照精査と正誤</a></td>
+<td>正典へ接続する方法を探す</td>
+<td>正典の定義へ戻る姿勢</td>
+<td>対応づけの提案、承認、代数的成立を区別する</td>
+</tr>
+<tr class="even">
+<td><a
+href="../../note/06_対話セッション記録/NRA-IDE_開いた動的構造式と泥臭い応用式の対照精査および正典v2.5整合報告_精査報告_2026-11-16.md">その精査記録</a></td>
+<td>接続を完成とした断定を再点検する</td>
+<td>記号・観測条件・未解決事項の明示</td>
+<td>指摘の多さを、立式の意義の評価に置き換えない</td>
+</tr>
+<tr class="odd">
+<td><a
+href="./開放系_境界接近比の増分分解_論文草案_2026-11-16.md">11月16日草案</a></td>
+<td>一次式から、接近の内訳・残留分・閾値余白を導く</td>
+<td>四経路の分解と閾値余白の既存定義</td>
+<td>式を参考事例として、余白の更新・累積・境界到達を一つの説明へ接続する</td>
+</tr>
+<tr class="even">
+<td>今回の趣旨の明示（2026-11-17）</td>
+<td>基礎式だけでは分かりにくい。境界を考慮した拡張式で理解と解釈を安定させたい</td>
+<td><strong>なぜ式を立てるかを精査の出発点にする</strong></td>
+<td>規則から導ける関係を縦にたどり、その関係の通用する境界を横に限定する</td>
+</tr>
+</tbody>
+</table>
+<p><a
+href="../../local_reports/承認待ち一覧.md">承認待ち一覧</a>では、11月16日草案・検算・辞書7項目のPEND-001が完了と記録されている。本稿はその承認済み資料を保持し、別の説明案として作成した。</p>
+<p>以前の<a
+href="../../local_reports/open_dynamics_second_review_20261116/REPORT.md">二回目精査報告</a>は、草案の参照を§4・§7〜§10に限り、式の中心である§3の全体精査を対象外としていた。本稿では、立式の目的と導出を中心へ戻す。以前の指摘は経過の資料として残し、今回の目的をそのまま評価したものとは扱わない。</p>
+<h2 id="正典から固定する条件">3. 正典から固定する条件</h2>
+<p>基準は<a href="../../theory/AXIOMS.md">AXIOMS.md
+v2.5</a>、その機械可読表現<a
+href="../../theory/axioms.json">axioms.json</a>、<a
+href="../../FORMULA.md">FORMULA.md
+v2.2</a>である。閾値余白の名称・記号は<a
+href="../../dictionary/NRA-IDE_Dictionary_JP.md#threshold-margin">辞書JP</a>と既存草案に従う。以下の条件は成果物に合わせて変更しない。</p>
+<ul>
+<li>対象、破断様式、単位、出所、時点、射影・分解・厚み合成規則、閾値を評価前に固定する。</li>
+<li>同じ評価宣言内の比較を扱う。異なる宣言への切替を本式で連結しない。</li>
+<li>蓄積ズレは有限・非負、吸収厚みは有限・正である。各時点の値はCause-Side観測または評価前に固定したCause-Side変換規則から得る。</li>
+<li>分解は正典の定義に従う。</li>
+</ul>
+<p><span class="math display">
+\delta_n=q_n+p_n,\qquad q_n,p_n\ge0,
+\qquad
+\tau_n=\mathrm{Comp}_\tau\bigl((\tau^{[e]}_n)_{e\in\mathsf{Active}_n}\bigr),
+\qquad
+\tau^{[e]}_n=(1-\lambda^{[e]}_n)\tau^{[e]}_0
+\tag{3}
+</span></p>
+<p>残留ズレと既存要素の劣化度は評価中に減らない。可逆成分の増分は作用そのものではなく、作用が生む可逆成分の前後差である。一時的な受け止め幅の狭まりは、正典の規則に従い可逆成分へ計上し、同じ変化を厚みの減少として重複計上しない。</p>
+<p>本稿の各項の単位は、共通の単位 <span class="math inline">u</span>
+である。 <span class="math inline">R</span> 、閾値 <span
+class="math inline">\theta</span>
+、劣化度は無次元である。次元の異なる自然現象を、類似性だけで同じ数値へ足さない。</p>
+<h3 id="三種類の境界と四種類の遷移">三種類の境界と四種類の遷移</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>境界</th>
+<th>本稿での扱い</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>対象の物理的な境界・接続</td>
+<td>観測され、事前固定規則で変換できる影響だけを対象側の変化へ計上する。構造要素の付加・除去は構成更新として区別する</td>
+</tr>
+<tr class="even">
+<td>評価宣言が区切る対象範囲</td>
+<td>評価の前提である。切替が必要なら旧評価を終え、新しい宣言へ渡す</td>
+</tr>
+<tr class="odd">
+<td>評価閾値</td>
+<td>余白を測る基準として固定する。余白の計算結果から閾値を動かさない</td>
+</tr>
+</tbody>
+</table>
+<p>対象の物理状態の更新、構成の更新、評価状態・ラッチの遷移、評価宣言の切替を別々に記録する。式2が直接扱うのは、同じ宣言内での対象側の更新と、その閾値余白への寄与である。正規状態・実行権限・ラッチの規則は正典に従う。</p>
+<h2 id="基礎式から閾値余白へ">4. 基礎式から閾値余白へ</h2>
+<p>固定した閾値 <span class="math inline">\theta</span>
+を、正典の警告点・委譲点・不可逆遷移開始点・完全破断境界のいずれかとする。閾値余白は既存草案の定義を使う。</p>
+<p><span class="math display">
+m_{\theta,n}=\theta\tau_n-\delta_n
+=\theta\tau_n-q_n-p_n
+=\tau_n(\theta-R_n)
+\tag{4}
+</span></p>
+<p>厚みが正なので、次は同値である。</p>
+<p><span class="math display">
+\begin{aligned}
+m_{\theta,n}&gt;0&amp;\iff R_n&lt;\theta,\\
+m_{\theta,n}=0&amp;\iff R_n=\theta,\\
+m_{\theta,n}&lt;0&amp;\iff R_n&gt;\theta.
+\end{aligned}
+\tag{5}
+</span></p>
+<p>これで、語としての「近い」「まだ余裕がある」を、<strong>どの閾値までの、何単位の余白か</strong>へ限定できる。
+<span class="math inline">\theta=1</span> の場合だけ、正典の残存吸収余白
+<span class="math inline">M_\tau</span>
+と一致する。他の閾値の余白や、無次元の残存比率余白 <span
+class="math inline">M_R</span> と混同しない。</p>
+<p>同じ観測時点では、閾値の順序も保たれる。</p>
+<p><span class="math display">
+m_{\theta_2,n}-m_{\theta_1,n}
+=(\theta_2-\theta_1)\tau_n&gt;0\qquad(\theta_2&gt;\theta_1)
+\tag{6}
+</span></p>
+<p>例えば委譲点までの余白が正でも、警告点までの余白は既に負かもしれない。余白の正負は、指定した閾値との瞬間的な位置関係である。対象全体の安全や、通常運用への復帰許可を表すものではない。</p>
+<h2 id="説明用拡張式の導出">5. 説明用拡張式の導出</h2>
+<h3 id="総量だけで成立する更新式">5.1 総量だけで成立する更新式</h3>
+<p>前後の定義を引き算する。</p>
+<p><span class="math display">
+\begin{aligned}
+m_{\theta,n}-m_{\theta,n-1}
+&amp;=\theta(\tau_n-\tau_{n-1})-(\delta_n-\delta_{n-1}),\\
+\therefore\quad
+\boxed{m_{\theta,n}=m_{\theta,n-1}-(\Delta\delta_n-\theta\Delta\tau_n)}.
+\end{aligned}
+\tag{7}
+</span></p>
+<p>ここまでは、同じ宣言内の前後の <span
+class="math inline">\delta,\tau</span>
+と固定閾値が分かれば成立する。変化がどういう経路で起きたかは、式7だけでは分からない。</p>
+<h3 id="内訳が分かるときの四つの寄与">5.2
+内訳が分かるときの四つの寄与</h3>
+<p>既存草案の分解を採り、厚みの変化を、旧構成のままでの変化と構成更新の影響へ分ける。</p>
+<p><span class="math display">
+\begin{aligned}
+\Delta\tau^{\mathrm{deg}}_n
+&amp;=\mathrm{Comp}_\tau\bigl((\tau^{[e]}_n)_{e\in\mathsf{Active}_{n-1}}\bigr)-\tau_{n-1},\\
+\Delta\tau^{\mathrm{comp}}_n
+&amp;=\tau_n-\mathrm{Comp}_\tau\bigl((\tau^{[e]}_n)_{e\in\mathsf{Active}_{n-1}}\bigr),\\
+\Delta\tau_n&amp;=\Delta\tau^{\mathrm{deg}}_n+\Delta\tau^{\mathrm{comp}}_n.
+\end{aligned}
+\tag{8}
+</span></p>
+<p>この分解には、固定した合成規則と、旧構成に含まれる各要素の更新後の厚みを、正規の観測・変換から得られることが必要である。除去された要素のその値が得られない場合にも、自動的に0や最終観測値を入れてはいけない。総量が観測できれば式7は使えるが、式8と四寄与は未計算として残す。</p>
+<p>旧構成の各要素の劣化度が減らず、合成規則が各引数について非減少なら、旧構成の厚み変化は非正である。残留ズレの前後差も非負である。</p>
+<p>式7へ <span class="math inline">\Delta\delta_n=\Delta q_n+\Delta
+p_n</span> と式8を代入する。</p>
+<p><span class="math display">
+\boxed{
+\underbrace{m_{\theta,n}}_{\text{現在の余白}}
+=\underbrace{m_{\theta,n-1}}_{\text{前の余白}}
+-\underbrace{\Delta q_n}_{\text{可逆成分の増分}}
+-\underbrace{\Delta p_n}_{\text{残留ズレの増分}}
++\underbrace{\theta\Delta\tau^{\mathrm{deg}}_n}_{\text{旧構成の厚み変化の寄与}}
++\underbrace{\theta\Delta\tau^{\mathrm{comp}}_n}_{\text{構成更新の寄与}}
+}
+\tag{9}
+</span></p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>寄与</th>
+<th>余白への効き方</th>
+<th>読み方</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">-\Delta q_n</span></td>
+<td>正にも負にもなる</td>
+<td>可逆成分が増えると余白を使い、減るとその分の余白が増える</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">-\Delta p_n</span></td>
+<td>非正</td>
+<td>残留ズレの増分が余白を使う</td>
+</tr>
+<tr class="odd">
+<td><span
+class="math inline">\theta\Delta\tau^{\mathrm{deg}}_n</span></td>
+<td>非正</td>
+<td>旧構成の厚みが減ることで余白が減る。 <span
+class="math inline">\theta=0</span> ではこの寄与は0</td>
+</tr>
+<tr class="even">
+<td><span
+class="math inline">\theta\Delta\tau^{\mathrm{comp}}_n</span></td>
+<td>実測・合成結果の符号による</td>
+<td>構成変更によって増減した実効厚みを、固定閾値に対する余白へ換算する</td>
+</tr>
+</tbody>
+</table>
+<p>「付加した」という作業名だけから寄与量を決めない。付加が実効厚みを増やした分は余白を増やすが、効果が0の構成もある。評価内で認める除去は、要素を外して厚みが増えない条件を満たす必要がある。直列の最小値型など、除去で全体の厚みが増える場合は、正典どおり宣言の変更として扱う。</p>
+<p>旧草案の作用進入項などは「Rの増分」への無次元の寄与である。本稿の四寄与は「閾値余白の増分」への単位付きの寄与である。同じ名前で別の量を指さないよう、本稿ではそれぞれの変化が余白へ与える寄与と書く。</p>
+<h3 id="分解の規約と二重計上の防止">5.3 分解の規約と二重計上の防止</h3>
+<p>式8は、説明上「旧構成の厚み変化を先に評価し、その後に構成更新の差を取る」という分解規約である。非線形な合成の場合、別の分解順序なら内訳が変わり得る。今回の規約を途中で変えない。式8の順序は、自然現象が実際にこの順序だけで起きたという主張でもない。</p>
+<p>一つの物理的変化は、正典の事前固定された分解規則で一度だけ計上する。一つの観測記録に異なる複数の変化が入る場合は、それらを識別して配分する。式9に四項あることを理由に、同じ傷みを残留ズレと劣化の両方へ重複計上しない。</p>
+<h2 id="経過を保存する式と境界へ達する条件">6.
+経過を保存する式と、境界へ達する条件</h2>
+<h3 id="観測された更新の累積">6.1 観測された更新の累積</h3>
+<p>同じ閾値・同じ評価宣言内で、式7を足し合わせる。</p>
+<p><span class="math display">
+\boxed{
+m_{\theta,n}=m_{\theta,0}
+-\sum_{j=1}^{n}(\Delta\delta_j-\theta\Delta\tau_j)
+}
+\tag{10}
+</span></p>
+<p>四寄与がすべて分かる場合は、各更新の括弧を式9の内訳へ展開できる。この式は、前の記録を消して現在だけを説明することを避け、どの更新が余白を使ったかを追える形にする。</p>
+<p>途中に欠測があれば、両端の観測値の差と、途中の各事象の内訳を区別する。両端の差が分かることから、未観測の経路や境界を越えた時刻は復元できない。同じRへ戻ったという二点の記録だけで、その間に不可逆遷移がなかったとは結論できない。</p>
+<h3 id="次の更新に対する境界到達条件">6.2
+次の更新に対する境界到達条件</h3>
+<p>次の厚みが正である場合、式5と式7から次が従う。</p>
+<p><span class="math display">
+\boxed{
+R_{n+1}\ge\theta
+\iff
+m_{\theta,n+1}\le0
+\iff
+\Delta\delta_{n+1}-\theta\Delta\tau_{n+1}\ge m_{\theta,n}
+}
+\tag{11}
+</span></p>
+<p>これが境界計算の中心である。事象の到来時刻や大きさを予測せず、<strong>どの組合せの変化が、固定した境界への余白を使い切るか</strong>を示す。現在が境界未満であることまで確認できれば、次の更新での境界到達を表す。既に境界以上なら、新たな横断と区別する。</p>
+<p>四寄与の情報が得られる場合、左辺の変化量は次のように展開できる。</p>
+<p><span class="math display">
+\Delta q_{n+1}+\Delta p_{n+1}
+-\theta\Delta\tau^{\mathrm{deg}}_{n+1}
+-\theta\Delta\tau^{\mathrm{comp}}_{n+1}
+\ge m_{\theta,n}
+\tag{12}
+</span></p>
+<p>次の更新の値を仮定して使う場合は、その値を観測事実と区別した条件付きの比較とする。不明な値を仮の0で埋めて境界未到達と結論しない。</p>
+<h3 id="可逆成分を0とした比較と履歴の保持">6.3
+可逆成分を0とした比較と、履歴の保持</h3>
+<p>同じ時点の残留ズレと厚みを固定し、可逆成分だけを0とした比較は次になる。</p>
+<p><span class="math display">
+\theta\tau_n-p_n=m_{\theta,n}+q_n
+\tag{13}
+</span></p>
+<p>したがって、この固定した比較で閾値未満へ収まるには <span
+class="math inline">p_n&lt;\theta\tau_n</span>
+が必要十分である。等号なら境界上であり、境界未満ではない。これは、実際の作用解除で厚みや残留ズレが変わらないと予測する式ではない。実際の操作による変化は新たな観測で確認する。</p>
+<p>また、同じRでも可逆成分と残留ズレの割合は同じとは限らない。総量しか知らない時点で「止めれば戻る」と説明しない。</p>
+<p>不可逆ラッチが一度成立した場合、余白が後に正となっても自動解除しない。完全破断境界に到達した後の固定証言も、正典の規則に従って保持する。余白は履歴を消す操作ではない。</p>
+<h2 id="一続きの変化として読む数値例">7.
+一続きの変化として読む数値例</h2>
+<p>以下は説明用の合成値である。共通単位を <span
+class="math inline">u</span>
+、合成を和とし、例の評価閾値を警告0.5・委譲0.7・不可逆0.9・完全破断1と評価前に固定する。実測値でも、全ドメイン共通の閾値でもない。</p>
+<p>元の構造要素の宣言厚みを10とし、劣化度は0.1、0.2、0.25へ進む。更新3で、別要素の厚み4を加える。その後も元の要素の劣化度0.25と残留ズレ1.5は保持される。</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 13%" />
+<col style="width: 13%" />
+<col style="width: 13%" />
+<col style="width: 13%" />
+<col style="width: 13%" />
+<col style="width: 13%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>更新</th>
+<th>観測された変化の想定</th>
+<th style="text-align: right;">q</th>
+<th style="text-align: right;">p</th>
+<th style="text-align: right;">実効厚み</th>
+<th style="text-align: right;">δ</th>
+<th style="text-align: right;">R（厳密値）</th>
+<th style="text-align: right;">委譲点までの余白</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td>出発点</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">1/3</td>
+<td style="text-align: right;">3.3</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td>可逆成分増・残留増・劣化</td>
+<td style="text-align: right;">3.5</td>
+<td style="text-align: right;">1.5</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">5/8</td>
+<td style="text-align: right;">0.6</td>
+</tr>
+<tr class="odd">
+<td>2</td>
+<td>可逆成分増・劣化</td>
+<td style="text-align: right;">3.75</td>
+<td style="text-align: right;">1.5</td>
+<td style="text-align: right;">7.5</td>
+<td style="text-align: right;">5.25</td>
+<td style="text-align: right;">7/10</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td>3</td>
+<td>要素の付加</td>
+<td style="text-align: right;">3.75</td>
+<td style="text-align: right;">1.5</td>
+<td style="text-align: right;">11.5</td>
+<td style="text-align: right;">5.25</td>
+<td style="text-align: right;">21/46</td>
+<td style="text-align: right;">2.8</td>
+</tr>
+<tr class="odd">
+<td>4</td>
+<td>可逆成分を除いた比較</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1.5</td>
+<td style="text-align: right;">11.5</td>
+<td style="text-align: right;">1.5</td>
+<td style="text-align: right;">3/23</td>
+<td style="text-align: right;">6.55</td>
+</tr>
+</tbody>
+</table>
+<p>これは観測スナップショットの計算例であり、自律操作の実行手順ではない。特に委譲点に達した後の操作を本式が許可するものではない。</p>
+<table>
+<colgroup>
+<col style="width: 13%" />
+<col style="width: 17%" />
+<col style="width: 17%" />
+<col style="width: 17%" />
+<col style="width: 17%" />
+<col style="width: 17%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>更新</th>
+<th style="text-align: right;">可逆成分による寄与</th>
+<th style="text-align: right;">残留増による寄与</th>
+<th style="text-align: right;">旧構成の厚み変化による寄与</th>
+<th style="text-align: right;">構成更新による寄与</th>
+<th style="text-align: right;">余白の前後差</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0→1</td>
+<td style="text-align: right;">-1.5</td>
+<td style="text-align: right;">-0.5</td>
+<td style="text-align: right;">-0.7</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">-2.7</td>
+</tr>
+<tr class="even">
+<td>1→2</td>
+<td style="text-align: right;">-0.25</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">-0.35</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">-0.6</td>
+</tr>
+<tr class="odd">
+<td>2→3</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">+2.8</td>
+<td style="text-align: right;">+2.8</td>
+</tr>
+<tr class="even">
+<td>3→4</td>
+<td style="text-align: right;">+3.75</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">+3.75</td>
+</tr>
+</tbody>
+</table>
+<p>更新1では、余白3.3を三種類の変化が合計2.7使い、0.6を残す。更新2では、可逆成分の増分0.25と、厚み減少0.5に閾値0.7を掛けた0.35が、その0.6を使い切る。更新3では厚み4の付加が余白を2.8増やす。更新4では可逆成分の除去に対応する比較で余白が3.75増えるが、残留と既存要素の傷みは消えていない。</p>
+<p>例えば更新1から厚みが0.5減る場合、可逆成分の増分が0.2、0.25、0.3であれば、次の余白はそれぞれ0.05、0、-0.05になる。直前・同値・直後を丸めずに区別できる。</p>
+<p>別の例として、q=7、p=2、厚み10でR=0.9へ到達してラッチが成立した後、q=0となればRは0.2、委譲点までの余白は5になる。それでも不可逆ラッチは保持する。幾何学的な位置の変化と、履歴に基づく制限の継続を分ける。</p>
+<h2 id="どの情報からどこまで説明できるか">8.
+どの情報から、どこまで説明できるか</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>得られた情報</th>
+<th>成立する説明</th>
+<th>その情報だけでは確定できないこと</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>同時点のδ・τ・固定閾値</td>
+<td>式4・式5の余白と瞬間的な位置</td>
+<td>可逆・残留の内訳、途中の履歴</td>
+</tr>
+<tr class="even">
+<td>比較可能な前後のδ・τ</td>
+<td>式7の総量の収支</td>
+<td>四寄与の内訳、途中の横断時刻</td>
+</tr>
+<tr class="odd">
+<td>q・pの前後値</td>
+<td>可逆成分と残留ズレの寄与、式13の固定比較</td>
+<td>各要素の劣化と構成変更の寄与</td>
+</tr>
+<tr class="even">
+<td>固定合成規則と、式8に必要な旧・新構成の厚み</td>
+<td>式9の四寄与</td>
+<td>他の破断様式、未観測の変化</td>
+</tr>
+<tr class="odd">
+<td>閾値到達の履歴と正典のラッチ記録</td>
+<td>位置関係と制限継続を併記</td>
+<td>瞬間値だけからのラッチの解除</td>
+</tr>
+</tbody>
+</table>
+<p>ここが解釈の揺れを抑える境界である。情報が足りない部分は、他の項へ意味を移したり、仮定を観測へ格上げしたりしない。</p>
+<p>計算を適用する経路は次のとおりとする。これは説明式の適用確認であり、実クライアントの権限制御を実装するコードではない。</p>
+<pre class="text"><code>10 対象・単位・評価宣言・固定閾値の対応を確認する。
+11 IF 比較する宣言が異なる: GOTO 90
+20 IF 必要な対象・単位・出所・時点・規則が不明: GOTO 91
+30 IF 既知の入力に不正値・非有限値がある: GOTO 91
+40 IF 必要な観測チャネルから値が得られない: GOTO 92
+50 IF 厚みが負、またはズレが負: GOTO 91
+51 IF 厚みが0: GOTO 93
+60 観測済みの値で総量の余白と収支を計算する。
+70 IF 内訳の観測が不足する: GOTO 80
+75 事前固定規則と式8により、四寄与を計算する。
+80 総量・利用可能な内訳・未計算の内訳・出所・履歴を併記する。
+81 正典の状態・ラッチ・証言・権限制御を保持する。END
+90 宣言をまたぐ比較を行わず、切替として記録する。END
+91 CONFESSION。影響する計算を停止し、値を補完しない。END
+92 NOT_OBSERVABLEと欠損理由を記録する。現在のRや余白を補完しない。END
+93 OUT_OF_DESCRIPTION_DOMAIN。Rによる境界判定へ入らない。END</code></pre>
+<p>欠測時に残す最終有効値には、その観測時点を付け、現在の観測値として扱わない。独立して得られる観測や記録まで停止させない。
+<span class="math inline">\theta=0</span>
+も式4〜式12の定義内であり、閾値で割る式を導入しないため0除算は起こらない。
+<span class="math inline">\tau=0</span>
+では余白の算術式に値を代入できても、Rとの同値関係を使う領域には入れない。</p>
+<h2 id="成立判定と検証の範囲">9. 成立判定と検証の範囲</h2>
+<p>式7は定義の差、式9は正典の分解と固定した厚み分解規約の代入、式10は和の相殺、式11は正の厚みを用いた不等式変形で導いた。したがって、示した条件の内側では代数的に成立する。有限個の例が普遍的成立を証明する、という説明にはしていない。</p>
+<p><a
+href="./boundary_margin_balance_check_20261117.py">検算スクリプト</a>では、Python標準ライブラリの有理数を使い、総量の収支、四寄与、旧草案のR分解との一致、境界直前・同値・直後、閾値0、ズレ0、入力例外、履歴とラッチ、情報の不足を確認した。16,525個の確認条件が成立した。これは相互に独立した16,525回の現場実験という意味ではない。</p>
+<p><a
+href="../../local_reports/boundary_margin_balance_20261117/REPORT.md">検証記録</a>に、意味・単位・正典の照合と、別視点の状態遷移・欠測時の確認を残した。正典・辞書・元の論文・対話記録など13ファイルは開始時のハッシュと一致している。</p>
+<p>本稿は、説明用の恒等式としての成立を示した。各領域でδ・τ・内訳を得る測定法の実証を代替しない。未知の未来を予測せず、未知を物理項として付け足さず、同じ根拠と境界の内側では同じ説明へ戻れる形を与える。</p>
+<h2 id="参照">参照</h2>
+<ul>
+<li><code>theory/AXIOMS.md</code>
+v2.5：§5、§6、§7、§9〜§12、§14、§15。</li>
+<li><code>FORMULA.md</code> v2.2：§0.5、§1、§2、§4.7、§6、§7。</li>
+<li>既存草案「境界接近比の増分分解」：式1〜式5、§10。</li>
+<li><code>dictionary/NRA-IDE_Dictionary_JP.md</code>：閾値余白、構成、合成規則、可逆成分、残留ズレ。</li>
+<li><code>skills/axis-boundary-reasoning/SKILL.md</code>：根拠の探索と適用境界の限定。記号や正典上の定義を追加する権威としては使っていない。</li>
+</ul>
+</body>
+</html>

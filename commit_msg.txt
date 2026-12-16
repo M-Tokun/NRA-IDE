@@ -1,0 +1,10 @@
+Add non-MD files from boundary_classifier_v0.1
+
+- Excel files: v1_判定_色分け.xlsx, v1_判定_色分け査読.xlsx
+- HTML files: aiウソ発見器設計検証インフォグラフィック.html, paper.html, paper_v03.html
+- Python scripts: audit.py, depth.py, judge.py, test.py
+- Data files: cases.json, depth.csv, trace.jsonl, A-result.json, A.json, B-result.json, B.json
+- Diagrams: flow.dot, flow.svg, timeline.dot, timeline.svg
+- Archive: archive_v02.zip
+- Styles: style.css
+- Text: 事実の穴（欠落・未確定・根拠不足）の仕分け器.txt
