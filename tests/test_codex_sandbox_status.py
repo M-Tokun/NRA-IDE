@@ -232,11 +232,10 @@ class SandboxStatusTests(unittest.TestCase):
 
     def test_registered_status_hooks_preserve_existing_contract_handlers(self):
         events = json.loads((ROOT / '.codex' / 'hooks.json').read_text(encoding='utf-8'))['hooks']
-        for event in ('SessionStart', 'PreToolUse', 'PostToolUse'):
-            registered = [hook for group in events[event] for hook in group['hooks']
+        for event, groups in events.items():
+            registered = [hook for group in groups for hook in group['hooks']
                 if 'codex_sandbox_status.py' in hook['command']]
-            self.assertEqual(len(registered), 1)
-            self.assertIn('python -B', registered[0]['commandWindows'])
+            self.assertEqual(len(registered), 0, msg=f'unexpected codex_sandbox_status hook in {event}')
         self.assertIn('codex_session_start.py', events['SessionStart'][0]['hooks'][0]['command'])
         self.assertIn('codex_guard.py', events['PreToolUse'][0]['hooks'][0]['command'])
 
