@@ -17,6 +17,10 @@ import assign_frontmatter
 
 
 class AssignFrontmatterTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        (REPO_ROOT / "local_reports").mkdir(exist_ok=True)
+
     def git(self, repo: pathlib.Path, *args: str, commit_date: str | None = None) -> None:
         env = {**os.environ, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"}
         if commit_date:
