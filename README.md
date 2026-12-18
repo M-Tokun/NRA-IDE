@@ -458,6 +458,10 @@ NRA-IDE does not treat time as an unconditional independent causal variable.
 
 Time appears as the ordering of state transitions carrying accumulated history.
 
+> **Important | Time direction in figures and internal calculation**
+>
+> Figures lay out the structural update number $n$ (the order of events) as a flow of time to show transitions and history. Internal calculation does not require a time variable. Dual-fluctuation detection may use time derivatives or a pre-fixed difference rule (FORMULA §4.7). Time is kept in each event record (FORMULA §0.5.2).
+
 Distance is likewise not treated as an unconditional causal driver.
 
 However, when distance, position, direction, or spatial relation is physically valid as an observation, it is retained as Cause-Side data rather than deleted, and its causal role is stated explicitly.
