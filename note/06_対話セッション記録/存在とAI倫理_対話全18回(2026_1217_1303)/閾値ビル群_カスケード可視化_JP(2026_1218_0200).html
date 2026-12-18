@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<!--
+  FILE: 閾値ビル群_カスケード可視化_JP(2026_1218_0200).html
+  id: NOTE-20261218-003
+  author: M-Tokuni
+  created: 2026-12-18
+  pair: 閾値ビル群_カスケード可視化_EN(2026_1218_0200).html
+  位置付け: 非正典の検討用デモ。対話記録「存在とAI倫理」と循環骨格設計（v0.4）の設計仮説を可視化する。
+  値・閾値・結合係数・ラッチ条件はすべてデモ用の架空値。
+-->
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>閾値ビル群 — カスケード可視化（JP）</title>
+<style>
+:root{
+  --bg:#05070d;--s1:#0b101a;--s2:#111927;--bd:#24344c;--tx:#cbd8ea;--mu:#6b7f96;
+  --blue:#3d8bff;--white:#e8eef7;--yellow:#ffd24a;--red:#ff315f;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Noto Sans JP','Hiragino Sans','Yu Gothic',sans-serif;background:var(--bg);color:var(--tx);}
+.wrap{max-width:1320px;margin:0 auto;padding:22px 18px 40px;}
+h1{font-size:1.45rem;margin-bottom:6px;}
+.sub{color:var(--mu);font-size:.85rem;line-height:1.7;margin-bottom:14px;}
+.notice{border:1px solid rgba(255,210,74,.35);border-left:4px solid var(--yellow);background:rgba(255,210,74,.05);
+  border-radius:8px;padding:10px 14px;margin-bottom:14px;font-size:.78rem;line-height:1.75;color:#e8d89d;}
+.notice li{margin-left:1.2em;}
+.formula{background:var(--s1);border:1px solid var(--bd);border-radius:8px;padding:10px 14px;margin-bottom:14px;
+  font-family:Consolas,'JetBrains Mono',monospace;font-size:.78rem;line-height:1.9;white-space:pre-wrap;}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;}
+.btn{padding:7px 14px;border:1px solid var(--bd);border-radius:6px;background:var(--s1);color:var(--tx);cursor:pointer;font-size:.82rem;}
+.btn:hover{border-color:var(--blue);color:var(--blue);}
+select,input[type=range]{background:var(--s1);color:var(--tx);border:1px solid var(--bd);border-radius:6px;padding:5px;font-size:.8rem;}
+label{font-size:.8rem;color:var(--mu);display:flex;align-items:center;gap:6px;}
+.cards{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:12px;}
+@media(max-width:900px){.cards{grid-template-columns:repeat(3,1fr);}}
+.card{background:var(--s1);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;text-align:center;}
+.card .k{font-size:.68rem;color:var(--mu);}
+.card .v{font-size:1.2rem;font-weight:700;margin-top:2px;}
+.grid{display:grid;grid-template-columns:2fr 1fr;gap:12px;}
+@media(max-width:1000px){.grid{grid-template-columns:1fr;}}
+.panel{background:var(--s1);border:1px solid var(--bd);border-radius:8px;padding:10px;}
+.panel h2{font-size:.85rem;color:var(--mu);margin-bottom:6px;font-weight:500;}
+canvas{display:block;width:100%;}
+#city{cursor:grab;touch-action:none;}
+.hint{font-size:.74rem;color:var(--mu);}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.74rem;color:var(--mu);margin-top:6px;}
+.sw{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:4px;vertical-align:-2px;}
+table{width:100%;border-collapse:collapse;font-size:.74rem;}
+th,td{border-bottom:1px solid var(--bd);padding:4px 5px;text-align:right;}
+th:nth-child(-n+4),td:nth-child(-n+4){text-align:left;}
+tr.sel{background:rgba(255,210,74,.10);}
+tbody tr{cursor:pointer;}
+.log{font-family:Consolas,monospace;font-size:.72rem;line-height:1.6;max-height:150px;overflow:auto;color:var(--mu);}
+.tabs{display:flex;gap:6px;margin-bottom:6px;flex-wrap:wrap;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 data-t="title"></h1>
+  <p class="sub" data-t="lead"></p>
+  <div class="notice"><b data-t="noticeHead"></b><ul id="noticeList"></ul></div>
+  <div class="formula" id="formula"></div>
+
+  <div class="ctrl">
+    <button class="btn" id="bPlay"></button>
+    <button class="btn" id="bStep"></button>
+    <button class="btn" id="bReset"></button>
+    <label><span data-t="scen"></span><select id="scen"></select></label>
+    <label><span data-t="kLabel"></span><input type="range" id="k" min="0" max="1" step="0.05" value="0.5"><b id="kVal"></b></label>
+    <label><input type="checkbox" id="unobs"><span data-t="unobs"></span></label>
+    <label><span data-t="modeL"></span><select id="mode"></select></label>
+    <button class="btn" id="bView"></button>
+    <span class="hint" data-t="hint"></span>
+  </div>
+
+  <div class="cards" id="cards"></div>
+
+  <div class="grid">
+    <div class="panel">
+      <h2 id="cityH"></h2>
+      <canvas id="city" width="900" height="560"></canvas>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div>
+      <div class="panel" style="margin-bottom:12px;">
+        <h2 data-t="radarHead"></h2>
+        <div class="tabs" id="tabs"></div>
+        <canvas id="radar" width="400" height="330"></canvas>
+        <button class="btn" id="bAdd" style="margin-top:6px;"></button>
+      </div>
+      <div class="panel">
+        <h2 data-t="cliffHead"></h2>
+        <canvas id="cliff" width="400" height="220"></canvas>
+        <div class="legend" id="legend2"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid" style="margin-top:12px;">
+    <div class="panel"><h2 data-t="tableHead"></h2><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
+    <div class="panel"><h2 data-t="logHead"></h2><div class="log" id="log"></div></div>
+  </div>
+</div>
+
+<script>
+/* ===== 表示文言（JP）: EN版はこの T ブロックだけが異なる ===== */
+const T={
+  title:"閾値ビル群 — 閾値外の軸が増えると、カスケードで崖が早く来る",
+  lead:"各ビルは一つの軸（存続に必要な条件）です。高さは軸ごとの境界接近比 R = δ/τ で、上側の超過は地上へ伸び、下側の超過は地下へ沈みます。半透明の板が閾値（R = 1）です。確認済みの依存（管）を通じて、閾値外の軸は下流の軸のズレを掛け算で増やし、吸収厚みを削ります。「表地面」に切り替えると、行＝軸・列＝更新番号 n（事象の順序）の地形として、カスケードの伝播と崖の位置を一枚で見られます。",
+  noticeHead:"但し書き（デモ用の値と仮定）",
+  notices:[
+    "値・閾値・結合係数・ラッチ条件・Handoff域（0.82）は、すべてデモ用の架空値です。実在の社会・組織の測定値ではありません。",
+    "軸の割当て（富の偏在・信用・熟練者の継承など）は、対話記録の設計仮説（循環骨格◯３、確度30）です。正典ではありません。",
+    "判定の主語は軸ごとの境界接近比 R_j です。積 P・平均 M・地盤ゲージは崖を見せるための補助表示で、判定には使いません。軸どうしを相殺しません。",
+    "δ・τ の更新式はこのデモの仮定で、FORMULA.md §4 の正規核（EMA等）そのものではありません。",
+    "吸収厚みが増えるのは要素の付加だけです（AXIOMS §7）。付加は事象として記録し、不可逆ラッチは付加しても消えません。",
+    "未確認の依存（破線・?）は計算に入れません。観測不能の軸は 0 で埋めず、白い枠線だけで描きます。",
+    "閾値の置き場所は判断です。実運用では、軸ごとに根拠・設定者・設定日を記録します。"
+  ],
+  formula:
+"R_j(n)   = δ_j(n) / τ_j(n)                         … 判定（軸ごと・非相殺）\n"+
+"m_j(n)   = R ≥ 1 にある確認済み上流軸の数\n"+
+"δ_j(n+1) = δ_j(n) + a_j · p · (1+k)^m_j(n)          … ズレの進入（デモ仮定）\n"+
+"τ_j(n+1) = τ_j(n) · (1 − b_j · e · (1+k)^m_j(n))    … 厚みの削れ（デモ仮定）\n"+
+"g_j(n)   = 1（R < 1 のとき）／ 1/R_j(n)（R ≥ 1 のとき）   … 閾値外の軸だけが効く\n"+
+"P(n)     = Π g_j(n)          M(n) = 平均 g_j(n)          … 補助表示（判定に使わない）\n"+
+"二重ゆらぎ検出: Δδ_j > 0 ∧ Δτ_j < 0      ラッチ（デモ条件）: R ≥ 1 が3ステップ継続 または R ≥ 1.5",
+  play:"▶ 再生", pause:"❚❚ 停止", step:"1ステップ", reset:"リセット",
+  scen:"シナリオ", scens:["A：低い圧力","B：効率化の圧力","C：効率化＋外部化の加速"],
+  kLabel:"結合係数 k", unobs:"観測不能の軸を含める（負担の滞留・知恵の伝承）",
+  modeL:"表示", modes:["街（現在のステップ）","表地面（行＝軸・列＝更新番号 n）"], viewReset:"視点を戻す",
+  hint:"ドラッグ＝回転・俯角　右ドラッグ／Shift＋ドラッグ＝平行移動　ホイール＝拡大縮小",
+  legendGrid:"表地面：行＝軸、列＝更新番号 n（事象の順序。時刻ではない）。赤い色の波が列方向へ広がる様子がカスケード。■ 黒旗＝ラッチが立った列。白い破線の行＝観測不能（0埋めなし）。▲上側（地上）／▼下側（地下）",
+  cards:["ステップ n","閾値外の軸 m","不可逆ラッチ","積 P（補助）","二重ゆらぎ検出","観測不能"],
+  cityHead:"ビル群（4地区 × 5軸）", gridHead:"表地面（20軸 × 更新番号 n）",
+  legend:[["var(--blue)","帯域内 R < 0.82"],["var(--yellow)","接近 0.82 ≤ R < 1"],["var(--red)","閾値外 R ≥ 1"],["var(--white)","観測不能（枠線のみ・0埋めなし）"]],
+  legendExtra:"▲ 上側（地上）／▼ 下側（地下）　■ 黒旗 = 不可逆ラッチ　管：実線 = 確認済みの依存（赤 = 伝播中）、破線 ? = 未確認（計算外）",
+  radarHead:"地区の断面（レーダー：半径 = R、赤い輪 = 閾値）",
+  addBtn:"この地区へ要素を付加（τ +0.30 × 5軸）",
+  cliffHead:"崖の見え方（補助表示）",
+  legend2:[["var(--red)","積 P（掛け算・閾値外だけが効く）"],["var(--blue)","平均 M（足し算的）"],["rgba(255,210,74,.6)","閾値外の軸 m（棒）"]],
+  tableHead:"軸の一覧（行クリックでビルを強調）",
+  th:["#","地区","軸","側","δ","τ","R","状態","ラッチ"],
+  logHead:"事象の記録",
+  layers:["個体","集団","環境","次世代"],
+  axes:["生命維持","回復余力","技能","検証する力","思考・責任の外部化",
+        "信用","対価の還元","富の偏在","倫理的制約の維持","負担の滞留",
+        "土壌","電力の維持","水","インフラ修繕","在庫・予備",
+        "教育","熟練者の継承","教える時間","知恵の伝承","将来への備え"],
+  up:"▲上側", low:"▼下側",
+  st:{ok:"帯域内",near:"接近",out:"閾値外",na:"NOT_OBSERVABLE"},
+  latched:"■", unobsP:"（観測済み軸のみの暫定値）",
+  evLatch:(n,a)=>`n=${n}: 不可逆ラッチ — ${a}`,
+  evOut:(n,a)=>`n=${n}: 閾値外へ — ${a}`,
+  evAdd:(n,l)=>`n=${n}: 要素の付加 — ${l}（τ +0.30 × 5軸。ラッチは保持）`,
+  evReset:(s)=>`リセット — ${s}`
+};
+
+/* ===== 軸の定義（デモ用の架空値）: [地区, 側, δ0, a(ズレ進入率), b(厚み削れ率)] ===== */
+const DEF=[
+ [0,'low',.25,.012,.006],[0,'low',.45,.020,.012],[0,'low',.35,.016,.008],[0,'low',.40,.020,.010],[0,'up',.50,.025,.006],
+ [1,'low',.30,.014,.008],[1,'low',.50,.022,.010],[1,'up',.70,.030,.004],[1,'low',.35,.016,.010],[1,'up',.55,.024,.006],
+ [2,'low',.40,.015,.010],[2,'low',.35,.016,.008],[2,'low',.25,.010,.006],[2,'low',.55,.022,.010],[2,'low',.50,.020,.012],
+ [3,'low',.35,.015,.008],[3,'low',.55,.024,.012],[3,'low',.50,.022,.012],[3,'low',.40,.016,.010],[3,'low',.45,.018,.010]
+];
+/* 確認済みの依存 [上流, 下流]: 上流が閾値外のとき下流の進入・削れを (1+k) 倍する */
+const EDGES=[[14,11],[11,12],[11,13],[13,0],[12,0],[10,0],[7,6],[6,16],[6,1],[16,13],[16,2],[17,16],[1,17],
+             [4,3],[3,8],[8,5],[5,6],[9,1],[15,18],[19,14]];
+/* 未確認の依存（? ・計算に入れない） */
+const UNCONF=[[18,8],[5,19],[2,10]];
+const UNOBS_IDS=[9,18];
+const SCEN=[{p:.35,e:.30},{p:1.0,e:1.0},{p:1.4,e:1.3}];
+const NMAX=40, HANDOFF=.82, TAU0=1;
+
+let S, timer=null, selAxis=-1, selLayer=1, logs=[];
+const $=id=>document.getElementById(id);
+
+/* ===== 状態の初期化 ===== */
+function reset(){
+  const sc=+$('scen').value;
+  S={n:0,ax:DEF.map(d=>({layer:d[0],side:d[1],d:d[2],t:TAU0,a:d[3],b:d[4],R:d[2]/TAU0,run:0,latch:false,dual:false,wasOut:false})),
+     hist:[]};
+  logs=[T.evReset(T.scens[sc])];
+  record(); render();
+}
+const obs=j=>!($('unobs').checked && UNOBS_IDS.includes(j));
+
+/* ===== 1ステップ: 前ステップの状態から上流の閾値外を数え、掛け算で増幅 ===== */
+function step(){
+  if(S.n>=NMAX){stop();return;}
+  const sc=SCEN[+$('scen').value], k=+$('k').value;
+  const outPrev=S.ax.map((a,j)=>obs(j)&&a.R>=1);
+  S.ax.forEach((a,j)=>{
+    const m=EDGES.filter(e=>e[1]===j&&outPrev[e[0]]).length;
+    const amp=Math.pow(1+k,m);
+    const d0=a.d,t0=a.t;
+    a.d=a.d+a.a*sc.p*amp;
+    a.t=Math.max(a.t*(1-a.b*sc.e*amp),0.01);
+    a.R=a.d/a.t;
+    a.dual=(a.d-d0>0)&&(a.t-t0<0);
+    a.run=a.R>=1?a.run+1:0;
+    if(obs(j)&&a.R>=1&&!a.wasOut){logs.push(T.evOut(S.n+1,T.axes[j]));}
+    a.wasOut=a.R>=1;
+    if(!a.latch&&(a.run>=3||a.R>=1.5)){a.latch=true; if(obs(j))logs.push(T.evLatch(S.n+1,T.axes[j]));}
+  });
+  S.n++; record(); render();
+}
+/* ===== 要素の付加（AXIOMS §7: 厚みが増えるのは付加だけ。ラッチは消さない） ===== */
+function addElements(){
+  S.ax.forEach(a=>{if(a.layer===selLayer){a.t+=0.30;a.R=a.d/a.t;a.dual=false;}});
+  logs.push(T.evAdd(S.n,T.layers[selLayer])); record(true); render();
+}
+function record(replace){
+  const ids=S.ax.map((_,j)=>j).filter(obs);
+  /* 補助: 帯域内の軸は 1、閾値外の軸は 1/R で効く（多い・大きいほど掛け算で落ちる） */
+  const g=j=>S.ax[j].R>=1?1/S.ax[j].R:1;
+  const P=ids.reduce((s,j)=>s*g(j),1);
+  const M=ids.reduce((s,j)=>s+g(j),0)/ids.length;
+  const m=ids.filter(j=>S.ax[j].R>=1).length;
+  /* 表地面用: 各ステップの軸の状態を保存 */
+  const h={n:S.n,P,M,m,ax:S.ax.map(a=>({R:a.R,latch:a.latch}))};
+  if(replace&&S.hist.length&&S.hist[S.hist.length-1].n===S.n)S.hist[S.hist.length-1]=h; else S.hist.push(h);
+}
+function play(){ if(timer){stop();return;} timer=setInterval(step,450); $('bPlay').textContent=T.pause; }
+function stop(){ clearInterval(timer); timer=null; $('bPlay').textContent=T.play; }
+
+/* ===== 色: 4色定型（青・白・黄・赤） ===== */
+function colR(R){ return R>=1?'#ff315f':R>=HANDOFF?'#ffd24a':'#3d8bff'; }
+function col(j){ return obs(j)?colR(S.ax[j].R):'#e8eef7'; }
+function shade(hex,f){ const n=parseInt(hex.slice(1),16); const r=(n>>16)*f|0,g=((n>>8)&255)*f|0,b=(n&255)*f|0; return `rgb(${r},${g},${b})`; }
+
+/* ===== 球面カメラ（遠近投影）: 回転 yaw・俯角 pitch・距離 dist ===== */
+const cv=$('city'), cx=cv.getContext('2d');
+const PLOT=[]; DEF.forEach((d,j)=>{const i=j%5,ox=(d[0]%2)*8,oy=Math.floor(d[0]/2)*8; PLOT.push([ox+(i%3)*2.4,oy+Math.floor(i/3)*2.6]);});
+const FP=1.4, ZCAP=3, FOC=720, GC=0.9, GS=1.1;
+const VIEW={city:{yaw:-2.25,pitch:0.62,dist:24,t:[6.4,5.8],zu:1.55,ext:[-0.6,13.4,-0.6,12.2]},
+            grid:{yaw:-1.68,pitch:1.05,dist:50,t:[16.5,-10.5,0],zu:1.1,ext:[-0.3,(NMAX+1)*GS,-19*GS-0.3,GC+0.3]}};
+let mode='city', cam={}, CB;
+function setView(){ const v=VIEW[mode]; cam={yaw:v.yaw,pitch:v.pitch,dist:v.dist,tx:v.t[0],ty:v.t[1]}; }
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]], dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const norm=a=>{const l=Math.hypot(a[0],a[1],a[2]);return [a[0]/l,a[1]/l,a[2]/l];};
+function camBasis(){
+  const v=VIEW[mode], t=[cam.tx,cam.ty,0], cp=Math.cos(cam.pitch);
+  const pos=[t[0]+cam.dist*cp*Math.cos(cam.yaw), t[1]+cam.dist*cp*Math.sin(cam.yaw), cam.dist*Math.sin(cam.pitch)];
+  const f=norm(sub(t,pos)), r=norm(cross(f,[0,0,1])), u=cross(r,f);
+  CB={pos,f,r,u,zu:v.zu};
+}
+/* 世界座標 (x, y, z=R単位) → 画面座標 [sx, sy, 奥行き] */
+function P3(x,y,z){
+  const v=[x-CB.pos[0],y-CB.pos[1],z*CB.zu-CB.pos[2]], zcr=dot(v,CB.f), zc=Math.max(zcr,0.1);
+  return [cv.width/2+dot(v,CB.r)*FOC/zc, cv.height/2-dot(v,CB.u)*FOC/zc, zcr];
+}
+function poly(pts,fill,stroke,dash,lw){
+  if(pts.some(p=>p[2]<1.5))return; /* カメラに近すぎる面は描かない */
+  cx.beginPath(); pts.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1])); cx.closePath();
+  if(fill){cx.fillStyle=fill;cx.fill();}
+  if(stroke){cx.setLineDash(dash||[]);cx.strokeStyle=stroke;cx.lineWidth=lw||1;cx.stroke();cx.setLineDash([]);}
+}
+/* 層ごとに面を集め、遠い面から描く（画家のアルゴリズム） */
+let Q=[];
+function flush(){ Q.sort((a,b)=>b.d-a.d); Q.forEach(F=>poly(F.pts,F.fill,F.stroke,F.dash)); Q=[]; }
+function boxQ(x,y,w,z0,z1,c,top,wire,bot){
+  const C=[[x,y],[x+w,y],[x+w,y+w],[x,y+w]];
+  for(let i=0;i<4;i++){const a=C[i],b=C[(i+1)%4];
+    const pts=[P3(a[0],a[1],z0),P3(b[0],b[1],z0),P3(b[0],b[1],z1),P3(a[0],a[1],z1)];
+    Q.push({pts,d:(pts[0][2]+pts[1][2]+pts[2][2]+pts[3][2])/4,fill:wire?null:shade(c,i%2?0.55:0.75),stroke:wire?c:'rgba(0,0,0,.35)',dash:wire?[3,3]:null});}
+  /* 陥没（下側）は口を輪郭だけにし、底面を色で塗って中が見えるようにする */
+  if(bot){const pts=C.map(p=>P3(p[0],p[1],z0));
+    Q.push({pts,d:pts.reduce((s,p)=>s+p[2],0)/4+0.001,fill:shade(c,0.9),stroke:'rgba(0,0,0,.4)'});}
+  if(top){const pts=C.map(p=>P3(p[0],p[1],z1));
+    Q.push({pts,d:pts.reduce((s,p)=>s+p[2],0)/4-0.001,fill:wire?null:(z1<=0?null:c),stroke:wire?c:(z1<=0?shade(c,0.9):'rgba(0,0,0,.4)'),dash:wire?[3,3]:null});}
+}
+function plane(z,fill,stroke){ const e=VIEW[mode].ext; poly([[e[0],e[2]],[e[1],e[2]],[e[1],e[3]],[e[0],e[3]]].map(p=>P3(p[0],p[1],z)),fill,stroke); }
+const sgn=(j,R)=>{const h=Math.min(R,ZCAP); return S.ax[j].side==='up'?h:-h;};
+
+/* 要素の一覧（街: 20棟、表地面: 20行 × 記録済みの列） */
+function cells(){
+  const out=[];
+  if(mode==='city'){ S.ax.forEach((a,j)=>out.push({j,x:PLOT[j][0],y:PLOT[j][1],w:FP,h:sgn(j,a.R),c:col(j),o:obs(j)})); }
+  else { S.hist.forEach(H=>H.ax.forEach((a,j)=>out.push({j,n:H.n,x:H.n*GS,y:-j*GS,w:GC,h:sgn(j,a.R),c:colR(a.R),o:obs(j)}))); }
+  return out;
+}
+function drawCity(){
+  camBasis(); cx.clearRect(0,0,cv.width,cv.height);
+  const L=cells();
+  /* 1) 地下の深い部分 → 2) 下側の閾値面 → 3) 地下の浅い部分 */
+  L.forEach(e=>{ if(e.o&&e.h<-1)boxQ(e.x,e.y,e.w,e.h,-1,e.c,false,false,true); }); flush();
+  plane(-1,'rgba(255,49,95,.07)','rgba(255,49,95,.45)');
+  L.forEach(e=>{ if(e.o&&e.h<0)boxQ(e.x,e.y,e.w,Math.max(e.h,-1),0,e.c,true,false,e.h>=-1); }); flush();
+  /* 4) 地面（半透明）・区画・行ラベル */
+  /* 表地面では陥没（下側）が透けて見えるよう地面を薄くする */
+  plane(0,mode==='city'?'rgba(17,25,39,.72)':'rgba(17,25,39,.28)','rgba(88,120,160,.5)');
+  if(mode==='city') drawDistricts(); else drawGridGround();
+  /* 5) 依存の管（街のみ） */
+  if(mode==='city') drawPipes();
+  /* 6) 閾値より下の地上部分 → 7) 上側の閾値面 → 8) 閾値より上の部分 */
+  L.forEach(e=>{ if(!e.o){ if(mode==='city')boxQ(e.x,e.y,e.w,0,1,'#e8eef7',true,true); return; } if(e.h>0)boxQ(e.x,e.y,e.w,0,Math.min(e.h,1),e.c,e.h<=1); }); flush();
+  plane(1,'rgba(255,49,95,.07)','rgba(255,49,95,.45)');
+  L.forEach(e=>{ if(e.o&&e.h>1)boxQ(e.x,e.y,e.w,1,e.h,e.c,true); }); flush();
+  /* 9) 番号・ラッチ旗・選択枠 */
+  if(mode==='city') cityMarks(); else gridMarks();
+  drawGauge();
+}
+function flag(p){ cx.fillStyle='#000';cx.strokeStyle='#fff';cx.lineWidth=1;cx.fillRect(p[0]+5,p[1]-20,10,8);cx.strokeRect(p[0]+5,p[1]-20,10,8);
+  cx.beginPath();cx.moveTo(p[0]+5,p[1]-20);cx.lineTo(p[0]+5,p[1]-2);cx.stroke(); }
+function drawDistricts(){
+  [0,1,2,3].forEach(L=>{const ox=(L%2)*8,oy=Math.floor(L/2)*8;
+    poly([[ox-.3,oy-.3],[ox+6.5,oy-.3],[ox+6.5,oy+5.7],[ox-.3,oy+5.7]].map(p=>P3(p[0],p[1],0)),L===selLayer?'rgba(255,210,74,.06)':null,'rgba(120,150,190,.35)');
+    const lp=P3(ox+3,oy+6.3,0); cx.fillStyle='#8aa0b8'; cx.font='12px sans-serif'; cx.textAlign='center'; cx.fillText(T.layers[L],lp[0],lp[1]); cx.textAlign='left';});
+}
+function drawPipes(){
+  const mid=j=>P3(PLOT[j][0]+FP/2,PLOT[j][1]+FP/2,0);
+  EDGES.forEach(([a,b])=>{const live=obs(a)&&S.ax[a].R>=1, un=!obs(a)||!obs(b);
+    arrow(mid(a),mid(b),live?'#ff315f':un?'#e8eef7':'rgba(120,160,210,.55)',live?2.2:1.1,un?[4,4]:null,un);});
+  UNCONF.forEach(([a,b])=>arrow(mid(a),mid(b),'#e8eef7',1,[4,4],true));
+}
+function drawGridGround(){
+  cx.font='11px sans-serif'; cx.textAlign='right';
+  S.ax.forEach((a,j)=>{const y=-j*GS, p=P3(-0.5,y+GC/2,0);
+    cx.fillStyle=obs(j)?'#8aa0b8':'#e8eef7';
+    cx.fillText((a.side==='up'?'▲':'▼')+(j+1)+' '+T.axes[j]+(obs(j)?'':' ?'),p[0],p[1]+4);
+    if(!obs(j)) poly([[0,y],[(NMAX+1)*GS,y],[(NMAX+1)*GS,y+GC],[0,y+GC]].map(q=>P3(q[0],q[1],0)),null,'#e8eef7',[4,4]);
+    if(j===selAxis) poly([[-0.1,y-0.1],[(NMAX+1)*GS,y-0.1],[(NMAX+1)*GS,y+GC+0.1],[-0.1,y+GC+0.1]].map(q=>P3(q[0],q[1],0)),'rgba(255,210,74,.10)','#ffd24a',null,2);});
+  cx.textAlign='center'; cx.fillStyle='#8aa0b8';
+  for(let n=0;n<=NMAX;n+=5){const p=P3(n*GS+GC/2,-19*GS-0.9,0); cx.fillText('n='+n,p[0],p[1]+4);}
+  /* 現在の列 */
+  const x=S.n*GS; poly([[x-0.1,-19*GS-0.1],[x+GC+0.1,-19*GS-0.1],[x+GC+0.1,GC+0.1],[x-0.1,GC+0.1]].map(q=>P3(q[0],q[1],0)),null,'#cbd8ea',[2,3]);
+  cx.textAlign='left';
+}
+function cityMarks(){
+  S.ax.forEach((a,j)=>{const h=obs(j)?Math.max(sgn(j,a.R),0):1, p=P3(PLOT[j][0]+FP/2,PLOT[j][1]+FP/2,h);
+    cx.fillStyle='#fff'; cx.font='bold 11px sans-serif'; cx.fillText(obs(j)?String(j+1):(j+1)+'?',p[0]-6,p[1]-4);
+    if(a.latch&&obs(j)) flag(p);
+    if(j===selAxis){cx.strokeStyle='#ffd24a';cx.lineWidth=2;cx.strokeRect(p[0]-12,p[1]-18,24,20);cx.lineWidth=1;}});
+}
+function gridMarks(){
+  S.ax.forEach((_,j)=>{ if(!obs(j))return;
+    for(let i=0;i<S.hist.length;i++){const H=S.hist[i];
+      if(H.ax[j].latch&&!(i>0&&S.hist[i-1].ax[j].latch)){flag(P3(H.n*GS+GC/2,-j*GS+GC/2,Math.max(sgn(j,H.ax[j].R),0))); break;}}});
+}
+/* 地盤ゲージ（積 P・補助表示） */
+function drawGauge(){
+  const Pn=S.hist[S.hist.length-1].P, gx=cv.width-58, gy=60, gh=180;
+  cx.strokeStyle='#55687e'; cx.strokeRect(gx,gy,22,gh);
+  cx.fillStyle=Pn<0.25?'#ff315f':Pn<0.5?'#ffd24a':'#3d8bff'; cx.fillRect(gx,gy+gh*(1-Math.min(Pn,1)),22,gh*Math.min(Pn,1));
+  cx.fillStyle='#8aa0b8'; cx.font='11px sans-serif'; cx.fillText('P',gx+7,gy-8); cx.fillText(Pn.toFixed(2),gx-2,gy+gh+14);
+}
+/* 操作: ドラッグで回転・俯角、ホイールで距離 */
+let drag=null;
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY,(e.button===1||e.button===2||e.shiftKey)?'pan':'rot']; cv.setPointerCapture(e.pointerId); cv.style.cursor=drag[2]==='pan'?'move':'grabbing';});
+cv.addEventListener('pointerup',()=>{drag=null; cv.style.cursor='grab';});
+cv.addEventListener('pointermove',e=>{ if(!drag)return;
+  const dx=e.clientX-drag[0], dy=e.clientY-drag[1];
+  if(drag[2]==='pan'){ /* 平行移動: 地面に沿って注視点を動かす（地形の範囲内） */ const k=cam.dist/FOC*(cv.width/cv.clientWidth), ex=VIEW[mode].ext;
+    const fh=norm([CB.f[0],CB.f[1],0]), rh=norm([CB.r[0],CB.r[1],0]);
+    cam.tx=Math.min(ex[1],Math.max(ex[0],cam.tx-rh[0]*dx*k+fh[0]*dy*k*1.6));
+    cam.ty=Math.min(ex[3],Math.max(ex[2],cam.ty-rh[1]*dx*k+fh[1]*dy*k*1.6)); }
+  else { cam.yaw-=dx*0.008; cam.pitch=Math.min(1.45,Math.max(0.12,cam.pitch+dy*0.006)); }
+  drag=[e.clientX,e.clientY,drag[2]]; drawCity(); });
+/* ホイール: スクロール量に比例（1回の上限あり）、距離は初期値の0.45〜3倍、描き直しは1フレームに1回 */
+let wheelRaf=0;
+cv.addEventListener('wheel',e=>{e.preventDefault();
+  const dy=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?400:1);
+  const v=VIEW[mode].dist;
+  cam.dist=Math.min(v*3,Math.max(v*0.45,cam.dist*Math.exp(Math.max(-60,Math.min(60,dy))*0.002)));
+  if(!wheelRaf)wheelRaf=requestAnimationFrame(()=>{wheelRaf=0;drawCity();});},{passive:false});
+function arrow(A,B,c,w,dash,q){
+  cx.strokeStyle=c; cx.lineWidth=w; cx.setLineDash(dash||[]);
+  cx.beginPath(); cx.moveTo(A[0],A[1]); cx.lineTo(B[0],B[1]); cx.stroke(); cx.setLineDash([]);
+  const t=.7, mx=A[0]+(B[0]-A[0])*t, my=A[1]+(B[1]-A[1])*t, an=Math.atan2(B[1]-A[1],B[0]-A[0]);
+  cx.fillStyle=c; cx.beginPath(); cx.moveTo(mx,my); cx.lineTo(mx-7*Math.cos(an-.4),my-7*Math.sin(an-.4)); cx.lineTo(mx-7*Math.cos(an+.4),my-7*Math.sin(an+.4)); cx.fill();
+  if(q){cx.font='bold 11px sans-serif'; cx.fillText('?',(A[0]+B[0])/2+4,(A[1]+B[1])/2-4);} cx.lineWidth=1;
+}
+
+/* ===== レーダー（地区の断面） ===== */
+function drawRadar(){
+  const c=$('radar'), g=c.getContext('2d'); g.clearRect(0,0,c.width,c.height);
+  const ids=S.ax.map((_,j)=>j).filter(j=>S.ax[j].layer===selLayer), cxr=c.width/2, cyr=c.height/2+6, rmax=115, Rmax=2;
+  const pt=(i,r)=>{const an=-Math.PI/2+i*2*Math.PI/ids.length; return [cxr+Math.cos(an)*r, cyr+Math.sin(an)*r];};
+  [[HANDOFF,'rgba(255,210,74,.6)'],[1,'rgba(255,49,95,.9)'],[2,'rgba(120,150,190,.3)']].forEach(([v,s])=>{
+    g.beginPath(); ids.forEach((_,i)=>{const p=pt(i,rmax*v/Rmax); i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]);}); g.closePath(); g.strokeStyle=s; g.lineWidth=v===1?2:1; g.stroke();});
+  ids.forEach((j,i)=>{const p=pt(i,rmax); g.strokeStyle='rgba(120,150,190,.25)'; g.beginPath(); g.moveTo(cxr,cyr); g.lineTo(p[0],p[1]); g.stroke();
+    const lp=pt(i,rmax+18); g.fillStyle=obs(j)?col(j):'#e8eef7'; g.font='11px sans-serif'; g.textAlign='center';
+    g.fillText((S.ax[j].side==='up'?'▲':'▼')+T.axes[j]+(obs(j)?'':' ?'),lp[0],lp[1]+4);});
+  g.beginPath(); let first=true;
+  ids.forEach((j,i)=>{ if(!obs(j))return; const p=pt(i,rmax*Math.min(S.ax[j].R,Rmax)/Rmax); first?g.moveTo(p[0],p[1]):g.lineTo(p[0],p[1]); first=false;});
+  g.closePath(); g.strokeStyle='#cbd8ea'; g.lineWidth=1.5; g.stroke(); g.lineWidth=1;
+  ids.forEach((j,i)=>{ if(!obs(j))return; const p=pt(i,rmax*Math.min(S.ax[j].R,Rmax)/Rmax); g.fillStyle=col(j); g.beginPath(); g.arc(p[0],p[1],4,0,7); g.fill();});
+  g.textAlign='left';
+}
+/* ===== 崖の見え方（補助） ===== */
+function drawCliff(){
+  const c=$('cliff'), g=c.getContext('2d'); g.clearRect(0,0,c.width,c.height);
+  const L=34,R=c.width-30,Tp=12,B=c.height-26, X=n=>L+(R-L)*n/NMAX, Y=v=>B-(B-Tp)*Math.min(v,1.2)/1.2;
+  g.strokeStyle='#24344c'; g.strokeRect(L,Tp,R-L,B-Tp);
+  g.fillStyle='#6b7f96'; g.font='10px sans-serif'; [0,.5,1].forEach(v=>g.fillText(v.toFixed(1),6,Y(v)+3));
+  g.fillText('n',R+6,B+3); [0,10,20,30,40].forEach(n=>g.fillText(n,X(n)-4,B+14));
+  S.hist.forEach(h=>{const bh=(B-Tp)*h.m/20; g.fillStyle='rgba(255,210,74,.35)'; g.fillRect(X(h.n)-3,B-bh,6,bh);});
+  [['M','#3d8bff'],['P','#ff315f']].forEach(([k,s])=>{g.strokeStyle=s; g.lineWidth=2; g.beginPath();
+    S.hist.forEach((h,i)=>i?g.lineTo(X(h.n),Y(h[k])):g.moveTo(X(h.n),Y(h[k]))); g.stroke();});
+  g.lineWidth=1;
+}
+/* ===== 表・カード・記録 ===== */
+function drawTable(){
+  $('thead').innerHTML='<tr>'+T.th.map(h=>`<th>${h}</th>`).join('')+'</tr>';
+  $('tbody').innerHTML=S.ax.map((a,j)=>{
+    const o=obs(j), st=!o?T.st.na:a.R>=1?T.st.out:a.R>=HANDOFF?T.st.near:T.st.ok, c=o?col(j):'#e8eef7';
+    return `<tr data-j="${j}" class="${j===selAxis?'sel':''}"><td>${j+1}</td><td>${T.layers[a.layer]}</td><td>${T.axes[j]}</td><td>${a.side==='up'?T.up:T.low}</td>`+
+      `<td>${o?a.d.toFixed(2):'—'}</td><td>${o?a.t.toFixed(2):'—'}</td><td style="color:${c}">${o?a.R.toFixed(2):'?'}</td><td style="color:${c}">${st}</td><td>${o&&a.latch?T.latched:''}</td></tr>`;}).join('');
+  document.querySelectorAll('#tbody tr').forEach(tr=>tr.onclick=()=>{selAxis=+tr.dataset.j===selAxis?-1:+tr.dataset.j; render();});
+}
+function drawCards(){
+  const h=S.hist[S.hist.length-1], ids=S.ax.map((_,j)=>j).filter(obs), nUn=20-ids.length;
+  const vals=[S.n+' / '+NMAX, h.m+' / '+ids.length, ids.filter(j=>S.ax[j].latch).length, h.P.toFixed(3)+(nUn?' *':''), ids.filter(j=>S.ax[j].dual).length, nUn];
+  $('cards').innerHTML=T.cards.map((k,i)=>`<div class="card"><div class="k">${k}</div><div class="v">${vals[i]}</div></div>`).join('')+
+    (nUn?`<div class="card" style="grid-column:1/-1;font-size:.72rem;color:#e8eef7">* ${T.unobsP}</div>`:'');
+  $('log').innerHTML=logs.slice().reverse().map(s=>`<div>${s}</div>`).join('');
+}
+function render(){ $('cityH').textContent=mode==='city'?T.cityHead:T.gridHead; $('legendX').textContent=mode==='city'?T.legendExtra:T.legendGrid; drawCity(); drawRadar(); drawCliff(); drawTable(); drawCards(); }
+
+/* ===== 文言の適用と操作 ===== */
+document.querySelectorAll('[data-t]').forEach(el=>el.textContent=T[el.dataset.t]);
+$('noticeList').innerHTML=T.notices.map(s=>`<li>${s}</li>`).join('');
+$('formula').textContent=T.formula;
+$('scen').innerHTML=T.scens.map((s,i)=>`<option value="${i}" ${i===1?'selected':''}>${s}</option>`).join('');
+$('bPlay').textContent=T.play; $('bStep').textContent=T.step; $('bReset').textContent=T.reset; $('bAdd').textContent=T.addBtn;
+$('legend').innerHTML=T.legend.map(([c,s])=>`<span><i class="sw" style="background:${c}"></i>${s}</span>`).join('')+`<span id="legendX"></span>`;
+$('legend2').innerHTML=T.legend2.map(([c,s])=>`<span><i class="sw" style="background:${c}"></i>${s}</span>`).join('');
+$('tabs').innerHTML=T.layers.map((l,i)=>`<button class="btn" data-l="${i}">${l}</button>`).join('');
+document.querySelectorAll('#tabs .btn').forEach(b=>b.onclick=()=>{selLayer=+b.dataset.l; render();});
+$('bPlay').onclick=play; $('bStep').onclick=()=>{stop();step();}; $('bReset').onclick=()=>{stop();reset();};
+$('scen').onchange=()=>{stop();reset();}; $('unobs').onchange=()=>{stop();reset();};
+$('k').oninput=()=>{$('kVal').textContent=(+$('k').value).toFixed(2);}; $('kVal').textContent='0.50';
+$('bAdd').onclick=addElements;
+$('mode').innerHTML=T.modes.map((m,i)=>`<option value="${i}">${m}</option>`).join('');
+$('mode').onchange=()=>{mode=$('mode').value==='1'?'grid':'city'; setView(); render();};
+$('bView').textContent=T.viewReset; $('bView').onclick=()=>{setView(); render();};
+setView();
+reset();
+</script>
+</body>
+</html>
