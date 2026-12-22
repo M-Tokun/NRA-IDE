@@ -4,20 +4,22 @@
 
 経路（番号はこのファイル内だけ。最後の1行の最初の語が呼び出し元への戻り：STOP・DONE）:
   10 承認（commit）を消費する。なければ STOP NO_APPROVAL／APPROVAL_MISMATCH
+  15 指定パスにローカル専用のファイル操作報告書（追加・変更）が含まれる: STOP FILEOP_REPORT_FORBIDDEN
   20 指定パスだけを stage する（作業ツリーにあるパスは git add、ないパスは git rm --cached
      --ignore-unmatch で削除を stage）。失敗は STOP STAGE_FAILED
   30 IF cached の一覧 != 指定パス: STOP CACHED_DIFFERS
+  35 IF cached（AMR）にファイル操作報告書が含まれる: STOP FILEOP_REPORT_FORBIDDEN
   40 cached から、削除・改名（D・R）、過去に削除されたパスの再追加（復元）、
      追跡済みファイルと同じ内容の追加（コピー）を集める（報告書そのものは除く）
-  50 IF 40 が空でない AND（報告書 audit/file_operations/*.md が cached にない
-     OR frontmatter が欠ける OR 各パスを本文に書いていない）: STOP FILEOP_REPORT_MISSING
+  50 IF 40 が空でない AND（ローカル報告書 local_reports/file_operations/*.md がない
+     OR 有効な frontmatter を持つ報告書が各パスを本文に書いていない）: STOP FILEOP_REPORT_MISSING
   60 署名を外す指定なしで git commit -F <f>。失敗は STOP COMMIT_FAILED
   70 commit ID を出して DONE
 
 STOP のとき stage は戻さない（状態を報告するだけ。戻すのは利用者）。
 STOP は直前の行に reason: を出す。detail（パス等）は記録 local_reports/commit_gate/commit_log.jsonl にだけ残す。
 reason：NO_APPROVAL・APPROVAL_MISMATCH・BAD_ARGUMENTS・STAGE_FAILED・CACHED_DIFFERS・
-        FILEOP_REPORT_MISSING・GIT_FAILED・COMMIT_FAILED
+        FILEOP_REPORT_FORBIDDEN・FILEOP_REPORT_MISSING・GIT_FAILED・COMMIT_FAILED
 """
 from __future__ import annotations
 
@@ -146,6 +148,10 @@ def run(paths: list[str], message_file: str) -> str:
     if not paths or not pathlib.Path(message_file).is_file():
         raise Stop("BAD_ARGUMENTS", message_file)
     wanted = sorted({_rel(p) for p in paths})
+    # 15 ローカル専用のファイル操作報告書（追加・変更）は commit 禁止（過去の追跡済み報告書の削除のみ許容）
+    forbidden_wanted = [p for p in wanted if fileop_gate.is_report(p) and (ROOT / p).exists()]
+    if forbidden_wanted:
+        raise Stop("FILEOP_REPORT_FORBIDDEN", json.dumps({"forbidden": forbidden_wanted}, ensure_ascii=False))
     # 20 作業ツリーにあるパスは add、ないパス（削除）は index から外す。
     #    削除がすでに stage 済みでも失敗しない（git add は pathspec 不一致で失敗する）。範囲は 30 が照合する。
     present = [p for p in wanted if (ROOT / p).exists()]
@@ -164,15 +170,24 @@ def run(paths: list[str], message_file: str) -> str:
         extra = sorted(set(cached) - set(wanted))
         missing = sorted(set(wanted) - set(cached))
         raise Stop("CACHED_DIFFERS", json.dumps({"extra": extra, "missing": missing}, ensure_ascii=False))
+    # 35 cached の追加・変更・改名先にファイル操作報告書が含まれていれば禁止
+    cached_amr = _z(_git("diff", "--cached", "--name-only", "-z", "-M", "--diff-filter=AMR").stdout)
+    forbidden_cached = sorted(p for p in cached_amr if fileop_gate.is_report(p))
+    if forbidden_cached:
+        raise Stop("FILEOP_REPORT_FORBIDDEN", json.dumps({"forbidden": forbidden_cached}, ensure_ascii=False))
     # 40
     status = _git("diff", "--cached", "--name-status", "-z", "-M").stdout
     need = collect_fileops(status)
-    # 50
+    # 50 ローカル専用ディレクトリ（local_reports/file_operations/*.md）の有効な報告書で照合
     if need:
-        report_paths = [p for p in cached if fileop_gate.is_report(p)]
-        reports = read_staged_reports(report_paths) if report_paths else {}
-        missing = [p for p in need if not any(fileop_gate.mentions(t, p) for t in reports.values())]
-        if not reports or fileop_gate.check_reports(reports) or missing:
+        local_reports = fileop_gate.read_local_reports(ROOT)
+        valid_reports = {
+            path: text
+            for path, text in local_reports.items()
+            if not fileop_gate.check_reports({path: text})
+        }
+        missing = [p for p in need if not any(fileop_gate.mentions(t, p) for t in valid_reports.values())]
+        if not valid_reports or missing:
             raise Stop("FILEOP_REPORT_MISSING", json.dumps({"unreported": missing}, ensure_ascii=False))
     # 60
     if _git("commit", "-F", str(pathlib.Path(message_file).resolve()), check=False).returncode != 0:

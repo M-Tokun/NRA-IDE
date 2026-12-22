@@ -124,17 +124,32 @@ class CommitGateTest(unittest.TestCase):
         code, lines = self.run_commit("b.txt")
         self.assertEqual(lines[-2], "reason: FILEOP_REPORT_MISSING")
 
-    def test_delete_with_report_passes(self):
+    def test_delete_with_local_report_passes(self):
         approval.write("commit")
         (self.repo / "b.txt").unlink()
-        report = self.repo / "audit" / "file_operations" / "r.md"
-        report.parent.mkdir(parents=True)
-        report.write_text(REPORT.format(body="DEL NRA-IDE/b.txt"), encoding="utf-8")
-        code, lines = self.run_commit("b.txt", "audit/file_operations/r.md")
+        self.write_report("DEL NRA-IDE/b.txt")
+        code, lines = self.run_commit("b.txt")
         self.assertEqual((code, lines[-1]), (0, "DONE"))
 
-    def write_report(self, body):
-        report = self.repo / "audit" / "file_operations" / "r.md"
+    def test_committing_report_is_forbidden(self):
+        approval.write("commit")
+        (self.repo / "b.txt").unlink()
+        self.write_report("DEL NRA-IDE/b.txt")
+        code, lines = self.run_commit("b.txt", "local_reports/file_operations/r.md")
+        self.assertEqual(lines[-2], "reason: FILEOP_REPORT_FORBIDDEN")
+        self.assertEqual(self.head_count(), 1)
+
+    def test_committing_legacy_audit_report_is_forbidden(self):
+        approval.write("commit")
+        legacy = self.repo / "audit" / "file_operations" / "r.md"
+        legacy.parent.mkdir(parents=True, exist_ok=True)
+        legacy.write_text(REPORT.format(body="DEL NRA-IDE/b.txt"), encoding="utf-8")
+        code, lines = self.run_commit("audit/file_operations/r.md")
+        self.assertEqual(lines[-2], "reason: FILEOP_REPORT_FORBIDDEN")
+        self.assertEqual(self.head_count(), 1)
+
+    def write_report(self, body, name="r.md"):
+        report = self.repo / "local_reports" / "file_operations" / name
         report.parent.mkdir(parents=True, exist_ok=True)
         report.write_text(REPORT.format(body=body), encoding="utf-8")
 
@@ -143,8 +158,7 @@ class CommitGateTest(unittest.TestCase):
         approval.write("commit")
         git(self.repo, "rm", "-q", "b.txt")
         self.write_report("DEL NRA-IDE/b.txt")
-        git(self.repo, "add", "audit/file_operations/r.md")
-        code, lines = self.run_commit("b.txt", "audit/file_operations/r.md")
+        code, lines = self.run_commit("b.txt")
         self.assertEqual((code, lines[-1]), (0, "DONE"))
         self.assertEqual(git(self.repo, "ls-files", "b.txt"), b"")
 
@@ -153,7 +167,7 @@ class CommitGateTest(unittest.TestCase):
         (self.repo / "b.txt").unlink()
         (self.repo / "a.txt").write_text("changed\n", encoding="utf-8")
         self.write_report("DEL NRA-IDE/b.txt")
-        code, lines = self.run_commit("a.txt", "b.txt", "audit/file_operations/r.md")
+        code, lines = self.run_commit("a.txt", "b.txt")
         self.assertEqual((code, lines[-1]), (0, "DONE"))
         self.assertEqual(self.head_count(), 2)
 
@@ -167,10 +181,10 @@ class CommitGateTest(unittest.TestCase):
     def test_report_without_frontmatter_stops(self):
         approval.write("commit")
         (self.repo / "b.txt").unlink()
-        report = self.repo / "audit" / "file_operations" / "r.md"
+        report = self.repo / "local_reports" / "file_operations" / "r.md"
         report.parent.mkdir(parents=True)
         report.write_text("DEL b.txt\n", encoding="utf-8")
-        code, lines = self.run_commit("b.txt", "audit/file_operations/r.md")
+        code, lines = self.run_commit("b.txt")
         self.assertEqual(lines[-2], "reason: FILEOP_REPORT_MISSING")
 
     def test_restore_without_report_stops(self):
@@ -208,7 +222,7 @@ class CommitGateTest(unittest.TestCase):
         (self.repo / "upper.md").write_text("---\nid: NOTE-UPPER-20261211\n---\n\n# Upper\n\nbody\n", encoding="utf-8")
         self.write_report("MOVE NRA-IDE/upper.MD -> NRA-IDE/upper.md")
         approval.write("commit")
-        code, lines = self.run_commit("upper.MD", "upper.md", "audit/file_operations/r.md")
+        code, lines = self.run_commit("upper.MD", "upper.md")
         self.assertEqual((code, lines[-1]), (0, "DONE"))
         tracked = git(self.repo, "ls-files").decode("utf-8").splitlines()
         self.assertIn("upper.md", tracked)

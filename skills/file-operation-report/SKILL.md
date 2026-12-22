@@ -33,10 +33,11 @@ RULES_DETAIL.md 207（ファイル操作の直後に40から）、AGENTS.md 66�
    COPY    → 元／先のパス・件数・上書きまたは依頼外作成の結果
    RESTORE → パス・復元元・照合した版・一致の有無・未復元
 60 操作直前との一致を確かめられなければ「不明」とし、確認できた範囲と不足する比較元を書く。
-70 1作業につき1本を保存し、最終応答に保存先を示す。
-   audit/file_operations/ファイル操作報告(YYYY_MMDD_HHMM).md
-75 報告書を作業ツリーに置き、その操作を含む commit 単位の指定パスに入れる（scripts/commit.py が照合）。DELを含むなら AGENTS.md §7 のcommitと同じにする。
-   commitできなければ未記録の対象と理由を報告し、STOPを返す。pushは別途確認する。
+70 1作業につき1本をローカル専用フォルダに保存し、最終応答に保存先を示す。
+   local_reports/file_operations/ファイル操作報告(YYYY_MMDD_HHMM).md
+75 報告書はローカル専用とし、Git の commit・push には含めない（.gitignore 対象。scripts/commit.py と scripts/fileop_gate.py が同梱を禁止する）。
+   DEL・MOVE・RESTORE・COPY を含む commit 時は、scripts/commit.py がローカル報告書の存在と記載パスを照合する。
+78 報告書作成時または整理時に、作成から10日超経過したローカル報告書があれば、対象ファイル名と件数を示したうえで「10日経過したので削除します。」と提示して y/n の確認を得る。承認（y）があれば削除する。
 99 終了。10から入ればSTOP、40から入ればDONEを返す。
 ```
 
@@ -48,4 +49,4 @@ RULES_DETAIL.md 207（ファイル操作の直後に40から）、AGENTS.md 66�
 
 ## 機械検査の範囲
 
-`scripts/commit.py`はcommit時に、DEL・MOVE（改名）・RESTORE（過去に削除されたパスの再追加）・COPY（追跡済みファイルと同じ内容の追加）があれば、同じcommitに報告書があり、各パスが本文に書かれていることを照合する。`scripts/fileop_gate.py`はpush前に、DEL・MOVEについて同じ検査をする。上書きコピーは変更として現れて通常の編集と区別できず、未追跡ファイルと作業ルート外の操作はGitから見えない。この範囲は本書の自己申告に留まる。
+`scripts/commit.py` は commit 時に、ファイル操作報告書の追加・変更が含まれていれば `FILEOP_REPORT_FORBIDDEN` で停止する。また DEL・MOVE（改名）・RESTORE（過去に削除されたパスの再追加）・COPY（追跡済みファイルと同じ内容の追加）があれば、`local_reports/file_operations/*.md` に有効な報告書があり、各パスが本文に書かれていることをローカル上で照合する。`scripts/fileop_gate.py` は push 前に、ファイル操作報告書が送信範囲に含まれていないことを検査する。上書きコピーは変更として現れて通常の編集と区別できず、未追跡ファイルと作業ルート外の操作はGitから見えない。この範囲は本書の自己申告に留まる。

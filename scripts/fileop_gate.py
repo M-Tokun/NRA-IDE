@@ -1,10 +1,11 @@
-"""Require a file-operation report when a pushed range deletes or renames files.
+"""Block committing or pushing local-only file-operation reports, and provide helpers for commit.py.
 
 AGENTS.md §8「ファイル操作の報告」と skills/file-operation-report/SKILL.md の機械的ゲート。
 
-強制できるのは削除（D）と改名（R）だけである。コピーは追加（A）、上書きは変更（M）として
-現れるため通常の編集と区別できず、未追跡ファイルと作業ルート外の操作はGitから見えない。
-この範囲の限界は規則の文面で補う。
+ファイル操作報告書はローカル専用（local_reports/file_operations/*.md）とし、
+Git の commit・push に含めることを禁止する。
+push 前の検査では、送信範囲（base..head）に報告書が追加・変更・改名されていないことを検証する。
+削除・改名等の操作に対するローカル報告書の存在照合は scripts/commit.py がディスク上で行う。
 
 報告書はパスを`AI-IDE-NRA`配下の形（例`NRA-IDE/theory/AXIOMS.md`）で書くため、
 Gitが返すリポジトリ相対パス（例`theory/AXIOMS.md`）の部分一致で照合する。
@@ -28,7 +29,9 @@ EXIT_PASS = 0
 EXIT_FINDINGS = 1
 EXIT_GATE_ERROR = 2
 
-REPORT_PREFIX = "audit/file_operations/"
+REPORT_PREFIX = "local_reports/file_operations/"
+LEGACY_REPORT_PREFIX = "audit/file_operations/"
+REPORT_NAME_PREFIX = "ファイル操作報告"
 REPORT_EXTENSION = ".md"
 REQUIRED_KEYS = ("id", "kind", "created", "title")
 REPORT_ID_PATTERN = re.compile(r"REPORT-FILEOP-\d{8}-\d{4}")
@@ -75,7 +78,32 @@ def parse_frontmatter(text: str) -> dict[str, str] | None:
 
 
 def is_report(path: str) -> bool:
-    return path.startswith(REPORT_PREFIX) and path.endswith(REPORT_EXTENSION)
+    norm = path.replace("\\", "/")
+    if not norm.endswith(REPORT_EXTENSION):
+        return False
+    name = pathlib.PurePosixPath(norm).name
+    return (
+        norm.startswith(REPORT_PREFIX)
+        or norm.startswith(LEGACY_REPORT_PREFIX)
+        or name.startswith(REPORT_NAME_PREFIX)
+    )
+
+
+def read_local_reports(repo: pathlib.Path) -> dict[str, str]:
+    """Read local-only report markdown files from local_reports/file_operations/."""
+    folder = repo / REPORT_PREFIX
+    if not folder.is_dir():
+        return {}
+    contents: dict[str, str] = {}
+    for entry in sorted(folder.iterdir()):
+        if not entry.is_file() or not entry.name.endswith(REPORT_EXTENSION):
+            continue
+        rel = f"{REPORT_PREFIX}{entry.name}"
+        try:
+            contents[rel] = entry.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+    return contents
 
 
 def parse_name_status(raw: bytes) -> tuple[list[str], list[tuple[str, str]]]:
@@ -147,44 +175,27 @@ def check_reports(reports: Mapping[str, str]) -> list[Finding]:
 
 
 def evaluate_range(repo: pathlib.Path, base: str, head: str):
-    """Return the affected paths, the reports added in the range, and the findings."""
-    deleted, renamed = parse_name_status(
-        run_git(repo, "diff", "--name-status", "-z", "-M", "--diff-filter=DR", base, head)
-    )
-    # 50 requires both sides of a move; a rename with detection off arrives as D plus A.
-    # 過去の報告書の削除・改名も対象に含める。除外すると記録なしで記録を消せる。
-    affected = sorted({*deleted, *(old for old, _ in renamed), *(new for _, new in renamed)})
-
-    added = [
+    """Verify that no file-operation report is added, modified, or renamed into base..head."""
+    changed = [
         item.decode("utf-8")
         for item in run_git(repo, "diff", "--name-only", "-z", "-M", "--diff-filter=AMR", base, head).split(b"\0")
         if item
     ]
-    report_paths = sorted(path for path in added if is_report(path))
-
-    findings: list[Finding] = []
-    if not affected:
-        return affected, {}, findings
-
-    reports = read_reports(repo, head, report_paths)
-    if not reports:
-        findings.append(Finding(
-            "MISSING_REPORT", REPORT_PREFIX,
-            f"{len(affected)} path(s) deleted or renamed, but no report was added under {REPORT_PREFIX}",
-        ))
-        return affected, reports, findings
-
-    findings.extend(check_reports(reports))
-    for path in affected:
-        if not any(mentions(text, path) for text in reports.values()):
-            findings.append(Finding("PATH_NOT_REPORTED", path,
-                                    "deleted or renamed path is not named in any added report"))
-    return affected, reports, findings
+    forbidden = sorted(path for path in changed if is_report(path))
+    findings = [
+        Finding(
+            "FORBIDDEN_REPORT",
+            path,
+            "file-operation report is local-only and must not be committed or pushed",
+        )
+        for path in forbidden
+    ]
+    return changed, {path: "" for path in forbidden}, findings
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Check that pushed deletions and renames carry a file-operation report."
+        description="Block pushed ranges that add, modify, or rename local-only file-operation reports."
     )
     parser.add_argument("--repo", type=pathlib.Path, default=pathlib.Path.cwd())
     parser.add_argument("--base")
@@ -196,18 +207,18 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         if not arguments.base:
             raise GateError("--base is required")
-        affected, reports, findings = evaluate_range(repo, arguments.base, arguments.head)
+        changed, forbidden, findings = evaluate_range(repo, arguments.base, arguments.head)
     except GateError as error:
         print(f"FILEOP_GATE: error: {error}", file=sys.stderr)
         return EXIT_GATE_ERROR
 
     if arguments.json:
         print(json.dumps({"schema_version": 1, "status": "FAIL" if findings else "PASS",
-                          "scanned_files": len(affected), "report_files": len(reports),
+                          "scanned_files": len(changed), "report_files": len(forbidden),
                           "base": arguments.base, "head": arguments.head,
                           "findings": [asdict(f) for f in findings]}, ensure_ascii=True))
         return EXIT_FINDINGS if findings else EXIT_PASS
-    print(f"FILEOP_GATE: checked {len(affected)} deleted/renamed path(s) against {len(reports)} report(s)")
+    print(f"FILEOP_GATE: checked {len(changed)} changed path(s) for forbidden file-operation reports")
     for finding in findings:
         print(json.dumps(asdict(finding)))
     if findings:

@@ -61,10 +61,12 @@ class FileopGateRuleTests(unittest.TestCase):
         self.assertTrue(fileop_gate.mentions("NRA-IDE\\note\\a.md", "note/a.md"))
         self.assertFalse(fileop_gate.mentions("NRA-IDE/note/b.md", "note/a.md"))
 
-    def test_is_report_requires_prefix_and_extension(self) -> None:
+    def test_is_report_matches_local_legacy_and_filename_prefix(self) -> None:
+        self.assertTrue(fileop_gate.is_report("local_reports/file_operations/x.md"))
         self.assertTrue(fileop_gate.is_report("audit/file_operations/x.md"))
+        self.assertTrue(fileop_gate.is_report("note/ファイル操作報告(2026_1223_0234).md"))
         self.assertFalse(fileop_gate.is_report("audit/other/x.md"))
-        self.assertFalse(fileop_gate.is_report("audit/file_operations/x.txt"))
+        self.assertFalse(fileop_gate.is_report("local_reports/file_operations/x.txt"))
 
     def test_valid_report_has_no_findings(self) -> None:
         reports = {"audit/file_operations/r.md": report(["note/a.md"])}
@@ -108,8 +110,8 @@ class FileopGateGitTests(unittest.TestCase):
             self.git(repo, "commit", "-q", "-m", "base")
             yield repo
 
-    def add_report(self, repo: pathlib.Path, text: str, name: str = "r.md") -> None:
-        folder = repo / "audit" / "file_operations"
+    def add_report(self, repo: pathlib.Path, text: str, name: str = "r.md", folder_rel: str = "local_reports/file_operations") -> None:
+        folder = repo / folder_rel
         folder.mkdir(parents=True, exist_ok=True)
         (folder / name).write_text(text, encoding="utf-8")
 
@@ -123,7 +125,7 @@ class FileopGateGitTests(unittest.TestCase):
             code = fileop_gate.main(["--repo", str(repo), "--base", base, "--head", head, "--json"])
         return code, json.loads(stream.getvalue())
 
-    def test_commit_without_deletion_passes(self) -> None:
+    def test_normal_commit_passes(self) -> None:
         with self.repository() as repo:
             (repo / "note" / "added.md").write_text("# added\n", encoding="utf-8")
             self.git(repo, "add", ".")
@@ -131,74 +133,58 @@ class FileopGateGitTests(unittest.TestCase):
             code, data = self.run_json(repo)
             self.assertEqual(code, fileop_gate.EXIT_PASS)
             self.assertEqual(data["status"], "PASS")
-            self.assertEqual(data["scanned_files"], 0)
+            self.assertEqual(data["scanned_files"], 1)
 
-    def test_deletion_without_report_is_blocked(self) -> None:
+    def test_deletion_without_committed_report_passes_push_gate(self) -> None:
         with self.repository() as repo:
             self.git(repo, "rm", "-q", "note/old.md")
             self.git(repo, "commit", "-q", "-m", "delete")
+            code, data = self.run_json(repo)
+            self.assertEqual(code, fileop_gate.EXIT_PASS)
+            self.assertEqual(data["status"], "PASS")
+
+    def test_committing_local_report_is_blocked(self) -> None:
+        with self.repository() as repo:
+            self.add_report(repo, report(["note/old.md"]))
+            self.git(repo, "add", "-f", ".")
+            self.git(repo, "commit", "-q", "-m", "commit local report")
             code, data = self.run_json(repo)
             self.assertEqual(code, fileop_gate.EXIT_FINDINGS)
             self.assertEqual(data["status"], "FAIL")
-            self.assertEqual({item["rule"] for item in data["findings"]}, {"MISSING_REPORT"})
+            self.assertEqual({item["rule"] for item in data["findings"]}, {"FORBIDDEN_REPORT"})
 
-    def test_deletion_with_report_naming_the_path_passes(self) -> None:
+    def test_committing_legacy_audit_report_is_blocked(self) -> None:
         with self.repository() as repo:
-            self.git(repo, "rm", "-q", "note/old.md")
-            self.add_report(repo, report(["note/old.md"]))
+            self.add_report(repo, report(["note/old.md"]), folder_rel="audit/file_operations")
             self.git(repo, "add", ".")
-            self.git(repo, "commit", "-q", "-m", "delete with report")
-            self.assertEqual(self.run_gate(repo), fileop_gate.EXIT_PASS)
-
-    def test_deletion_with_report_missing_the_path_is_blocked(self) -> None:
-        with self.repository() as repo:
-            self.git(repo, "rm", "-q", "note/old.md")
-            self.add_report(repo, report(["note/unrelated.md"]))
-            self.git(repo, "add", ".")
-            self.git(repo, "commit", "-q", "-m", "delete with wrong report")
+            self.git(repo, "commit", "-q", "-m", "commit legacy report")
             code, data = self.run_json(repo)
             self.assertEqual(code, fileop_gate.EXIT_FINDINGS)
-            self.assertEqual({item["rule"] for item in data["findings"]}, {"PATH_NOT_REPORTED"})
-            self.assertEqual([item["path"] for item in data["findings"]], ["note/old.md"])
+            self.assertEqual({item["rule"] for item in data["findings"]}, {"FORBIDDEN_REPORT"})
 
-    def test_deletion_with_malformed_report_is_blocked(self) -> None:
+    def test_committing_report_by_filename_prefix_is_blocked(self) -> None:
         with self.repository() as repo:
-            self.git(repo, "rm", "-q", "note/old.md")
-            self.add_report(repo, "# 報告\n\n- 削除: NRA-IDE/note/old.md\n")
+            (repo / "note" / "ファイル操作報告(2026_1223_0234).md").write_text("# report\n", encoding="utf-8")
             self.git(repo, "add", ".")
-            self.git(repo, "commit", "-q", "-m", "delete with bare report")
+            self.git(repo, "commit", "-q", "-m", "commit stray report")
             code, data = self.run_json(repo)
             self.assertEqual(code, fileop_gate.EXIT_FINDINGS)
-            self.assertEqual({item["rule"] for item in data["findings"]}, {"NO_FRONTMATTER"})
+            self.assertEqual({item["rule"] for item in data["findings"]}, {"FORBIDDEN_REPORT"})
 
-    def test_rename_requires_both_sides_named(self) -> None:
+    def test_deleting_legacy_tracked_report_is_allowed(self) -> None:
         with self.repository() as repo:
-            self.git(repo, "mv", "note/old.md", "note/moved.md")
-            self.add_report(repo, report(["note/old.md", "note/moved.md"]))
+            self.add_report(repo, report(["note/keep.md"]), name="old_report.md", folder_rel="audit/file_operations")
             self.git(repo, "add", ".")
-            self.git(repo, "commit", "-q", "-m", "move with report")
-            self.assertEqual(self.run_gate(repo), fileop_gate.EXIT_PASS)
-
-    def test_rename_without_any_report_is_blocked(self) -> None:
-        with self.repository() as repo:
-            self.git(repo, "mv", "note/old.md", "note/moved.md")
-            self.git(repo, "add", ".")
-            self.git(repo, "commit", "-q", "-m", "move")
-            self.assertEqual(self.run_gate(repo), fileop_gate.EXIT_FINDINGS)
-
-    def test_deleting_a_past_report_also_needs_a_report(self) -> None:
-        with self.repository() as repo:
-            self.add_report(repo, report(["note/keep.md"]), name="old_report.md")
-            self.git(repo, "add", ".")
-            self.git(repo, "commit", "-q", "-m", "first report")
+            self.git(repo, "commit", "-q", "-m", "legacy report")
             self.git(repo, "rm", "-q", "audit/file_operations/old_report.md")
-            self.git(repo, "commit", "-q", "-m", "remove past report")
-            self.assertEqual(self.run_gate(repo), fileop_gate.EXIT_FINDINGS)
+            self.git(repo, "commit", "-q", "-m", "remove legacy report")
+            self.assertEqual(self.run_gate(repo), fileop_gate.EXIT_PASS)
 
     def test_json_result_carries_the_requested_range(self) -> None:
         with self.repository() as repo:
-            self.git(repo, "rm", "-q", "note/old.md")
-            self.git(repo, "commit", "-q", "-m", "delete")
+            self.add_report(repo, report(["note/old.md"]), folder_rel="audit/file_operations")
+            self.git(repo, "add", ".")
+            self.git(repo, "commit", "-q", "-m", "report")
             _, data = self.run_json(repo, base="HEAD~1", head="HEAD")
             self.assertEqual(data["schema_version"], 1)
             self.assertEqual(data["base"], "HEAD~1")
