@@ -33,7 +33,6 @@ LEGACY_KINDS = {
     "note/03_実装・計算機アーキテクチャ/nra-ide-hybridcalc-quantum-architecture-next_ver/NRA_IDE_Quantum_Session_Records_EN.md": "record",
     "note/03_実装・計算機アーキテクチャ/nra-ide-hybridcalc-quantum-architecture-next_ver/NRA_IDE_Quantum_Session_Records_JP.md": "record",
     "note/03_実装・計算機アーキテクチャ/nra-ide-hybridcalc-quantum-architecture-next_ver/変遷記録.md": "record",
-    "note/06_対話セッション記録/NRA-IDE_開いた動的構造式と泥臭い応用式の対照精査および正典v2.5整合報告_精査報告_2026-11-16.md": "review-report",
     "note/07_知能爆発-自己再帰的改善/AI_Studio.md": "poc-log",
     "note/07_知能爆発-自己再帰的改善/exploration_review_summary_20261010.md": "review-summary",
     "note/07_知能爆発-自己再帰的改善/gemini_possibility_exploration_assessment_20261010-1913.md": "exploration-record",
