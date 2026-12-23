@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>文書の索引</title>
+<style>
+:root{color-scheme:light;--ink:#1d2a30;--sub:#566870;--line:#c9d3d4;--panel:#fbfcfb;--ground:#e9eeed;--blue:#14649b;--mark:#ffe08a}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font:15px/1.65 "Hiragino Sans","Yu Gothic UI","Noto Sans JP",system-ui,sans-serif;color:var(--ink);background:var(--ground);display:grid;grid-template:auto minmax(0,1fr)/minmax(340px,5fr) minmax(0,7fr);height:100dvh}
+header{grid-column:1/-1;background:var(--panel);border-bottom:1px solid var(--line);padding:12px 16px}
+.bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap}h1{font-size:16px;margin:0;font-weight:650}
+input,button,select{font:inherit;color:var(--ink);background:#fff;border:1px solid #9fb0b3;border-radius:5px;padding:6px 10px;min-height:36px}#q{flex:1 1 260px;min-width:0;font-size:16px}
+button{cursor:pointer}:focus-visible{outline:2px solid var(--blue);outline-offset:1px}label{display:inline-flex;gap:6px;align-items:center;font-size:13.5px;color:var(--sub)}label input{min-height:0}
+#msg{font-size:13px;color:var(--sub);margin:6px 0 0;min-height:1.6em}
+#list,#view{overflow:auto;min-height:0}#list{border-right:1px solid var(--line)}#view{background:var(--panel);padding:20px 26px}
+.doc{border-bottom:1px solid var(--line);padding:12px 16px}.doc h2{font-size:15px;margin:0;font-weight:650;overflow-wrap:anywhere}.p{font-size:12.5px;color:var(--sub);overflow-wrap:anywhere}
+.k{font-size:12px;color:var(--sub);border:1px solid var(--line);border-radius:4px;padding:0 6px;margin-left:6px;font-weight:400;white-space:nowrap}.k.c{background:var(--ink);color:#fff;border-color:var(--ink)}
+.hit{display:block;width:100%;text-align:left;border:0;background:none;padding:6px 8px;margin:4px -8px 0;border-radius:5px;min-height:0;font-size:13.5px;line-height:1.55;overflow-wrap:anywhere}.hit:hover{background:#dde6e5}.hit[aria-current=true]{background:#cfe0ea}
+.hit b{display:block;font-weight:600;color:var(--blue)}.hit span{color:var(--sub)}mark{background:var(--mark);color:inherit;border-radius:2px}
+#view h2{font-size:18px;margin:0 0 2px;overflow-wrap:anywhere}#view .act{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}#view .act a{border:1px solid #9fb0b3;border-radius:5px;padding:5px 10px;text-decoration:none;color:var(--blue);background:#fff}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.8 "Hiragino Sans","Yu Gothic UI","Noto Sans JP",system-ui,sans-serif;margin:14px 0 24px;max-width:78ch}
+h3{font-size:13.5px;margin:18px 0 4px;color:var(--sub)}.o{display:block;border:0;background:none;padding:3px 6px;min-height:0;text-align:left;font-size:13.5px;overflow-wrap:anywhere}.o:hover{background:#e6eceb}.o[aria-current=true]{font-weight:650}
+code{background:#e6eceb;padding:1px 6px;border-radius:3px;font-size:13px}#view li{margin:4px 0}
+@media(max-width:820px){body{display:block;height:auto}#list{border:0;max-height:55dvh}#view{padding:16px;border-top:2px solid var(--line)}}
+</style></head><body>
+<header><div class="bar"><h1 id="t">文書の索引</h1><input id="q" type="search" placeholder="探したい言葉（空白で「かつ」）" aria-label="検索語" autofocus spellcheck="false">
+<label>種別 <select id="k"></select></label><label><input type="checkbox" id="h">見出しだけ</label><label><input type="checkbox" id="a" checked>別名も探す</label></div><p id="msg" role="status">読み込んでいます…</p></header>
+<main id="list" aria-label="検索結果"></main><section id="view" aria-label="本文"></section>
+<script id="z" type="text/plain">__DATA__</script>
+<script>
+'use strict';
+const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+let D,S,L,byDoc=[],root='',terms=[],cur=-1;const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),name=p=>p.slice(p.lastIndexOf('/')+1);
+/* 別名は英数字なら単語単位、入力語はそのままの部分一致 */
+const rx=(w,alias)=>{let r=esc(w);if(alias&&/^[\w ]/.test(w))r='(?<![A-Za-z0-9_])'+r;if(alias&&/\w$/.test(w))r+='(?![A-Za-z0-9_])';return r};
+function parse(s){const inc=[],not=[],path=[],used=[];for(let t of s.normalize('NFKC').match(/-?(?:path:)?"[^"]+"|\S+/g)||[]){let n=false;if(t[0]=='-'&&t.length>1){n=true;t=t.slice(1)}
+  if(t.startsWith('path:')){path.push([n,t.slice(5).replace(/"/g,'').toLowerCase()]);continue}t=t.replace(/"/g,'');if(!t)continue;let v=[rx(t)];
+  if($('a').checked&&!n){const g=D.alias.find(g=>g.some(x=>x.toLowerCase()==t.toLowerCase()));if(g){v=g.map(x=>rx(x,true));used.push(t+' → '+g.filter(x=>x.toLowerCase()!=t.toLowerCase()).join('、'))}}
+  (n?not:inc).push(new RegExp(v.join('|'),'gi'))}return{inc,not,path,used}}
+const cnt=(r,s)=>{r.lastIndex=0;let n=0;while(n<30&&r.exec(s))n++;return n};
+function search(){const Q=parse($('q').value),k=$('k').value,ho=$('h').checked;terms=Q.inc;if(!Q.inc.length&&!Q.path.length&&!k){$('list').replaceChildren();$('msg').textContent=`${D.docs.length.toLocaleString()}文書、${S.length.toLocaleString()}節から探します。`;home();return}
+  const okd=D.docs.map(d=>(!k||d[2]==k)&&Q.path.every(([n,p])=>d[0].toLowerCase().includes(p)!=n)),dm=D.docs.map((d,i)=>okd[i]?Q.inc.map(r=>[cnt(r,d[1])>0,cnt(r,d[0])>0]):null),R=new Map;let n=0;
+  S.forEach((s,i)=>{if(!okd[s[0]])return;const h=s[2].at(-1)||'',up=s[2].slice(0,-1).join(' ');let sc=0,own=!Q.inc.length;
+    for(let j=0;j<Q.inc.length;j++){const r=Q.inc[j],a=cnt(r,h),b=ho?0:cnt(r,s[3]),u=cnt(r,up),[t,p]=dm[s[0]][j];if(!(a||b||u||t||p))return;if(a||b)own=true;sc+=(a?9:0)+(b?1+Math.log(b):0)+(u?2:0)+(t?5:0)+(p?3:0)}
+    if(!own&&s!==S[byDoc[s[0]][0]])return;if(Q.not.some(r=>cnt(r,h+' '+s[3])))return;n++;if(!R.has(s[0]))R.set(s[0],[]);R.get(s[0]).push([sc,i])});
+  const seen=new Map,G=[...R].map(([d,h])=>{h.sort((a,b)=>b[0]-a[0]||a[1]-b[1]);return[d,h,h[0][0]+Math.log(h.length)+(D.docs[d][3]?6:0)]}).sort((a,b)=>b[2]-a[2]);
+  const out=[];let folded=0;for(const[d,h]of G){const keep=h.filter(([,i])=>{const g=S[i][4];if(g<0)return true;if(seen.has(g)&&seen.get(g)!=d)return false;seen.set(g,d);return true});if(!keep.length){folded++;continue}out.push([d,keep])}
+  $('list').replaceChildren(...out.slice(0,60).map(([d,h])=>card(d,h)));
+  $('msg').textContent=(out.length?`${G.length.toLocaleString()}文書、${n.toLocaleString()}か所`:'見つかりません。語を短くするか、種別を「すべて」にしてください。')+(folded?`（同文だけの${folded}文書はまとめて表示）`:'')+(out.length>60?'　上位60文書を表示':'')+(Q.used.length?'　別名: '+Q.used.join(' ／ '):'');
+  if(out.length)show(out[0][1][0][1],true);else $('view').replaceChildren()}
+function hl(e,s){let a=[];for(const r of terms){r.lastIndex=0;let m;while(m=r.exec(s)){if(!m[0])break;a.push([m.index,m.index+m[0].length])}}a.sort((x,y)=>x[0]-y[0]);let p=0;for(const[x,y]of a){if(x<p)continue;e.append(s.slice(p,x),el('mark','',s.slice(x,y)));p=y}e.append(s.slice(p));return e}
+function snip(s){let i=-1;for(const r of terms){r.lastIndex=0;const m=r.exec(s);if(m&&(i<0||m.index<i))i=m.index}const a=Math.max(0,i-36);return(a?'…':'')+s.slice(a,a+130).replace(/\s+/g,' ')+(a+130<s.length?'…':'')}
+function card(d,h){const x=D.docs[d],c=el('div','doc'),t=hl(el('h2'),x[1]||name(x[0]));t.append(el('span','k',x[2]));if(x[3])t.append(el('span','k c','正典'));c.append(t,hl(el('div','p'),x[0]));
+  const add=([,i])=>{const s=S[i],b=el('button','hit');b.dataset.i=i;b.append(hl(el('b'),s[2].at(-1)||'（冒頭）'),hl(el('span'),snip(s[3])));b.onclick=()=>show(i);return b};h.slice(0,3).forEach(z=>c.append(add(z)));
+  if(h.length>3){const m=el('button','o','ほか'+(h.length-3)+'か所を表示');m.onclick=()=>m.replaceWith(...h.slice(3,60).map(add));c.append(m)}return c}
+function show(i,auto){cur=i;const s=S[i],d=D.docs[s[0]],v=$('view'),A=el('div','act');document.querySelectorAll('.hit').forEach(b=>b.setAttribute('aria-current',b.dataset.i==i));
+  const link=(t,h)=>{const a=el('a','',t);a.href=h;A.append(a);return a};if(root)link('VS Codeで開く','vscode://file/'+encodeURI(root.replace(/\\/g,'/').replace(/\/$/,'')+'/'+d[0]).replace(/#/g,'%23')+':'+s[1]);
+  if(D.url){const a=link('GitHubで開く',D.url+d[0].split('/').map(encodeURIComponent).join('/')+(/\.html?$/.test(d[0])?'':(/\.md$/.test(d[0])?'?plain=1':'')+'#L'+s[1]));a.target='_blank';a.rel='noopener'}
+  const cp=el('button','','場所をコピー');cp.onclick=async()=>{try{await navigator.clipboard.writeText(d[0]+':'+s[1]);cp.textContent='コピーしました'}catch{cp.textContent=d[0]+':'+s[1]}};A.append(cp);
+  v.replaceChildren(hl(el('h2'),s[2].join(' › ')||d[1]||name(d[0])),el('div','p',d[0]+'　'+s[1]+'行目'),A,hl(el('pre'),s[3]||'（この見出しの直下に本文はありません）'));
+  if(s[4]>=0){const o=S.map((x,j)=>j).filter(j=>S[j][4]==s[4]&&S[j][0]!=s[0]);v.append(el('h3','','同じ文面が載っている文書 '+o.length+'件'),...o.map(j=>{const b=el('button','o',D.docs[S[j][0]][0]);b.onclick=()=>show(j);return b}))}
+  const l=byDoc[s[0]];if(l.length>1){v.append(el('h3','','この文書の見出し'));l.forEach(j=>{const x=S[j],b=el('button','o',x[2].at(-1)||'（冒頭）');b.style.paddingLeft=6+Math.max(0,x[2].length-1)*16+'px';b.setAttribute('aria-current',j==i);b.onclick=()=>show(j);v.append(b)})}
+  v.scrollTop=0;if(!auto&&innerWidth<=820)v.scrollIntoView()}
+function home(){const v=$('view'),u=el('ul');[['吸収厚み 定義','両方の語がある節'],['"人間 委譲"','空白を含む語をそのまま'],['CONFESSION -path:note/','フォルダを除外（path:theory で限定）'],['R_op','旧名から、現行名の文書も探す']].forEach(([a,b])=>{const l=el('li'),c=el('button','o');c.style.display='inline';c.append(el('code','',a));c.onclick=()=>{$('q').value=a;search()};l.append(c,' '+b);u.append(l)});
+  const f=el('input');f.value=root;f.placeholder='例: G:\\git\\NRA-IDE';f.style.width='100%';f.setAttribute('aria-label','手元のリポジトリの場所');f.onchange=()=>{root=f.value.trim();try{localStorage.setItem('idx-root:'+D.title,root)}catch{}};
+  v.replaceChildren(el('h2','','探し方'),u,el('h3','','手元のリポジトリの場所（VS Codeで開くときに使います）'),f,el('h3','','並び順'),el('p','','見出し、題名、本文に語が現れる度合いの順で、正典を優先します。内容の正しさの順ではありません。'))}
+(async()=>{try{const b=Uint8Array.from(atob($('z').textContent.trim()),c=>c.charCodeAt(0));D=JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text())}catch(e){$('msg').textContent='索引を読み込めませんでした。新しい版のChrome、Edge、Firefox、Safariで開いてください。';return}
+  S=D.secs;D.docs.forEach(()=>byDoc.push([]));S.forEach((s,i)=>byDoc[s[0]].push(i));root=D.root;try{root=localStorage.getItem('idx-root:'+D.title)??root}catch{}
+  document.title=D.title+' 文書の索引';$('t').textContent=D.title+' 文書の索引';const c={};D.docs.forEach(d=>c[d[2]]=(c[d[2]]||0)+1);$('k').append(new Option('すべて',''),...Object.keys(c).sort((a,b)=>c[b]-c[a]).map(k=>new Option(`${k}（${c[k]}）`,k)));
+  let t;$('q').oninput=()=>{clearTimeout(t);t=setTimeout(search,160)};for(const i of['k','h','a'])$(i).onchange=search;search()})();
+</script></body></html>

@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ファイルの街</title>
+<!-- 汎用の雛形。DATAへJSONを埋め込むか、画面の「データを開く」でJSONを読む。外部通信なし。 -->
+<style>
+:root{color-scheme:light;--ink:#1d2a30;--sub:#566870;--line:#c9d3d4;--panel:#fbfcfb;--ground:#e3e9e8;--hit:#b3261e}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font:14px/1.55 "Hiragino Sans","Yu Gothic UI","Noto Sans JP",system-ui,sans-serif;color:var(--ink);background:var(--ground);display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 340px;height:100dvh}
+header{grid-column:1/-1;background:var(--panel);border-bottom:1px solid var(--line);padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+h1{font-size:16px;margin:0;font-weight:650}h2{font-size:13px;margin:0 0 6px;font-weight:650}
+label{display:inline-flex;align-items:center;gap:6px;color:var(--sub);font-size:13px;white-space:nowrap}
+select,input,button{font:inherit;color:var(--ink);background:#fff;border:1px solid #9fb0b3;border-radius:5px;padding:5px 8px;min-height:34px}
+button{cursor:pointer}button:hover{background:#edf2f1}.seg button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+:focus-visible{outline:2px solid #14649b;outline-offset:1px}
+#q{flex:1 1 240px;min-width:0}#q.bad{border-color:var(--hit)}
+.seg{display:inline-flex}.seg button{border-radius:0}.seg button:first-child{border-radius:5px 0 0 5px}.seg button:last-child{border-radius:0 5px 5px 0;border-left:0}
+#stage{position:relative;overflow:hidden;min-height:0}canvas{position:absolute;inset:0;width:100%;height:100%;display:block}#gl{touch-action:none;cursor:grab}#ov{pointer-events:none}
+#tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;padding:5px 9px;border-radius:5px;font-size:12.5px;max-width:320px;overflow-wrap:anywhere;display:none;z-index:2}
+#nav{position:absolute;right:10px;bottom:10px;display:flex;gap:6px}
+#note{position:absolute;left:10px;bottom:10px;max-width:min(430px,calc(100% - 190px));background:rgba(251,252,251,.93);border-radius:5px;padding:6px 10px;font-size:12px;color:var(--sub)}
+aside{background:var(--panel);border-left:1px solid var(--line);overflow:auto;padding:14px;min-height:0}
+section{margin-bottom:20px}.row{display:flex;width:100%;gap:8px;align-items:center;text-align:left;border:0;background:none;padding:4px 6px;min-height:28px;border-radius:4px}
+.row span:nth-last-child(1){margin-left:auto;font-variant-numeric:tabular-nums;color:var(--sub);flex:none}.row .n{overflow-wrap:anywhere;min-width:0}.row.off{opacity:.42}
+.sw{width:13px;height:13px;border-radius:2px;flex:none}
+#sel h2{font-size:15px;overflow-wrap:anywhere}#sel p{margin:0 0 6px;color:var(--sub);font-size:12.5px;overflow-wrap:anywhere}
+dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:8px 0}dt{color:var(--sub)}dd{margin:0;text-align:right;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+h3{font-size:12.5px;margin:12px 0 2px;color:var(--sub);font-weight:600}a{color:#14649b}
+summary{cursor:pointer;color:var(--sub);font-size:13px}code{background:#e9eeed;padding:1px 5px;border-radius:3px;font-size:12px}
+details ul{margin:6px 0;padding-left:18px;font-size:12.5px}
+@media(max-width:820px){body{grid-template:auto 52dvh auto/minmax(0,1fr);height:auto}aside{border-left:0;border-top:1px solid var(--line);overflow:visible}header>*{flex:0 1 auto}#note{display:none}}
+</style></head><body>
+<header><h1 id="ttl">ファイルの街</h1>
+<input id="q" type="search" placeholder="例: kind:paper area:theory sim>0.2" aria-label="絞り込みのクエリ" spellcheck="false">
+<label>高さ <select id="h"></select></label><label>色 <select id="c"></select></label>
+<span class="seg" role="group" aria-label="表示"><button id="m3" aria-pressed="true">立体の街</button><button id="m2" aria-pressed="false">平面の関連図</button></span>
+<button id="open">データを開く</button><input id="file" type="file" accept=".json" hidden></header>
+<div id="stage"><canvas id="gl" aria-label="ファイルをビルで表した街。同じ内容は右の一覧からも選べます"></canvas><canvas id="ov"></canvas><div id="tip"></div><div id="note"></div>
+<div id="nav"><button id="zi" aria-label="拡大">＋</button><button id="zo" aria-label="縮小">－</button><button id="rs">全体</button></div></div>
+<aside><section id="sel" hidden></section><section><h2 id="lt"></h2><div id="leg"></div></section>
+<section><h2>関連の線</h2><div id="et"></div></section>
+<section><h2 id="rt"></h2><div id="rank"></div></section>
+<details><summary>クエリの書き方</summary><ul id="help"></ul></details></aside>
+<script id="data" type="application/json">/*DATA*/null</script>
+<script>
+'use strict';
+const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const PAL=['#2f6fb0','#d9822b','#3c9365','#b8475a','#7a5bb0','#b39a1d','#2b9aa3','#a3603a','#cf6fa5','#6f8a2e','#4a55a8','#8c3f7d'],GREY='#a9b4b6',ECOL=['#b3261e','#14649b','#3c7a2a','#7a5bb0'];
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
+let D,N,hk,ck,flat=false,vis=[],off=new Set(),eoff=new Set(),sel=-1,hov=-1,adj,colors,plates=[],W=100,Dp=100,cur=[];
+const cam={x:0,y:0,z:0,yaw:.62,pitch:.72,d:170};let dirty=true;
+
+/* ---- 配置：フォルダを街区とする入れ子のツリーマップ ---- */
+function squarify(items,x,z,w,d,put){
+  items=items.filter(i=>i.v>0).sort((a,b)=>b.v-a.v);let s=items.reduce((a,i)=>a+i.v,0);const k=w*d/s;let i=0;
+  while(i<items.length){const side=Math.min(w,d);let row=[],sum=0,best=1/0;
+    while(i<items.length){const a=items[i].v*k,ns=sum+a,mx=Math.max(...row.map(r=>r.v*k),a),mn=Math.min(...row.map(r=>r.v*k),a),r=Math.max(side*side*mx/(ns*ns),ns*ns/(side*side*mn));if(r>best)break;best=r;row.push(items[i++]);sum=ns}
+    const t=sum/side;let o=0;for(const r of row){const l=r.v*k/t;if(w>=d)put(r,x,z+o,t,l);else put(r,x+o,z,l,t);o+=l}
+    if(w>=d){x+=t;w-=t}else{z+=t;d-=t}}}
+function layout(){
+  const root={k:new Map,f:[],v:0,name:''};
+  N.forEach((n,i)=>{const a=n.p.split('/');a.pop();let c=root;for(const s of a){if(!c.k.has(s))c.k.set(s,{k:new Map,f:[],v:0,name:s});c=c.k.get(s)}c.f.push(i)});
+  const weigh=t=>{t.v=0;for(const i of t.f)t.v+=N[i].w=3+Math.sqrt(Math.max(0,N[i].m[D.base]||0))/22;for(const c of t.k.values())t.v+=weigh(c);return t.v};weigh(root);
+  plates=[];
+  const place=(t,x,z,w,d,lv,path)=>{
+    if(lv)plates.push({x,z,w,d,lv,name:t.name,path});
+    const p=lv?Math.min(w,d)*(lv==1?.035:.03):0;x+=p;z+=p;w-=2*p;d-=2*p;
+    const it=[...t.k.values()].map(c=>({v:c.v,c})).concat(t.f.map(i=>({v:N[i].w,i})));
+    squarify(it,x,z,w,d,(r,a,b,c,e)=>{if(r.c){const g=lv?0:.45;place(r.c,a+g,b+g,c-2*g,e-2*g,lv+1,path?path+'/'+r.c.name:r.c.name)}else{const g=Math.min(c,e)*.13;Object.assign(N[r.i],{x:a+g,z:b+g,bw:c-2*g,bd:e-2*g,y:Math.min(lv,4)*.18})}})};
+  place(root,-W/2,-Dp/2,W,Dp,0,'')}
+
+/* ---- クエリ ---- */
+const met=k=>D.metrics.find(m=>m.key==k);
+function parse(s){const out=[];for(const raw of s.match(/-?[\w]+:"[^"]*"|-?"[^"]*"|\S+/g)||[]){
+  let t=raw,neg=false;if(t[0]=='-'&&t.length>1){neg=true;t=t.slice(1)}let m,f;
+  if(m=t.match(/^(\w+)(>=|<=|>|<|=)(-?[\d.]+)$/)){if(!met(m[1]))throw m[1];const v=+m[3],o=m[2],k=m[1];f=n=>{const a=n.m[k];return a!=null&&(o=='>'?a>v:o=='<'?a<v:o=='>='?a>=v:o=='<='?a<=v:a==v)}}
+  else if(m=t.match(/^(\w+):"?([^"]*)"?$/)){const k=m[1],v=m[2].toLowerCase();
+    if(k=='isolated')f=n=>!(n.m.in||n.m.out)==(v!='no');else if(k=='path')f=n=>n.p.toLowerCase().includes(v);
+    else if(k=='to'||k=='from'){f=(n,i)=>adj[i].some(e=>e.out==(k=='to')&&N[e.j].p.toLowerCase().includes(v))}
+    else if(D.categories.some(c=>c.key==k))f=n=>String(n.c[k]).toLowerCase()==v;else throw k}
+  else{const v=t.replace(/"/g,'').toLowerCase();f=n=>(n.p+' '+(n.t||'')).toLowerCase().includes(v)}
+  out.push(neg?(n,i)=>!f(n,i):f)}return out}
+let queryOK=N=>true;
+function filter(){let fs=[];try{fs=parse($('q').value);$('q').classList.remove('bad');$('q').title=''}catch(k){$('q').classList.add('bad');$('q').title='使えない項目: '+k;$('rt').textContent='使えない項目です: '+k;return}
+  queryOK=(n,i)=>fs.every(f=>f(n,i));vis=N.map((n,i)=>queryOK(n,i)&&!off.has(n.g));legend();rank();dirty=true}
+
+/* ---- 右パネル ---- */
+const fmt=(m,v)=>v==null?'対象外':v.toLocaleString('ja-JP',{minimumFractionDigits:m.digits,maximumFractionDigits:m.digits})+(m.unit?' '+m.unit:'');
+const base=p=>p.slice(p.lastIndexOf('/')+1);let dup={};const uniq=p=>dup[base(p)]>1?p.split('/').slice(-2).join('/'):base(p);
+function groups(){const c={};N.forEach(n=>c[n.c[ck]]=(c[n.c[ck]]||0)+1);const ks=Object.keys(c).sort((a,b)=>c[b]-c[a]),mute=k=>/^(未分類|Markdown以外|対象外|\(なし\))$/.test(k);let j=0;colors={};
+  for(const k of ks)colors[k]=mute(k)?GREY:j<PAL.length?PAL[j++]:'その他';
+  if(colors['未分類'])colors['未分類']='#8d8273';N.forEach(n=>{const k=n.c[ck];n.g=colors[k]=='その他'?'その他':k});for(const k in colors)if(colors[k]=='その他')delete colors[k],colors['その他']='#5d6b6f'}
+function row(sw,name,val,fn){const b=el('button','row');if(sw){const s=el('span','sw');s.style.background=sw;b.append(s)}b.append(el('span','n',name),el('span','',val));b.onclick=fn;return b}
+function legend(){const c={},t={};N.forEach((n,i)=>{t[n.g]=(t[n.g]||0)+1;if(queryOK(n,i))c[n.g]=(c[n.g]||0)+1});
+  $('lt').textContent=D.categories.find(x=>x.key==ck).label+'（押すと表示を切替）';
+  $('leg').replaceChildren(...Object.keys(t).sort((a,b)=>t[b]-t[a]).map(g=>{const b=row(colors[g],g,(c[g]||0).toLocaleString(),()=>{off.has(g)?off.delete(g):off.add(g);filter()});b.classList.toggle('off',off.has(g));b.setAttribute('aria-pressed',!off.has(g));return b}));
+  const ec={};D.edges.forEach(e=>ec[e[2]]=(ec[e[2]]||0)+1);
+  $('et').replaceChildren(...D.edgeTypes.map((e,i)=>{const b=row(ECOL[i%4],e.label,(ec[e.key]||0).toLocaleString(),()=>{eoff.has(e.key)?eoff.delete(e.key):eoff.add(e.key);legend();dirty=true});b.classList.toggle('off',eoff.has(e.key));b.setAttribute('aria-pressed',!eoff.has(e.key));return b}))}
+function rank(){const m=met(hk),a=N.map((n,i)=>i).filter(i=>vis[i]).sort((x,y)=>(N[y].m[hk]??-1)-(N[x].m[hk]??-1));
+  $('rt').textContent=a.length.toLocaleString()+'件：'+m.label+'の順'+(a.length>40?'（上位40）':'');
+  $('rank').replaceChildren(...a.slice(0,40).map(i=>row(colors[N[i].g],uniq(N[i].p),fmt(m,N[i].m[hk]),()=>pick(i,true))));if(!a.length)$('rank').append(el('p','','条件に合うファイルはありません。クエリか種別の表示を見直してください。'))}
+function pick(i,go){sel=i;const s=$('sel');s.hidden=i<0;dirty=true;if(i<0)return;const n=N[i],dl=el('dl');
+  const add=(k,v)=>dl.append(el('dt','',k),el('dd','',v));D.metrics.forEach(m=>add(m.label,fmt(m,n.m[m.key])));
+  if(n.raw!=null&&n.raw!=n.m.sim)add('類似度（補正前）',n.raw.toFixed(3));if(n.near)add('最も近い正典',n.near);D.categories.forEach(c=>add(c.label,n.c[c.key]));
+  s.replaceChildren(el('h2','',n.t||base(n.p)),el('p','',n.p+(n.canon?'（正典）':'')),dl);
+  if(D.url){const a=el('a','','GitHubで開く');a.href=D.url+n.p.split('/').map(encodeURIComponent).join('/');a.target='_blank';a.rel='noopener';s.append(a)}
+  for(const[o,t]of[[true,'参照先'],[false,'参照元']]){const l=adj[i].filter(e=>e.out==o);if(!l.length)continue;s.append(el('h3','',t+' '+l.length+'件'));l.forEach(e=>s.append(row(ECOL[D.edgeTypes.findIndex(x=>x.key==e.t)%4],uniq(N[e.j].p),D.edgeTypes.find(x=>x.key==e.t).label,()=>pick(e.j,true))))}
+  const b=el('button','','選択を解除');b.style.marginTop='10px';b.onclick=()=>pick(-1);s.append(el('div'),b);
+  if(go){cam.x=n.x+n.bw/2;cam.z=n.z+n.bd/2;cam.y=flat?0:target(n)/2;cam.d=flat?Math.min(cam.d,110):Math.max(95,target(n)*4.4)}document.querySelector('aside').scrollTop=0}
+
+/* ---- WebGL ---- */
+const gl=$('gl').getContext('webgl2',{antialias:true}),ov=$('ov').getContext('2d');let prog,buf,U,vao;
+function initGL(){const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(o);return o};
+  prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,`#version 300 es
+layout(location=0)in vec3 p;layout(location=1)in vec3 nr;layout(location=2)in vec3 o;layout(location=3)in vec3 s;layout(location=4)in vec3 c;uniform mat4 M;out vec3 C;
+void main(){float l=nr.y>.5?1.:abs(nr.x)>.5?(nr.x>0.?.80:.66):(nr.z>0.?.73:.58);if(nr.y<.5)l*=mix(.88,1.,p.y);C=c*l;gl_Position=M*vec4(o+p*s,1);}`));
+  gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,`#version 300 es
+precision mediump float;in vec3 C;out vec4 f;void main(){f=vec4(C,1);}`));gl.linkProgram(prog);U=gl.getUniformLocation(prog,'M');
+  const v=[],q=(a,b,c,d,n)=>[a,b,c,a,c,d].forEach(p=>v.push(...p,...n));
+  q([0,1,0],[0,1,1],[1,1,1],[1,1,0],[0,1,0]);q([1,0,0],[1,1,0],[1,1,1],[1,0,1],[1,0,0]);q([0,0,0],[0,0,1],[0,1,1],[0,1,0],[-1,0,0]);q([0,0,1],[1,0,1],[1,1,1],[0,1,1],[0,0,1]);q([0,0,0],[0,1,0],[1,1,0],[1,0,0],[0,0,-1]);
+  vao=gl.createVertexArray();gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STATIC_DRAW);
+  for(const i of[0,1]){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,3,gl.FLOAT,false,24,i*12)}
+  buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);for(let i=0;i<3;i++){gl.enableVertexAttribArray(2+i);gl.vertexAttribPointer(2+i,3,gl.FLOAT,false,36,i*12);gl.vertexAttribDivisor(2+i,1)}
+  gl.enable(gl.DEPTH_TEST)}
+const mul=(a,b)=>{const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)for(let k=0;k<4;k++)o[c*4+r]+=a[k*4+r]*b[c*4+k];return o};
+let M,eye,vw,vh,F,R,Up;const FOV=.62;
+function camera(){const p=flat?1.5533:cam.pitch,y=flat?0:cam.yaw,cp=Math.cos(p),sp=Math.sin(p),sy=Math.sin(y),cy=Math.cos(y);
+  const b=[cp*sy,sp,cp*cy];eye=[cam.x+b[0]*cam.d,cam.y+b[1]*cam.d,cam.z+b[2]*cam.d];R=[cy,0,-sy];Up=[b[1]*R[2]-b[2]*R[1],b[2]*R[0]-b[0]*R[2],b[0]*R[1]-b[1]*R[0]];F=b;
+  const d=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],V=[R[0],Up[0],b[0],0,R[1],Up[1],b[1],0,R[2],Up[2],b[2],0,-d(R,eye),-d(Up,eye),-d(b,eye),1];
+  const f=1/Math.tan(FOV/2),n=1,z=900;M=mul([f*vh/vw,0,0,0,0,f,0,0,0,0,(z+n)/(n-z),-1,0,0,2*z*n/(n-z),0],V)}
+const proj=(x,y,z)=>{const w=M[3]*x+M[7]*y+M[11]*z+M[15];return w<=1?null:[(1+(M[0]*x+M[4]*y+M[8]*z+M[12])/w)*vw/2,(1-(M[1]*x+M[5]*y+M[9]*z+M[13])/w)*vh/2]};
+let hmax=1;const target=n=>{const v=n.m[hk];return flat||v==null?.12:.12+30*Math.max(0,v)/hmax};
+function draw(){let moving=false;N.forEach((n,i)=>{const t=target(n),k=cur[i]+(t-cur[i])*.2;cur[i]=still||Math.abs(t-k)<.01?t:(moving=true,k)});
+  camera();const A=[],push=(x,y,z,w,h,d,c)=>A.push(x,y,z,w,h,d,...c);
+  const shade=[.93,.955,.95];for(const p of plates){const k=1-Math.min(p.lv,4)*.045;push(p.x,(Math.min(p.lv,4)-1)*.18,p.z,p.w,.18,p.d,shade.map(v=>v*k))}
+  const near=sel>=0?new Set(adj[sel].filter(e=>!eoff.has(e.t)).map(e=>e.j)):null;
+  N.forEach((n,i)=>{let c=rgb(colors[n.g]);const dim=!vis[i]||(near&&i!=sel&&!near.has(i));if(!vis[i])c=[.80,.84,.838];else if(dim)c=c.map((v,k)=>v*.28+[.80,.84,.838][k]*.72);if(i==sel)c=[.10,.14,.17];else if(i==hov)c=c.map(v=>v*.72);
+    push(n.x,n.y,n.z,n.bw,vis[i]?cur[i]:.05,n.bd,c)});
+  gl.viewport(0,0,gl.canvas.width,gl.canvas.height);gl.clearColor(.89,.914,.91,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(prog);gl.uniformMatrix4fv(U,false,M);gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(A),gl.DYNAMIC_DRAW);gl.drawArraysInstanced(gl.TRIANGLES,0,30,A.length/9);
+  overlay();return moving}
+const top3=i=>{const n=N[i];return[n.x+n.bw/2,n.y+cur[i],n.z+n.bd/2]};
+function arc(i,j,t,al,wd){const a=top3(i),b=top3(j),L=Math.hypot(a[0]-b[0],a[2]-b[2]),up=flat?0:4+L*.28;ov.beginPath();let pen=false;
+  for(let k=0;k<=18;k++){const u=k/18,bend=flat?Math.sin(u*Math.PI)*L*.09:0,p=proj(a[0]+(b[0]-a[0])*u+bend*(b[2]-a[2])/(L||1),a[1]+(b[1]-a[1])*u+Math.sin(u*Math.PI)*up,a[2]+(b[2]-a[2])*u-bend*(b[0]-a[0])/(L||1));if(!p){pen=false;continue}pen?ov.lineTo(...p):ov.moveTo(...p);pen=true}
+  ov.globalAlpha=al;ov.lineWidth=wd;ov.strokeStyle=ECOL[D.edgeTypes.findIndex(x=>x.key==t)%4];ov.stroke();ov.globalAlpha=1}
+function text(s,x,y,b){ov.font=(b?'600 13px':'12px')+' "Hiragino Sans","Yu Gothic UI","Noto Sans JP",sans-serif';ov.lineWidth=4;ov.lineJoin='round';ov.strokeStyle='rgba(247,250,249,.94)';ov.strokeText(s,x,y);ov.fillStyle='#1d2a30';ov.fillText(s,x,y)}
+function overlay(){const r=ov.canvas.width/vw;ov.setTransform(r,0,0,r,0,0);ov.clearRect(0,0,vw,vh);ov.textAlign='center';ov.textBaseline='middle';
+  if(sel>=0)adj[sel].forEach(e=>{if(!eoff.has(e.t))arc(e.out?sel:e.j,e.out?e.j:sel,e.t,.85,1.8)});
+  else if(flat)D.edges.forEach(e=>{if(vis[e[0]]&&vis[e[1]]&&!eoff.has(e[2]))arc(e[0],e[1],e[2],.3,1)});
+  const used=[],fit=(s,x,y,b)=>{ov.font=b?'600 13px sans-serif':'12px sans-serif';const w=ov.measureText(s).width+12,q=[x-w/2,y-10,x+w/2,y+10];if(q[0]<2||q[2]>vw-2||q[1]<2||q[3]>vh-2||used.some(u=>q[0]<u[2]&&q[2]>u[0]&&q[1]<u[3]&&q[3]>u[1]))return;used.push(q);text(s,x,y,b)};
+  if(sel>=0){const p=proj(...top3(sel));if(p)fit(base(N[sel].p),p[0],p[1]-14,true)}
+  if(!flat)N.forEach((n,i)=>{if(n.canon&&vis[i]&&i!=sel){const p=proj(...top3(i));if(p)fit(base(n.p)+'（正典）',p[0],p[1]-14,true)}});
+  plates.filter(p=>p.lv<=2).sort((a,b)=>a.lv-b.lv||b.w*b.d-a.w*a.d).forEach(p=>{const a=proj(p.x,.4,p.z+p.d),b=proj(p.x+p.w,.4,p.z+p.d);if(!a||!b)return;const w=Math.hypot(a[0]-b[0],a[1]-b[1]);if(w<(p.lv==1?52:150))return;fit(p.name.length>22?p.name.slice(0,21)+'…':p.name,(a[0]+b[0])/2,(a[1]+b[1])/2,p.lv==1)})}
+let still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function loop(){if(dirty&&D){dirty=false;if(draw())dirty=true}requestAnimationFrame(loop)}
+function size(){const r=$('stage').getBoundingClientRect(),q=Math.min(devicePixelRatio||1,2);vw=r.width;vh=r.height;for(const c of[$('gl'),$('ov')]){c.width=Math.round(vw*q);c.height=Math.round(vh*q)}dirty=true}
+
+/* ---- 操作 ---- */
+function ray(px,py){const t=Math.tan(FOV/2),x=(2*px/vw-1)*t*vw/vh,y=(1-2*py/vh)*t;return[0,1,2].map(i=>R[i]*x+Up[i]*y-F[i])}
+function hit(px,py){const d=ray(px,py);let best=1/0,h=-1;N.forEach((n,i)=>{if(!vis[i])return;let a=0,b=1/0;const lo=[n.x,n.y,n.z],hi=[n.x+n.bw,n.y+cur[i],n.z+n.bd];for(let k=0;k<3;k++){let u=(lo[k]-eye[k])/d[k],v=(hi[k]-eye[k])/d[k];if(u>v)[u,v]=[v,u];a=Math.max(a,u);b=Math.min(b,v)}if(a<=b&&a<best){best=a;h=i}});return h}
+const pts=new Map;let moved=0,gap=0;const G=$('gl');
+const zoom=f=>{cam.d=Math.max(12,Math.min(320,cam.d*f));dirty=true},pan=(dx,dy)=>{const k=cam.d*2*Math.tan(FOV/2)/vh,y=flat?0:cam.yaw,s=flat?1:Math.max(.35,Math.sin(cam.pitch));const a=-dx*k,b=-dy*k/s;cam.x=Math.max(-W,Math.min(W,cam.x+a*Math.cos(y)+b*Math.sin(y)));cam.z=Math.max(-Dp,Math.min(Dp,cam.z-a*Math.sin(y)+b*Math.cos(y)));dirty=true};
+G.addEventListener('pointerdown',e=>{G.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.offsetX,e.offsetY,e.button||e.shiftKey]);if(pts.size==1)moved=0;gap=0;$('tip').style.display='none'});
+G.addEventListener('pointermove',e=>{const p=pts.get(e.pointerId),x=e.offsetX,y=e.offsetY;
+  if(!p){if(!D||e.pointerType=='touch')return;const h=hit(x,y);if(h!=hov){hov=h;dirty=true}const t=$('tip');t.style.display=h<0?'none':'block';G.style.cursor=h<0?'grab':'pointer';if(h>=0){t.textContent=uniq(N[h].p)+'　'+met(hk).label+' '+fmt(met(hk),N[h].m[hk]);t.style.left=Math.min(x+14,vw-t.offsetWidth-8)+'px';t.style.top=Math.min(y+16,vh-t.offsetHeight-8)+'px'}return}
+  const dx=x-p[0],dy=y-p[1];moved+=Math.abs(dx)+Math.abs(dy);p[0]=x;p[1]=y;
+  if(pts.size>1){const[a,b]=[...pts.values()],g=Math.hypot(a[0]-b[0],a[1]-b[1]);if(gap)zoom(gap/g);gap=g;pan(dx/2,dy/2)}
+  else if(flat||p[2])pan(dx,dy);else{cam.yaw-=dx*.006;cam.pitch=Math.max(.18,Math.min(1.5,cam.pitch+dy*.005));dirty=true}});
+const up=e=>{if(e.type=='pointerup'&&pts.size==1&&moved<6)pick(hit(e.offsetX,e.offsetY));pts.delete(e.pointerId);gap=0};G.addEventListener('pointerup',up);G.addEventListener('pointercancel',up);
+G.addEventListener('pointerleave',()=>{$('tip').style.display='none';if(hov>=0){hov=-1;dirty=true}});G.addEventListener('contextmenu',e=>e.preventDefault());
+G.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(e.deltaY*.0012))},{passive:false});
+function reset(){Object.assign(cam,{x:0,y:0,z:0,yaw:.62,pitch:.72,d:60});const P=[];for(const x of[-W/2,W/2])for(const z of[-Dp/2,Dp/2])P.push([x,0,z]);if(!flat)N.forEach(n=>{const h=target(n);if(h>8)P.push([n.x,n.y+h+3,n.z])});
+  for(let k=0;k<60;k++){camera();const q=P.map(p=>proj(...p));if(q.some(p=>!p)){cam.d*=1.06;continue}const xs=q.map(p=>p[0]),ys=q.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);pan((vw-x0-x1)/2,(vh-y0-y1)/2);if(x1-x0<vw*.95&&y1-y0<vh*.92){if(Math.abs(vw-x0-x1)+Math.abs(vh-y0-y1)<4)break}else cam.d*=1.04}dirty=true}
+function mode(f){flat=f;$('m3').setAttribute('aria-pressed',!f);$('m2').setAttribute('aria-pressed',f);note();reset()}
+function note(){const m=met(hk);$('note').textContent=flat?'線は表示中のファイル同士の参照です。ファイルを選ぶと、その分だけに絞ります。ドラッグで移動。':'高さ＝'+m.label+'。'+m.desc+' ドラッグで回転、右ドラッグで移動。'}
+$('m3').onclick=()=>mode(false);$('m2').onclick=()=>mode(true);$('zi').onclick=()=>zoom(.8);$('zo').onclick=()=>zoom(1.25);$('rs').onclick=reset;
+$('h').onchange=e=>{setH(e.target.value)};$('c').onchange=e=>{ck=e.target.value;off.clear();groups();filter()};$('q').oninput=filter;
+$('open').onclick=()=>$('file').click();$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{start(JSON.parse(await f.text()))}catch(x){$('note').textContent='このJSONは街のデータとして読めませんでした。build_city.pyが出力したファイルを選んでください。'}e.target.value=''};
+addEventListener('keydown',e=>{if(e.key=='Escape')pick(-1)});new ResizeObserver(size).observe($('stage'));
+function setH(k){hk=k;hmax=1e-9;N.forEach(n=>{hmax=Math.max(hmax,n.m[k]||0)});note();rank();dirty=true}
+function start(d){if(!d.nodes||!d.metrics)throw 0;D=d;N=d.nodes;sel=hov=-1;off.clear();eoff.clear();adj=N.map(()=>[]);d.edges.forEach(([a,b,t])=>{adj[a].push({j:b,t,out:true});adj[b].push({j:a,t,out:false})});cur=N.map(()=>.12);dup={};N.forEach(n=>dup[base(n.p)]=(dup[base(n.p)]||0)+1);
+  document.title=d.title+' ファイルの街';$('ttl').textContent=d.title+'の街';hk=d.height;ck=d.color;const opt=(s,a,v)=>{s.replaceChildren(...a.map(m=>{const o=el('option','',m.label);o.value=m.key;return o}));s.value=v};opt($('h'),d.metrics,hk);opt($('c'),d.categories,ck);
+  $('help').replaceChildren(...[['kind:paper','種別などの分類で絞る（'+d.categories.map(c=>c.key).join('、')+'）'],['in>=5','数値で絞る（'+d.metrics.map(m=>m.key).join('、')+'）'],['to:AXIOMS.md','そのファイルを参照している'],['from:README.md','そのファイルから参照されている'],['isolated:yes','参照も被参照もない'],['path:note/','パスの一部'],['-kind:draft','先頭の - で除外'],['境界','題名かファイル名に含む']].map(([a,b])=>{const l=el('li');l.append(el('code','',a),' '+b);return l}));
+  W=108;Dp=92;layout();groups();$('q').value='';$('sel').hidden=true;vis=N.map(()=>true);setH(hk);filter();size();reset()}
+if(!gl)$('note').textContent='このブラウザではWebGL2が使えないため、街を描画できません。';else{initGL();const d=JSON.parse($('data').textContent.replace('/*DATA*/',''));if(d)start(d);else{size();$('note').textContent='「データを開く」から、build_city.pyが作ったJSONを選んでください。'}loop()}
+</script></body></html>

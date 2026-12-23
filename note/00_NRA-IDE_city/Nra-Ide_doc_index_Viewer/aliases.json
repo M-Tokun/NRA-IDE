@@ -1,0 +1,9 @@
+[
+  ["R_handoff", "R_op", "Rop", "境界前人間委譲点", "Pre-Boundary Human Handoff Point"],
+  ["R_warn", "境界接近警告点", "Boundary Warning Point"],
+  ["R_irrev", "不可逆遷移開始点", "Irreversible Transition Onset"],
+  ["境界接近比", "Boundary Approach Ratio"],
+  ["δ", "\\delta", "delta", "蓄積ズレ", "Accumulated Deviation"],
+  ["τ", "\\tau", "tau", "吸収厚み", "Absorption Thickness"],
+  ["ω", "\\omega", "omega", "構造連続性", "Structural Continuity"]
+]
