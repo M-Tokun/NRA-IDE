@@ -20,14 +20,14 @@ BASELINES = {
     "theory/AXIOMS.md": "7911CA41DDC56A5974BD4CD895882EAFCC9A0673B0981B1683C3C68EFD01C916",
     "theory/axioms.json": "812F6663B922F9B4003520F52D5AB279682CB6344D84FD75000C6733683F3DD3",
     "FORMULA.md": "893AA320AF1737E41E1CDC0A38BFE5B0463DD4862B91C4D876BD14A77182B226",
-    "dictionary/NRA-IDE_Dictionary_JP.md": "96ED06658D3DAC7062D24C357FDFF9201EDF42D0B1B1CA0C1237B2358B1AB8C3",
-    "dictionary/NRA-IDE_Dictionary_EN.md": "D3DC166AABEDEAAE25A77A04A64F32417815341813322337F3C54CDE6A875C24",
+    "dictionary/NRA-IDE_Dictionary_JP.md": "CD84DA091FDDAB0D95A9860E1F14142A8691F9F8E85F1006EF78FC01638C25C2",
+    "dictionary/NRA-IDE_Dictionary_EN.md": "B4D8584FD1CC04C2E1F21CF90175487307362F3203862FBD3B115F8CD79D5E71",
     "dictionary/ids.json": "ADFCBDC3004BFC4E8DD32985A1770941924D140124D89AE217396E22A1EE87CF",
     "local_reports/承認待ち一覧.md": "250F7E9F274ED5024D7677A07A11FBFF5E2D21174A2CCE11BF902C763C90A781",
     "nra-core/foundations/開放系_境界接近比の増分分解_論文草案_2026-11-16.md": "E665A2BFC735ED06C5BBDC29DB2FBFBD5F4D4968D8DFD46AEF7BEF41AD3A136D",
     "nra-core/foundations/open_system_R_decomposition_check_20261116.py": "698B68088AF256237EFE2A8BFACD4ED380E8860C5B40B916E8F9C1E959D290CC",
-    "note/06_対話セッション記録/現実の開放系を記述する「泥臭い応用式」の骨格計算不可能性と「不明」を内包する構造動力学.md": "5EEC8483EDE4295BA98CA1D9C689F5DB4373A3C1DE11C10A7A077172060B2D38",
-    "note/06_対話セッション記録/NRA-IDE_開いた動的構造式.md": "82D030E148E6702BC6FD19214C8D2FA8D5515CA372977DD065A263F3C789A6D5",
+    "note/06_対話セッション記録/現実の開放系を記述する「泥臭い応用式」の骨格計算不可能性と「不明」を内包する構造動力学.md": "A58032B3EF6766CFF9FA61412EF2239901504E09A17B3BC2C850732753AA8D71",
+    "note/06_対話セッション記録/NRA-IDE_開いた動的構造式.md": "74C525FCD242BB04BFD3A0BB61D0F5A1B019E75FAC0DECDBB54F98F6D10515C3",
     "note/06_対話セッション記録/NRA-IDE_開いた動的構造式と泥臭い応用式の対照精査および正典v2.5整合報告.md": "E5908E3A58FD41B570E2F1ED2FF039B21902B314907E3117A2CD1F0B83A61A47",
 }
 
@@ -69,11 +69,12 @@ def main():
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     counts = {}
+    failures = {}
 
     def check(group, condition):
-        if not condition:
-            raise AssertionError(group)
         counts[group] = counts.get(group, 0) + 1
+        if not condition:
+            failures.setdefault(group, []).append(counts[group])
 
     # Independent endpoint evaluation versus an incremental balance; includes theta=0,
     # zero delta, increasing/decreasing delta, and increasing/decreasing thickness.
@@ -175,12 +176,26 @@ def main():
           and not any(r >= F(9, 10) for r in endpoint_history)
           and endpoint_history[0] == endpoint_history[1])
 
+    # Finish the numerical checks independently of source availability.
+    numerical = {"total_checks": sum(counts.values()), "all_passed": not failures,
+                 "failed_cases_by_group": failures}
     manifest = []
     for relative, expected_hash in BASELINES.items():
-        digest = sha256((ROOT / relative).read_bytes()).hexdigest().upper()
-        check("source_preservation", digest == expected_hash)
-        manifest.append({"path": relative, "sha256": digest, "unchanged": True})
-    result = {"kind": "exact_algebra_checks_on_synthetic_data", "all_passed": True,
+        try:
+            digest = sha256((ROOT / relative).read_bytes()).hexdigest().upper()
+            status = "match" if digest == expected_hash else "mismatch"
+        except OSError as error:
+            digest = None
+            status = "missing" if isinstance(error, FileNotFoundError) else "unreadable"
+        manifest.append({"path": relative, "sha256": digest, "expected_sha256": expected_hash,
+                         "status": status, "unchanged": status == "match"})
+    changed = [item["path"] for item in manifest if not item["unchanged"]]
+    counts["source_preservation"] = len(manifest)
+    result = {"kind": "exact_algebra_checks_on_synthetic_data",
+              "all_passed": numerical["all_passed"] and not changed,
+              "numerical_checks": numerical,
+              "source_preservation": {"total_checks": len(manifest),
+                                      "all_passed": not changed, "failed_paths": changed},
               "checks_by_group": counts, "total_checks": sum(counts.values()),
               "trajectory": trajectory, "boundary_neighbours": boundary_cases,
               "source_manifest": manifest,
@@ -196,6 +211,9 @@ def main():
         with output.open("x", encoding="utf-8", newline="\n") as stream:
             stream.write(text)  # Create only; never replace a previous result.
     print(text, end="")
+    # Emit the complete report before signaling either kind of failure.
+    if not result["all_passed"]:
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

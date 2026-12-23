@@ -315,7 +315,7 @@ $$
 
 ### 検算結果の記録
 - [open_system_R_decomposition_check_20261116.py](./open_system_R_decomposition_check_20261116.py) 実行：全恒等式が有理数で厳密一致（`OK`）。
-- [boundary_margin_balance_check_20261117.py](./boundary_margin_balance_check_20261117.py) 実行：全18グループ・16,525件の確認条件がすべて成立（`all_passed: true`）。
+- [boundary_margin_balance_check_20261117.py](./boundary_margin_balance_check_20261117.py) の当初の実績は全18グループ・16,525件合格（`all_passed: true`）。資料2件を1件に統合したため（`17f457e`）、資料保存照合は13件から12件に減った。現行は全18グループ・16,524件（数理・条件検算16,512件と資料保存照合12件）で、両方の合格を全体合格の条件とする。
 - [extended_formula_system_check_20261118.py](./extended_formula_system_check_20261118.py) 実行：本書の第1B・1C・2A・2B・3・4式（2A・2Bの整合として、両者を結ぶ恒等式の成立も確認）、式(2.0)の除去例、無負荷時の劣化の境界挙動を `fractions.Fraction` で検算し、全42,372件の確認条件がすべて成立（`all_passed: true`）。合成データによる代数の確認であり、物理的妥当性の検証ではない。
 
 ---
