@@ -23,7 +23,6 @@ BASELINES = {
     "dictionary/NRA-IDE_Dictionary_JP.md": "CD84DA091FDDAB0D95A9860E1F14142A8691F9F8E85F1006EF78FC01638C25C2",
     "dictionary/NRA-IDE_Dictionary_EN.md": "B4D8584FD1CC04C2E1F21CF90175487307362F3203862FBD3B115F8CD79D5E71",
     "dictionary/ids.json": "ADFCBDC3004BFC4E8DD32985A1770941924D140124D89AE217396E22A1EE87CF",
-    "local_reports/承認待ち一覧.md": "250F7E9F274ED5024D7677A07A11FBFF5E2D21174A2CCE11BF902C763C90A781",
     "nra-core/foundations/開放系_境界接近比の増分分解_論文草案_2026-11-16.md": "E665A2BFC735ED06C5BBDC29DB2FBFBD5F4D4968D8DFD46AEF7BEF41AD3A136D",
     "nra-core/foundations/open_system_R_decomposition_check_20261116.py": "698B68088AF256237EFE2A8BFACD4ED380E8860C5B40B916E8F9C1E959D290CC",
     "note/06_対話セッション記録/現実の開放系を記述する「泥臭い応用式」の骨格計算不可能性と「不明」を内包する構造動力学.md": "A58032B3EF6766CFF9FA61412EF2239901504E09A17B3BC2C850732753AA8D71",
@@ -64,10 +63,27 @@ def domain(delta, tau, *, metadata_known=True, channel_missing=False):
     return "VALID_DOMAIN"
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path)
-    args = parser.parse_args()
+LOCAL_BASELINES = {
+    "local_reports/承認待ち一覧.md": "250F7E9F274ED5024D7677A07A11FBFF5E2D21174A2CCE11BF902C763C90A781",
+}
+
+
+def check_sources(baselines):
+    manifest = []
+    for relative, expected_hash in baselines.items():
+        try:
+            digest = sha256((ROOT / relative).read_bytes()).hexdigest().upper()
+            status = "match" if digest == expected_hash else "mismatch"
+        except OSError as error:
+            digest = None
+            status = "missing" if isinstance(error, FileNotFoundError) else "unreadable"
+        manifest.append({"path": relative, "sha256": digest, "expected_sha256": expected_hash,
+                         "status": status, "unchanged": status == "match"})
+    changed = [item["path"] for item in manifest if not item["unchanged"]]
+    return manifest, changed
+
+
+def public_checks():
     counts = {}
     failures = {}
 
@@ -179,17 +195,7 @@ def main():
     # Finish the numerical checks independently of source availability.
     numerical = {"total_checks": sum(counts.values()), "all_passed": not failures,
                  "failed_cases_by_group": failures}
-    manifest = []
-    for relative, expected_hash in BASELINES.items():
-        try:
-            digest = sha256((ROOT / relative).read_bytes()).hexdigest().upper()
-            status = "match" if digest == expected_hash else "mismatch"
-        except OSError as error:
-            digest = None
-            status = "missing" if isinstance(error, FileNotFoundError) else "unreadable"
-        manifest.append({"path": relative, "sha256": digest, "expected_sha256": expected_hash,
-                         "status": status, "unchanged": status == "match"})
-    changed = [item["path"] for item in manifest if not item["unchanged"]]
+    manifest, changed = check_sources(BASELINES)
     counts["source_preservation"] = len(manifest)
     result = {"kind": "exact_algebra_checks_on_synthetic_data",
               "all_passed": numerical["all_passed"] and not changed,
@@ -204,6 +210,23 @@ def main():
                   "document": sha256((ROOT / "nra-core/foundations/境界余白の収支による説明用拡張式_2026-11-17.md").read_bytes()).hexdigest(),
               },
               "physical_validation": "not_performed", "canonical_adoption": "not_claimed"}
+    return result
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path)
+    parser.add_argument("--local-only", action="store_true",
+                        help="Check only the private local report against its saved digest.")
+    args = parser.parse_args()
+    # The default run never reads local reports, even when they exist.
+    if args.local_only:
+        manifest, changed = check_sources(LOCAL_BASELINES)
+        result = {"kind": "local_source_preservation", "all_passed": not changed,
+                  "total_checks": len(manifest), "failed_paths": changed,
+                  "source_manifest": manifest}
+    else:
+        result = public_checks()
     text = json.dumps(result, ensure_ascii=False, indent=2) + "\n"
     if args.output:
         output = args.output.resolve()

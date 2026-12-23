@@ -31,7 +31,7 @@ flowchart TD
         GATE -- "Missing channel observation" --> NOOBS["NOT_OBSERVABLE<br/>Record the reason and time of the last valid observation"]
         GATE -- "τ_n = 0" --> OOD["OUT_OF_DESCRIPTION_DOMAIN<br/>Leave R undefined. Never substitute ∞.<br/>End evaluation j and append to Archive."]
         GATE -- "Insufficient observations for q, p or Δτ" --> PART["Compute totals only and list uncomputed components<br/>Never substitute zero"]
-        GATE -- "q_n < 0 / Δp_n < 0 / Δλ < 0" --> MISFIT["Declaration mismatch<br/>Stop under Decl_j and reassess σ / Alloc on the Cause-Side"]
+        GATE -- "q_n < 0 / Δp_n < 0 / Δλ < 0" --> MISFIT["Declaration Misfit<br/>Stop under Decl_j and reassess σ / Alloc on the Cause-Side"]
     end
 
     subgraph L2["Layer 2 — Physical state of the target structure (FORMULA.md §0.5)"]
@@ -60,7 +60,7 @@ flowchart TD
 | Question and time frame | Dimensionless ratio (position in $R_n$ space) | Margin in units of $u$ (balance in $m_{\theta,n}$ space relative to $\theta$) |
 |---|---|---|
 | **0. Can the calculation proceed?** | Stage 0 checks and ledger distinguish `CONFESSION`, `NOT_OBSERVABLE` and `OUT_OF_DESCRIPTION_DOMAIN`. | Same checks, including identity of the evaluation declaration $\mathsf{Decl}_j$. |
-| **1. Where are we now ($n$), and how far can we return when the action ends?** | **1A** $R_n = R_{\mathrm{rev},n} + R_{\mathrm{res},n}$ | **1B and 1C** $m_{\theta,n} = \theta\tau_n - \delta_n$ and $\theta\tau_n - p_n = m_{\theta,n} + q_n$ |
+| **1. Where are we now ($n$), and where would we stand with the reversible component set to zero?** | **1A** $R_n = R_{\mathrm{rev},n} + R_{\mathrm{res},n}$ | **1B and 1C** $m_{\theta,n} = \theta\tau_n - \delta_n$ and $\theta\tau_n - p_n = m_{\theta,n} + q_n$ |
 | **2. What changed in the last update ($n-1 \to n$)?** | **2A** Four paths for $R_n - R_{n-1}$ (Nov 16 draft, Eq. 3) | **2B** Four contributions to $m_{\theta,n} - m_{\theta,n-1}$ (Nov 17 draft, Eq. 9) |
 | **3. What has accumulated since baseline ($0 \to n$)?** | Keep the sequence of ratios because the denominator $\tau_j$ changes. | **3** Sum four contributions from the initial margin $m_{\theta,0}$. They add exactly in units of $u$. |
 | **4. When will the next event reach the boundary ($n \to n+1$)?** | $R_{n+1} \ge \theta$ | **4** $m_{\theta,n} \le \Delta\delta_{n+1} - \theta\Delta\tau_{n+1}$ |
@@ -110,13 +110,13 @@ At each update $n$, run these checks from top to bottom before substituting valu
 91 Output CONFESSION. Stop affected calculations, retain latch l and leave missing values uninferred. END
 92 Record NOT_OBSERVABLE, the reason and the last valid observation time. Never assume zero, stability or safety. END
 93 Output OUT_OF_DESCRIPTION_DOMAIN. Leave R undefined. Never substitute ∞ or RUPTURE_BOUNDARY. End evaluation j and append to Archive via Eq. (5.2) (derivation, stage 6). Retain latch l. END
-94 Log the offending values as a declaration mismatch (σ or Alloc unsuited to the target, FORMULA §0.5.3). Stop calculation under Decl_j. Determine new σ and Alloc from Cause-Side measurements only, never from R or a canonical state. An external decision-maker distinguishes data errors (30) from rule mismatches (35). If the declaration changes, start a new evaluation under Decl_{j+1} via Eq. (5.2). END
+94 Record the values in the ledger under Declaration Misfit (the declared σ or Alloc does not fit the target, FORMULA §0.5.3). Stop calculation under Decl_j. Determine new σ and Alloc from Cause-Side measurements only, never from R or a canonical state. An external decision-maker distinguishes data errors (30) from a misfit of the declared rule (35). If the declaration changes, start a new evaluation under Decl_{j+1} via Eq. (5.2). END
 99 END
 ```
 
 Step 20 concerns only identification of the target, unit, source, time and domain rules. If only the observed value is unavailable, proceed to 40 and keep the item in `required_unknowns`.
 
-Steps 90–94 are one-way branches. Each ends at its own endpoint without returning to the original path. Each branch specifies where to retain unknowns or mismatches.
+Steps 90–94 are one-way branches. Each ends at its own endpoint without returning to the original path. Each branch specifies where to retain unknowns or a Declaration Misfit.
 
 ---
 
@@ -146,7 +146,7 @@ $$
 - **What Eq. (1) tells us**
   - Since $\tau_n > 0$, we have $m_{\theta,n} > 0 \iff R_n < \theta$, $m_{\theta,n} = 0 \iff R_n = \theta$ and $m_{\theta,n} < 0 \iff R_n > \theta$. For $\theta = 1.0$, the margin equals the remaining absorption margin $m_{1.0,n} = \tau_n - \delta_n = M_\tau$.
   - If a condition temporarily narrows the receiving width and the width recovers when the condition ends, record the temporary reversible component ($q^{\mathrm{temp}}_n \ge 0$, `FORMULA.md` §0.5.3) without deducting it from effective thickness $\tau_n$. Allocate it to action $a_n$ and include it in $q_n$.
-  - During evaluation, $p_n$ never decreases. Only adding a structural element can increase $\tau_n$. Without an addition, the residual part of the ratio $R_{\mathrm{res},n}$ cannot fall, and the margin after removing the action $\theta\tau_n - p_n$ cannot grow.
+  - During evaluation, $p_n$ never decreases. Only adding a structural element can increase $\tau_n$. Without an addition, the residual part of the ratio $R_{\mathrm{res},n}$ cannot fall. Nor can the margin $\theta\tau_n - p_n$ grow in the comparison that sets the reversible component to zero.
 
 ---
 
@@ -172,10 +172,10 @@ $$
 \begin{aligned}
 \text{2A. Four paths for the increment in the boundary-approach ratio (dimensionless)}\\
 R_n - R_{n-1}
-&= \underbrace{\frac{\Delta q_n}{\tau_n}}_{\text{① Action penetration}}
-+ \underbrace{\frac{\Delta p_n}{\tau_n}}_{\text{② Residual penetration }(\ge 0)}
-+ \underbrace{R_{n-1}\frac{-\Delta\tau^{\mathrm{deg}}_n}{\tau_n}}_{\text{③ Degradation contraction }(\ge 0)}
-+ \underbrace{\left(-R_{n-1}\frac{\Delta\tau^{\mathrm{comp}}_n}{\tau_n}\right)}_{\text{④ Composition change}} \\[10pt]
+&= \underbrace{\frac{\Delta q_n}{\tau_n}}_{\text{① Action Penetration Term}}
++ \underbrace{\frac{\Delta p_n}{\tau_n}}_{\text{② Residual Penetration Term }(\ge 0)}
++ \underbrace{R_{n-1}\frac{-\Delta\tau^{\mathrm{deg}}_n}{\tau_n}}_{\text{③ Degradation Contraction Term }(\ge 0)}
++ \underbrace{\left(-R_{n-1}\frac{\Delta\tau^{\mathrm{comp}}_n}{\tau_n}\right)}_{\text{④ Composition Term}} \\[10pt]
 \text{2B. Four contributions to the change in threshold margin (unit }u\text{)}\\
 m_{\theta,n} - m_{\theta,n-1}
 &= \underbrace{-\Delta q_n}_{\text{① Change in reversible component}}
@@ -276,7 +276,7 @@ $$
    Then update $\mathrm{Phase}$ to the next phase (water). Use fresh Cause-Side measurements to establish the declared thickness $\tau^{(j+1)}_0$ and begin a new evaluation under $\mathsf{Decl}_{j+1}$. If the latch was set in evaluation $j$, preserve that fact in $\mathsf{Archive}$ and record it in $\mathsf{Decl}_{j+1}$ as a latch in the preceding evaluation. Across evaluations $j$ and $j+1$, never compare values of $R$. For `OUT_OF_DESCRIPTION_DOMAIN` ($\tau_n=0$) or a declaration change (including one at Stage 0, step 94), also end evaluation $j$ and make the same record.
 
 2. **Bridge rupture and dam failure due to degradation**
-   - **Bridge under live loads, fatigue and salt corrosion.** After a vehicle passes, the reversible component may tend to zero ($q_n \to 0$). The rise in the residual part of the ratio $R_{\mathrm{res},n} = p_n/\tau_n$ in 1A and the decline in the unloaded margin $\theta\tau_n - p_n$ in 1C continue to reveal accumulated plastic deformation and loss of cross section.
+   - **Bridge under live loads, fatigue and salt corrosion.** Even as the reversible component tends to zero after a vehicle passes ($q_n \to 0$), two quantities continue to reveal accumulated plastic deformation and loss of cross section. In 1A, the residual part of the ratio $R_{\mathrm{res},n} = p_n/\tau_n$ rises. In 1C, the margin $\theta\tau_n - p_n$ calculated with the reversible component set to zero decreases.
    - **Dam degradation during drought followed by storage during heavy rain.** Even with no water pressure action in the dry season, $q_{n-1} = 0$ ($\delta_{n-1}=0 \implies R_{n-1}=0$), degradation of the dam body $\Delta\tau^{\mathrm{deg}}_n < 0$ contributes $+\theta\Delta\tau^{\mathrm{deg}}_n < 0$ in 2B. This directly reduces the threshold margin $m_{\theta,n}$ and can signal a loss of receiving width before heavy rain arrives.
 
 3. **Constraints on prioritizing short-term Effect-Side profit over physical Cause-Side resources, personnel and equipment (AXIOMS §§12 and 14)**
@@ -307,13 +307,13 @@ The original review examined the first draft from two perspectives and then cons
 | **S-02** | Retained | Introduced uppercase counterparts to $q_n, p_n$, namely $Q_n, P_n, T_n$, violating the rule against distinctions by case | Removed the uppercase abbreviations. Equation 3 uses explicit sums such as $\sum_{j=1}^n \Delta q_j$. | Resolved |
 | **S-03** | Retained | Labeled $\theta\tau_n-p_n$ as a `floor`, reversing its meaning, and introduced a separate latch $b_n$ | Used $\theta\tau_n - p_n = m_{\theta,n} + q_n$ from Eq. (13) of the November 17 draft and adopted $\mathrm{Class}(R_n)$ and $\ell_n$ from stage 5 of the derivation. | Resolved |
 | **S-04** | Retained | Direct subtraction of $-\rho_{\mathrm{safety}}(\epsilon^{\mathrm{noise}}_n)$ in the margin balance caused a symbol conflict with $\rho$ and broke the identity | Preserved the exact identity and separated the remainder $\xi$, `entropy_export` and unknowns into Stage 0 ledger fields. | Resolved |
-| **S-05** | Retained | Parallel braces obscured the gate sequence and partly reversed `NOT_OBSERVABLE` and `CONFESSION` | Adopted sequential steps 10–99 in Stage 0, following §8 of the November 17 draft. Its steps 50 and 51 correspond to 30 and 50 here. Added steps 35 and 94 for declaration mismatch. | Resolved |
+| **S-05** | Retained | Parallel braces obscured the gate sequence and partly reversed `NOT_OBSERVABLE` and `CONFESSION` | Adopted sequential steps 10–99 in Stage 0, following §8 of the November 17 draft. Its steps 50 and 51 correspond to 30 and 50 here. Added steps 35 and 94 for Declaration Misfit. | Resolved |
 | **S-06** | Downgraded | Phase switches used superscript notation $\mathsf{Decl}^{(\mathrm{Ice})}$ | Adopted the canonical notation from Part 3, stage 6 of the derivation ($\mathsf{Decl}_j \to \mathsf{Decl}_{j+1}$ and append to $\mathsf{Archive}$). | Resolved |
 | **S-07** | Downgraded | Used $^{(v)}$ for multiple structures and listed `FAIL_CLOSED` as a state | Used the dictionary §4.1 index $^{(i)}$ for other structures and distinguished canonical state $\mathsf{State}^{(i)}_n$ from the Fail-Closed operating principle. | Resolved |
 
 ### Recorded verification results
 - [open_system_R_decomposition_check_20261116.py](./open_system_R_decomposition_check_20261116.py) confirmed all identities exactly over the rationals (`OK`).
-- [boundary_margin_balance_check_20261117.py](./boundary_margin_balance_check_20261117.py) originally passed all 16,525 checks across 18 groups (`all_passed: true`). Consolidation of two source records into one in commit `17f457e` reduced the number of source checks from 13 to 12. The current total is 16,524 across 18 groups, comprising 16,512 mathematical and conditional checks and 12 source integrity checks. Both categories must pass.
+- [boundary_margin_balance_check_20261117.py](./boundary_margin_balance_check_20261117.py) originally passed all 16,525 checks across 18 groups (`all_passed: true`). Consolidation of two source records into one in commit `17f457e` reduced the number of source checks from 13 to 12. This brought the total to 16,524. The default public run now covers 16,523 checks across 18 groups. All 16,512 mathematical and conditional checks and all 11 integrity checks on Git-tracked sources must pass. The `--local-only` option checks only the local list of pending approvals. This separate check has no effect on the public count or outcome.
 - [extended_formula_system_check_20261118.py](./extended_formula_system_check_20261118.py) used `fractions.Fraction` to check 1B, 1C, 2A, 2B, 3 and 4, including the identity linking 2A and 2B, the removal example in Eq. (2.0) and the boundary behavior of degradation under zero load. All 42,372 checks passed (`all_passed: true`). These synthetic data test algebraic consistency only. Physical validity remains untested.
 
 ---
