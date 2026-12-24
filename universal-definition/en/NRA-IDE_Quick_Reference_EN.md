@@ -8,6 +8,16 @@ title: "NRA-IDE Quick Reference"
 
 # NRA-IDE Quick Reference
 
+> [!CAUTION]
+> **Historical, non-canonical.** The body preserves the thinking as of 2026-01-27. Do not use it as a basis for current specifications, implementation requirements, conformance decisions, or medical judgment. Current definitions are in [AXIOMS.md](../../theory/AXIOMS.md).
+>
+> **Main differences from the current canon**
+>
+> - There is exactly one Nomological Ring Axiom: "Existence is Generation." (AXIOMS §2). The "Zeroth Law", the "axiom" about causality, closed systems, or resignation, and the name "Ritsukan Circular Axiom (RCA)" in the body are explanations of that time, not current axioms or names.
+> - What stops is autonomous judgment, autonomous operation, and proposals; structural testimony continues (AXIOMS §12). Do not read "silence" in the body as no output.
+> - Handoff to a human changes execution authority only; it does not transfer responsibility (AXIOMS §10.3). "Responsibility is always human" in the body is not a current rule.
+> - Threshold rules are fixed during an evaluation (AXIOMS §14). Do not use the examples that relax the threshold in an emergency.
+
 # Universal Structural Definition for AI Safety
 
 

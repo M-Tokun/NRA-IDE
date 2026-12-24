@@ -563,9 +563,9 @@
     {
       "codepoint": "U+FE0F",
       "column": 4,
-      "file_sha256": "3766b5bdf4036433868cd0d6759703309596299fe395d09394c844f193ab1003",
-      "id": "UGB-31707C82BD5B133B",
-      "line": 41,
+      "file_sha256": "13d45d8c9f56aca1064d41ef6b22d63cbbdd7ea225a29af448898510c2bb5f85",
+      "id": "UGB-4648AC12A4D4DFBE",
+      "line": 51,
       "path": "universal-definition/en/NRA-IDE_Checklist_EN.md",
       "reason": "existing occurrence approved for exact baseline",
       "rule": "VARIATION_SELECTOR"
@@ -573,9 +573,9 @@
     {
       "codepoint": "U+FE0F",
       "column": 38,
-      "file_sha256": "3766b5bdf4036433868cd0d6759703309596299fe395d09394c844f193ab1003",
-      "id": "UGB-0A383EC1181CCEFD",
-      "line": 811,
+      "file_sha256": "13d45d8c9f56aca1064d41ef6b22d63cbbdd7ea225a29af448898510c2bb5f85",
+      "id": "UGB-96C9C67A5AA5EC58",
+      "line": 821,
       "path": "universal-definition/en/NRA-IDE_Checklist_EN.md",
       "reason": "existing occurrence approved for exact baseline",
       "rule": "VARIATION_SELECTOR"
@@ -583,9 +583,9 @@
     {
       "codepoint": "U+FE0F",
       "column": 4,
-      "file_sha256": "4c82b9a44e02153029f4f27d50371b6f82285327d796430c41dade4efe3b683c",
-      "id": "UGB-E6ED4E17F72CD745",
-      "line": 41,
+      "file_sha256": "4bdaf97b2e3797285d7060ab76aaff087968b4df4e15fc77352f0cc92dfbe86b",
+      "id": "UGB-882EDD2783670D8D",
+      "line": 51,
       "path": "universal-definition/jp/NRA-IDE_Checklist_JP.md",
       "reason": "existing occurrence approved for exact baseline",
       "rule": "VARIATION_SELECTOR"
@@ -593,9 +593,9 @@
     {
       "codepoint": "U+FE0F",
       "column": 16,
-      "file_sha256": "4c82b9a44e02153029f4f27d50371b6f82285327d796430c41dade4efe3b683c",
-      "id": "UGB-60A5E5BE88533CBE",
-      "line": 811,
+      "file_sha256": "4bdaf97b2e3797285d7060ab76aaff087968b4df4e15fc77352f0cc92dfbe86b",
+      "id": "UGB-1C7B1C0DC0FA1FF0",
+      "line": 821,
       "path": "universal-definition/jp/NRA-IDE_Checklist_JP.md",
       "reason": "existing occurrence approved for exact baseline",
       "rule": "VARIATION_SELECTOR"

@@ -1,5 +1,15 @@
 # NRA-IDE Universal Definition / 普遍的構造定義書
 
+> [!CAUTION]
+> **履歴資料・非正典。** 各文書の本文は2026-01-27時点の考えを、当時のまま残している。現行の仕様、実装要件、適合判定、医学的判断の根拠には使わない。現行の定義は [AXIOMS.md](../../theory/AXIOMS.md) による。
+>
+> **現行の正典と異なる主な点**
+>
+> - 律環公理（Nomological Ring Axiom）は「存在は生成である。」の一つだけである（AXIOMS §2）。本文の「根本公理」、因果・閉じた系・諦めを内容とする「律環公理」、「Ritsukan Circular Axiom（RCA）」は、当時の説明であって現行の公理・名称ではない。
+> - 停止するのは自律判断・自律操作・提案であり、構造証言は続く（AXIOMS §12）。本文の「沈黙」を無出力と読まない。
+> - 人間への委譲で変わるのは実行権限だけで、責任は移らない（AXIOMS §10.3）。本文の「責任は常に人間」は現行の規定ではない。
+> - 評価中の閾値規則は固定する（AXIOMS §14）。緊急時に閾値を緩める例は使わない。
+
 **Version**: 1.0 
 
 **Last Updated**: 2026-01-27 
@@ -10,9 +20,9 @@
 
 ## 概要 / Overview
 
-このディレクトリには、NRA-IDE（Non-Reversible Architecture - Integrated Development Environment）の普遍的構造定義書が格納されています。
+このディレクトリには、NRA-IDE（Nomological Ring Axioms / Intensional Dynamics Engine、律環公理／内包性動力学エンジン）の普遍的構造定義書が格納されています。
 
-This directory contains the Universal Structural Definition for NRA-IDE (Non-Reversible Architecture - Integrated Development Environment).
+This directory contains the Universal Structural Definition for NRA-IDE (Nomological Ring Axioms / Intensional Dynamics Engine).
 
 ---
 
@@ -35,12 +45,10 @@ This directory contains the Universal Structural Definition for NRA-IDE (Non-Rev
 
 | File Name | Description | Reading Time | Target Audience |
 |-----------|-------------|--------------|-----------------|
-| NRA-IDE_Universal_Definition_v1_0_full.md | **Full Version** - Complete 8-chapter definition | 30-40 min | Everyone (Required) |
-| NRA-IDE_Quick_Reference.md | **Quick Reference** - Core principles only | 5 min | Decision makers, First-time readers |
-| NRA-IDE_Implementation_Guide.md | **Implementation Guide** - Code examples and patterns | 20-30 min | Engineers, Implementers |
-| NRA-IDE_Checklist.md | **Checklist** - 100+ verification items | Reference | Everyone (During operation) |
-
-*(English version: Translation in progress)*
+| [NRA-IDE_Universal_Definition_v1_0_full_EN.md](../en/NRA-IDE_Universal_Definition_v1_0_full_EN.md) | **Full Version** - Complete 8-chapter definition | 30-40 min | Everyone (Required) |
+| [NRA-IDE_Quick_Reference_EN.md](../en/NRA-IDE_Quick_Reference_EN.md) | **Quick Reference** - Core principles only | 5 min | Decision makers, First-time readers |
+| [NRA-IDE_Implementation_Guide_EN.md](../en/NRA-IDE_Implementation_Guide_EN.md) | **Implementation Guide** - Code examples and patterns | 20-30 min | Engineers, Implementers |
+| [NRA-IDE_Checklist_EN.md](../en/NRA-IDE_Checklist_EN.md) | **Checklist** - 100+ verification items | Reference | Everyone (During operation) |
 
 ---
 
@@ -190,19 +198,13 @@ Exploration = Boundary crossing attempt = Structural rupture
 
 
 
-プロジェクトルートの以下のファイルも参照:
+次のディレクトリも参照:
 
 
 
-- `/NRA-IDE_The_Gate_Axioms__統合定義_.MD` - Gate Axioms定義
+- [gate/jp/](../../gate/jp/) - 判定ゲート（日本語版）
 
-- `/nra_gate_kernel_CORE.py` - コアカーネル実装
-
-- `/ide_core_safe.py` - セーフコア実装
-
-- `/ide_firewall.py` - ファイアウォール実装
-
-- `/ide_threshold_handler.py` - 閾値ハンドラ実装
+- [gate/en/](../../gate/en/) - 判定ゲート（英語版）
 
 
 
