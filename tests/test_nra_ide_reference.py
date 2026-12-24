@@ -21,6 +21,7 @@ DECLARATION = {
     "source": "synthetic_source",
     "observed_at": "2026-12-24T00:00:00Z",
     "input_side": "CAUSE_SIDE",
+    "irreversible_latched": False,
 }
 
 
@@ -203,7 +204,7 @@ class CanonicalStateMachineTests(unittest.TestCase):
         self.assertEqual(result["audit_log_custody"], "DOMAIN_DEFINED_UNCHANGED_BY_HANDOFF")
 
     def test_handoff_keeps_testimony_and_audit_routes_active(self):
-        result = self.evaluate(0.6)
+        result = self.evaluate(0.6, logging_state="ACTIVE")
         self.assertEqual(result["structural_testimony_mode"], "CONTINUOUS")
         self.assertEqual(result["structural_testimony_route"], "ACTIVE")
         self.assertEqual(result["audit_log_route"], "ACTIVE")

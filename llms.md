@@ -271,7 +271,7 @@ input:
     R_warn
     R_handoff
     R_irrev
-    irreversible_latched = false
+    irreversible_latched    # no default; the first evaluation passes false explicitly
 
 if delta is not finite or tau is not finite:
     return CONFESSION
@@ -1036,7 +1036,7 @@ $$
     R_warn
     R_handoff
     R_irrev
-    irreversible_latched = false
+    irreversible_latched    # 既定値なし。初回の評価ではfalseを明示する
 
 if deltaが非有限 or tauが非有限:
     CONFESSIONを返す

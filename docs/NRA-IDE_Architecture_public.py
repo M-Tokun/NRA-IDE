@@ -233,11 +233,11 @@ def _notice(
     structural_disclosure_log: Optional[List[str]] = None,
     input_exception_log: Optional[List[str]] = None,
     audit_log: Optional[List[str]] = None,
-    irreversible_latched: Optional[bool] = False,
+    irreversible_latched: Optional[bool] = None,
     declared_target: Optional[str] = None,
     observation_channels: Optional[List[Dict[str, Any]]] = None,
-    logging_state: Optional[str] = "ACTIVE",
-    communication_state: Optional[str] = "ACTIVE",
+    logging_state: Optional[str] = None,
+    communication_state: Optional[str] = None,
     execution_authority: str = "AUTONOMOUS_CURRENT_PATH",
     testimony_mode: str = "CONTINUOUS",
     autonomous: bool = False,
@@ -352,7 +352,7 @@ def _confession(
     tau: Any = None,
     missing: Optional[List[str]] = None,
     input_exception_log: Optional[List[str]] = None,
-    irreversible_latched: Optional[bool] = False,
+    irreversible_latched: Optional[bool] = None,
     declared_target: Optional[str] = None,
     observation_channels: Optional[List[Dict[str, Any]]] = None,
     logging_state: Optional[str] = None,
@@ -384,7 +384,7 @@ def nra_ide_core_evaluation(
     r_handoff: Any = None,
     r_op: Any = None,
     r_irrev: Any = None,
-    irreversible_latched: bool = False,
+    irreversible_latched: Optional[bool] = None,
     d_delta_dt: Any = None,
     d_tau_dt: Any = None,
     trend: Optional[str] = None,
@@ -394,8 +394,8 @@ def nra_ide_core_evaluation(
     observed_at: Optional[str] = None,
     input_side: Optional[str] = None,
     observation_channels: Optional[List[Dict[str, Any]]] = None,
-    logging_state: str = "ACTIVE",
-    communication_state: str = "ACTIVE",
+    logging_state: Optional[str] = None,
+    communication_state: Optional[str] = None,
     structural_disclosure_log: Optional[List[str]] = None,
     input_exception_log: Optional[List[str]] = None,
     audit_log: Optional[List[str]] = None,
@@ -411,6 +411,7 @@ def nra_ide_core_evaluation(
         r_op: Keyword compatibility alias for ``r_handoff``.
         r_irrev: Domain threshold for ``IRREVERSIBLE_TRANSITION``.
         irreversible_latched: Retained latch state; true cannot be cleared here.
+            No default: pass ``False`` explicitly for a first evaluation.
         d_delta_dt: Optional observed delta derivative for double-fluctuation data.
         d_tau_dt: Optional observed tau derivative for double-fluctuation data.
         trend: Optional domain-provided trend label retained in the result.
@@ -420,8 +421,10 @@ def nra_ide_core_evaluation(
         observed_at: Observation time, recorded as supplied.
         input_side: Must be ``CAUSE_SIDE``; Effect-Side input is rejected.
         observation_channels: Domain-defined observation-channel records.
-        logging_state: Independent canonical logging-channel state.
-        communication_state: Independent canonical communication-channel state.
+        logging_state: Independent canonical logging-channel state, or ``None``
+            when it was not confirmed. ``None`` is reported as unknown and does
+            not change the boundary state.
+        communication_state: Communication-channel state, handled the same way.
         structural_disclosure_log: Cause-Side structural disclosure records.
         input_exception_log: Records supporting an input exception.
         audit_log: Compatibility source for an input-exception log.
@@ -436,6 +439,7 @@ def nra_ide_core_evaluation(
 
     ``declared_target``, ``unit``, ``source``, ``observed_at``, and ``input_side``
     have no defaults: omitting any of them returns ``CONFESSION`` (AXIOMS §6).
+    An omitted latch is unknown, never unlatched (AXIOMS §10.4).
 
     ``r_handoff`` is canonical. ``r_op`` and ``rop`` are compatibility aliases.
     Thresholds must satisfy ``0 <= r_warn < r_handoff < r_irrev < 1``. Reaching
@@ -468,12 +472,12 @@ def nra_ide_core_evaluation(
             missing=unknown,
             **carried,
         )
-    if carried["logging_state"] is None:
+    if logging_state is not None and carried["logging_state"] is None:
         return _confession(
             "logging_state is not canonical.",
             **carried,
         )
-    if carried["communication_state"] is None:
+    if communication_state is not None and carried["communication_state"] is None:
         return _confession(
             "communication_state is not canonical.",
             **carried,
@@ -523,7 +527,8 @@ def nra_ide_core_evaluation(
         )
     if not isinstance(irreversible_latched, bool):
         return _confession(
-            "irreversible_latched must be a boolean.",
+            "irreversible_latched must be supplied as a boolean; an unknown latch is not unlatched.",
+            missing=["irreversible_latched"],
             **carried,
         )
     if trend is not None and not isinstance(trend, str):
@@ -614,6 +619,7 @@ def nra_ide_core_evaluation(
             "HANDOFF_REQUIRED",
             "R_GE_R_HANDOFF",
             "Execution authority only is transferred to the predefined external authority; testimony and audit routes continue.",
+            irreversible_latched=latch,
             execution_authority="EXTERNAL_PREDEFINED",
             testimony_mode="CONTINUOUS",
             **common,
@@ -630,6 +636,7 @@ def nra_ide_core_evaluation(
             "R_GE_R_WARN",
             "Boundary approach warning; disclose state, trend, and missing information.",
             missing=missing,
+            irreversible_latched=latch,
             autonomous=True,
             testimony_mode="CONTINUOUS",
             **common,
@@ -638,6 +645,7 @@ def nra_ide_core_evaluation(
         "PERMIT",
         "R_LT_R_WARN",
         "Canonical state is below the warning threshold.",
+        irreversible_latched=latch,
         autonomous=True,
         testimony_mode="CONTINUOUS",
         **common,
@@ -753,7 +761,7 @@ class DynamicTauEngine:
 
 
 def pre_nra_input_gate(raw_input: Any) -> Dict[str, Any]:
-    """Admit only dictionary input carrying delta, tau, and declared inputs.
+    """Admit only dictionary input carrying delta, tau, declarations, and latch.
 
     The returned dictionary is a shallow copy marked ``SANITIZED_INPUT``.
     Missing variables, a non-dictionary value, or Effect-Side authority returns
@@ -763,19 +771,19 @@ def pre_nra_input_gate(raw_input: Any) -> Dict[str, Any]:
     if not isinstance(raw_input, dict):
         return _confession("Pre-NRA input must be a dictionary.", irreversible_latched=None)
     carried = dict(
-        irreversible_latched=_readable_latch(raw_input.get("irreversible_latched", False)),
+        irreversible_latched=_readable_latch(raw_input.get("irreversible_latched")),
         observation_channels=_readable_channels(raw_input.get("observation_channels")),
-        logging_state=_readable_state(
-            raw_input.get("logging_state", "ACTIVE"), LOGGING_CHANNEL_STATES
-        ),
+        logging_state=_readable_state(raw_input.get("logging_state"), LOGGING_CHANNEL_STATES),
         communication_state=_readable_state(
-            raw_input.get("communication_state", "ACTIVE"), COMMUNICATION_CHANNEL_STATES
+            raw_input.get("communication_state"), COMMUNICATION_CHANNEL_STATES
         ),
     )
     missing = [name for name in ("delta", "tau") if name not in raw_input]
     missing += [
         name for name in DECLARATION_INPUTS if _declared_text(raw_input.get(name)) is None
     ]
+    if carried["irreversible_latched"] is None:
+        missing.append("irreversible_latched")
     if missing:
         return _confession(
             "Pre-NRA input is missing required variables.",
@@ -819,14 +827,14 @@ def post_nra_output_gate(
         r_handoff=structural_data.get("r_handoff"),
         r_op=structural_data.get("r_op"),
         r_irrev=structural_data.get("r_irrev"),
-        irreversible_latched=structural_data.get("irreversible_latched", False),
+        irreversible_latched=structural_data.get("irreversible_latched"),
         d_delta_dt=structural_data.get("d_delta_dt"),
         d_tau_dt=structural_data.get("d_tau_dt"),
         trend=structural_data.get("trend"),
         **{name: structural_data.get(name) for name in DECLARATION_INPUTS},
         observation_channels=structural_data.get("observation_channels"),
-        logging_state=structural_data.get("logging_state", "ACTIVE"),
-        communication_state=structural_data.get("communication_state", "ACTIVE"),
+        logging_state=structural_data.get("logging_state"),
+        communication_state=structural_data.get("communication_state"),
     )
     if dynamic_engine is not None:
         result["directional_auxiliary"] = dynamic_engine.calculate_directional_auxiliary(

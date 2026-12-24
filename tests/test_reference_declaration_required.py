@@ -1,4 +1,4 @@
-"""Declared inputs of the reference implementation have no defaults."""
+"""Declared inputs and the latch of the reference have no defaults."""
 
 import importlib.util
 import pathlib
@@ -19,6 +19,7 @@ DECLARATION = {
     "source": "synthetic_source",
     "observed_at": "2026-12-24T00:00:00Z",
     "input_side": "CAUSE_SIDE",
+    "irreversible_latched": False,
 }
 
 

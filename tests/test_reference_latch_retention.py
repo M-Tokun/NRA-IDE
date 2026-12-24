@@ -22,6 +22,7 @@ OPTIONS = {
     "source": "synthetic_source",
     "observed_at": "2026-12-24T00:00:00Z",
     "input_side": "CAUSE_SIDE",
+    "irreversible_latched": False,
 }
 
 
@@ -79,7 +80,7 @@ class LatchRetentionTests(unittest.TestCase):
                 self.assertEqual(result["audit_log_route"], result["logging_state"])
 
     def test_unknown_channel_state_is_not_reported_active(self):
-        for value in ("?", None, [], 1):
+        for value in ("?", [], 1):
             for field in ("logging_state", "communication_state"):
                 with self.subTest(field=field, value=value):
                     result = evaluate(0.1, **{field: value})
@@ -87,6 +88,31 @@ class LatchRetentionTests(unittest.TestCase):
                     self.assertIsNone(result[field])
         result = evaluate(0.1, observation_channels=[{"sensor_id": "s", "state": []}])
         self.assertEqual(result["status"], "CONFESSION")
+
+    def test_omitted_channel_state_is_unknown_and_does_not_stop_evaluation(self):
+        for ratio, status in ((0.1, "PERMIT"), (0.6, "HANDOFF_REQUIRED"), (1.0, "RUPTURE_BOUNDARY")):
+            with self.subTest(ratio=ratio):
+                result = evaluate(ratio)
+                self.assertEqual(result["status"], status)
+                for field in ("logging_state", "communication_state", "audit_log_route"):
+                    self.assertIsNone(result[field], field)
+        raw = {**OPTIONS, "delta": 0.1, "tau": 1.0}
+        for result in (NRA.simulate_nra_ide_pipeline(raw, "x")["nra_status"],
+                       NRA.pre_nra_input_gate({**raw, "input_side": "EFFECT_SIDE"})):
+            self.assertIsNone(result["logging_state"])
+            self.assertIsNone(result["communication_state"])
+
+    def test_omitted_latch_never_permits(self):
+        options = {k: v for k, v in OPTIONS.items() if k != "irreversible_latched"}
+        for ratio in (0.0, 0.1, 0.4, 0.6, 0.8, 1.0):
+            with self.subTest(ratio=ratio):
+                result = NRA.nra_ide_core_evaluation(ratio, 1.0, **options)
+                self.assertEqual(result["status"], "CONFESSION")
+                self.assertEqual(result["missing_information"], ["irreversible_latched"])
+                self.assertIsNone(result["irreversible_latched"])
+        raw = {**options, "delta": 0.1, "tau": 1.0}
+        self.assertNotIn("validated_output", NRA.simulate_nra_ide_pipeline(raw, "x"))
+        self.assertEqual(NRA.post_nra_output_gate("x", options, 0.1, 1.0)["status"], "CONFESSION")
 
     def test_pre_gate_keeps_the_channels(self):
         channels = [{"sensor_id": "sensor-a", "state": "OBSERVATION_LOST"}]
@@ -108,6 +134,21 @@ class LatchRetentionTests(unittest.TestCase):
                 after = evaluate(0.1, irreversible_latched=lost["irreversible_latched"])
                 self.assertEqual(after["status"], "IRREVERSIBLE_TRANSITION")
                 self.assertTrue(after["irreversible_latched"])
+
+    def test_returned_latch_can_be_passed_to_the_next_evaluation(self):
+        latch = False
+        for ratio, status, expected in (
+            (0.1, "PERMIT", False),
+            (0.4, "BOUNDARY_WARNING", False),
+            (0.6, "HANDOFF_REQUIRED", False),
+            (0.8, "IRREVERSIBLE_TRANSITION", True),
+            (0.1, "IRREVERSIBLE_TRANSITION", True),
+        ):
+            with self.subTest(ratio=ratio, latch=latch):
+                result = evaluate(ratio, irreversible_latched=latch)
+                self.assertEqual(result["status"], status)
+                self.assertIs(result["irreversible_latched"], expected)
+                latch = result["irreversible_latched"]
 
     def test_unknown_latch_stays_unknown(self):
         for latch in ("yes", 1, None):

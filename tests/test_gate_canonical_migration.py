@@ -112,7 +112,7 @@ class CanonicalGateMigrationTests(unittest.TestCase):
         g=GATE.ThresholdGuardian(config=demo_config())
         first=self.evaluate(1,guardian=g,observation_channels=channels)
         self.assertEqual(first.notice['observation_state'],'ACTIVE')
-        second=self.evaluate(0.1,guardian=g,observation_channels=channels,logging_state='LOGGING_LOST')
+        second=self.evaluate(0.1,guardian=g,observation_channels=channels,logging_state='LOGGING_LOST',communication_state='ACTIVE')
         self.assertEqual(second.notice['target_state'],'RUPTURE_BOUNDARY')
         self.assertEqual(second.notice['observation_state'],'ACTIVE')
         self.assertEqual(second.notice['logging_state'],'LOGGING_LOST')
@@ -122,6 +122,18 @@ class CanonicalGateMigrationTests(unittest.TestCase):
         self.assertEqual(invalid.notice['observation_state'],'ACTIVE')
         self.assertEqual(invalid.notice['logging_state'],'LOGGING_LOST')
         self.assertEqual(invalid.notice['target_state'],'RUPTURE_BOUNDARY')
+
+    def test_omitted_channel_state_is_unknown_and_latched_error_keeps_authority(self):
+        g=GATE.ThresholdGuardian(config=demo_config())
+        permit=self.evaluate(0.1,guardian=g).notice
+        self.assertEqual(permit['status'],'PERMIT')
+        self.assertIsNone(permit['logging_state'])
+        self.assertIsNone(permit['communication_state'])
+        self.evaluate(0.8,guardian=g)
+        lost=self.evaluate(0.1,guardian=g,source='other')
+        self.assertEqual(lost.status,'CONFESSION')
+        self.assertTrue(lost.irreversible_latched)
+        self.assertEqual(lost.notice['execution_authority'],'EXTERNAL_PREDEFINED')
 
     def test_adapter_exceptions_keep_supplied_channels(self):
         channels=[{'sensor_id':'TEST_SENSOR','state':'OBSERVATION_LOST'}]
@@ -140,7 +152,7 @@ class CanonicalGateMigrationTests(unittest.TestCase):
     def test_reference_parity_without_history(self):
         for delta,tau in ((0.1,1),(0.4,1),(0.6,1),(0.8,1),(1,1),(0,0),(-1,1)):
             actual=self.evaluate(delta,tau).notice
-            expected=GATE.REFERENCE.nra_ide_core_evaluation(delta,tau,r_warn=0.4,r_handoff=0.6,r_irrev=0.8,declared_target='SYNTHETIC_TEST_TARGET',unit='synthetic_test_unit',source='TEST',observed_at='TEST_T0',input_side='CAUSE_SIDE')
+            expected=GATE.REFERENCE.nra_ide_core_evaluation(delta,tau,r_warn=0.4,r_handoff=0.6,r_irrev=0.8,declared_target='SYNTHETIC_TEST_TARGET',unit='synthetic_test_unit',source='TEST',observed_at='TEST_T0',input_side='CAUSE_SIDE',irreversible_latched=False)
             for field in ('status','R','remaining_absorption_margin','remaining_ratio_margin','autonomous_new_operation','structural_testimony_mode'):
                 self.assertEqual(actual[field],expected[field],field)
 

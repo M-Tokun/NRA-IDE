@@ -101,7 +101,7 @@ class ThresholdGuardian:
                 raise ValueError('Three canonical thresholds must be declared')
             self._thresholds = deepcopy(thresholds)
             validation = REFERENCE.nra_ide_core_evaluation(
-                0.0, 1.0, **self._threshold_arguments(),
+                0.0, 1.0, **self._threshold_arguments(), irreversible_latched=False,
                 **self._declared_arguments('CONFIGURATION_CHECK', 'CAUSE_SIDE'))
             if validation['status'] == 'CONFESSION':
                 raise ValueError(validation['message'])
@@ -137,8 +137,8 @@ class ThresholdGuardian:
     def evaluate(self, current_fluctuation: Any, defined_thickness: Any, *,
                  timestamp=None, source=None, input_side=None,
                  d_delta_dt=None, d_tau_dt=None, trend=None,
-                 observation_channels=None, logging_state='ACTIVE',
-                 communication_state='ACTIVE'):
+                 observation_channels=None, logging_state=None,
+                 communication_state=None):
         """Classify delta/tau without abs(), epsilon substitution or recovery.
 
         The positional names are retained for call compatibility. Both values
@@ -146,6 +146,7 @@ class ThresholdGuardian:
         A nonempty observation timestamp is required; source defaults only to
         the source fixed in the declaration, never to an inferred source.
         input_side has no default: omitting it returns CONFESSION.
+        An omitted logging or communication state is reported as None (unknown).
         """
         delta, tau = current_fluctuation, defined_thickness
         target = getattr(self, '_declaration', {}).get('declared_target')
@@ -154,7 +155,8 @@ class ThresholdGuardian:
             error = 'Observation timestamp is unknown'
         if not error and source is not None and source != self._declaration['source']:
             error = 'Observation source differs from the fixed Cause-Side declaration'
-        if not error and (not isinstance(logging_state, str) or not isinstance(communication_state, str)):
+        if not error and any(state is not None and not isinstance(state, str)
+                             for state in (logging_state, communication_state)):
             error = 'Channel state must be a canonical string'
         if not error:
             try:
@@ -163,7 +165,8 @@ class ThresholdGuardian:
                 error = 'Observation channel metadata is invalid'
         if error:
             notice = REFERENCE.nra_ide_core_evaluation(
-                None, tau, observation_channels=observation_channels,
+                None, tau, irreversible_latched=self._irreversible_latched,
+                observation_channels=observation_channels,
                 logging_state=logging_state, communication_state=communication_state)
             notice['message'] = error
             notice['missing_information'] = ['valid configuration or observation provenance']

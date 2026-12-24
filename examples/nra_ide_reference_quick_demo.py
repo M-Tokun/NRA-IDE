@@ -25,13 +25,14 @@ THRESHOLDS = {
     "r_irrev": 0.8,
 }
 
-# Synthetic declaration; omitting any item returns CONFESSION.
+# Synthetic declaration and first-evaluation latch; omitting any item returns CONFESSION.
 DECLARATION = {
     "declared_target": "SYNTHETIC_DEMO_TARGET",
     "unit": "synthetic_unit",
     "source": "synthetic_source",
     "observed_at": "2026-12-24T00:00:00Z",
     "input_side": "CAUSE_SIDE",
+    "irreversible_latched": False,
 }
 
 SCENARIOS = (
