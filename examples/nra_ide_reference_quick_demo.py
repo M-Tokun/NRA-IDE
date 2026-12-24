@@ -25,6 +25,15 @@ THRESHOLDS = {
     "r_irrev": 0.8,
 }
 
+# Synthetic declaration; omitting any item returns CONFESSION.
+DECLARATION = {
+    "declared_target": "SYNTHETIC_DEMO_TARGET",
+    "unit": "synthetic_unit",
+    "source": "synthetic_source",
+    "observed_at": "2026-12-24T00:00:00Z",
+    "input_side": "CAUSE_SIDE",
+}
+
 SCENARIOS = (
     ("below warning", 0.1, 1.0, "PERMIT"),
     ("warning boundary", 0.4, 1.0, "BOUNDARY_WARNING"),
@@ -47,7 +56,7 @@ def main() -> int:
 
     passed = 0
     for name, delta, tau, expected in SCENARIOS:
-        result = NRA.nra_ide_core_evaluation(delta, tau, **THRESHOLDS)
+        result = NRA.nra_ide_core_evaluation(delta, tau, **THRESHOLDS, **DECLARATION)
         actual = result["status"]
         outcome = "PASS" if actual == expected else "FAIL"
         passed += actual == expected

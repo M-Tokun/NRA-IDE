@@ -62,6 +62,11 @@ class TestDifferentialTesting(unittest.TestCase):
             r_handoff=thresholds.r_handoff,
             r_irrev=thresholds.r_irrev,
             irreversible_latched=irreversible_latched,
+            declared_target="synthetic_target",
+            unit="synthetic_unit",
+            source="synthetic_source",
+            observed_at="2026-12-24T00:00:00Z",
+            input_side="CAUSE_SIDE",
         )
 
         status = notice.get("status")

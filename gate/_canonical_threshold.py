@@ -100,7 +100,9 @@ class ThresholdGuardian:
             if not isinstance(thresholds, dict) or set(thresholds) != {'R_warn', 'R_handoff', 'R_irrev'}:
                 raise ValueError('Three canonical thresholds must be declared')
             self._thresholds = deepcopy(thresholds)
-            validation = REFERENCE.nra_ide_core_evaluation(0.0, 1.0, **self._threshold_arguments())
+            validation = REFERENCE.nra_ide_core_evaluation(
+                0.0, 1.0, **self._threshold_arguments(),
+                **self._declared_arguments('CONFIGURATION_CHECK', 'CAUSE_SIDE'))
             if validation['status'] == 'CONFESSION':
                 raise ValueError(validation['message'])
             if self._config.get('canonical_states') != list(STATES):
@@ -125,6 +127,12 @@ class ThresholdGuardian:
         return dict(r_warn=self._thresholds['R_warn'],
                     r_handoff=self._thresholds['R_handoff'],
                     r_irrev=self._thresholds['R_irrev'])
+
+    def _declared_arguments(self, observed_at, input_side):
+        return dict(declared_target=self._declaration['declared_target'],
+                    unit=self._declaration['unit'],
+                    source=self._declaration['source'],
+                    observed_at=observed_at, input_side=input_side)
 
     def evaluate(self, current_fluctuation: Any, defined_thickness: Any, *,
                  timestamp=None, source=None, input_side='CAUSE_SIDE',
@@ -162,7 +170,7 @@ class ThresholdGuardian:
                 delta, tau, **self._threshold_arguments(),
                 irreversible_latched=self._irreversible_latched,
                 d_delta_dt=d_delta_dt, d_tau_dt=d_tau_dt, trend=trend,
-                input_side=input_side, declared_target=target,
+                **self._declared_arguments(timestamp, input_side),
                 observation_channels=observation_channels,
                 logging_state=logging_state, communication_state=communication_state,
                 structural_disclosure_log=self._disclosure,

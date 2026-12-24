@@ -13,11 +13,20 @@ NRA = importlib.util.module_from_spec(SPEC)
 assert SPEC.loader is not None
 SPEC.loader.exec_module(NRA)
 
-THRESHOLDS = {"r_warn": 0.4, "r_handoff": 0.6, "r_irrev": 0.8}
+OPTIONS = {
+    "r_warn": 0.4,
+    "r_handoff": 0.6,
+    "r_irrev": 0.8,
+    "declared_target": "synthetic_target",
+    "unit": "synthetic_unit",
+    "source": "synthetic_source",
+    "observed_at": "2026-12-24T00:00:00Z",
+    "input_side": "CAUSE_SIDE",
+}
 
 
 def evaluate(delta, tau=1.0, **kwargs):
-    return NRA.nra_ide_core_evaluation(delta, tau, **{**THRESHOLDS, **kwargs})
+    return NRA.nra_ide_core_evaluation(delta, tau, **{**OPTIONS, **kwargs})
 
 
 class LatchRetentionTests(unittest.TestCase):

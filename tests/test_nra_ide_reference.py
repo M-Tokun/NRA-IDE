@@ -15,9 +15,17 @@ NRA = importlib.util.module_from_spec(SPEC)
 assert SPEC.loader is not None
 SPEC.loader.exec_module(NRA)
 
+DECLARATION = {
+    "declared_target": "synthetic_target",
+    "unit": "synthetic_unit",
+    "source": "synthetic_source",
+    "observed_at": "2026-12-24T00:00:00Z",
+    "input_side": "CAUSE_SIDE",
+}
+
 
 class CanonicalStateMachineTests(unittest.TestCase):
-    thresholds = {"r_warn": 0.4, "r_handoff": 0.6, "r_irrev": 0.8}
+    thresholds = {"r_warn": 0.4, "r_handoff": 0.6, "r_irrev": 0.8, **DECLARATION}
 
     def evaluate(self, ratio, **kwargs):
         options = dict(self.thresholds)
@@ -61,17 +69,17 @@ class CanonicalStateMachineTests(unittest.TestCase):
         )
 
     def test_threshold_validation_and_legacy_call(self):
-        self.assertEqual(NRA.nra_ide_core_evaluation(0.1, 1.0, 0.6)["status"], "CONFESSION")
+        self.assertEqual(NRA.nra_ide_core_evaluation(0.1, 1.0, 0.6, **DECLARATION)["status"], "CONFESSION")
         self.assertEqual(
-            NRA.nra_ide_core_evaluation(0.1, 1.0, r_warn=0.6, r_op=0.4, r_irrev=0.8)["status"],
+            NRA.nra_ide_core_evaluation(0.1, 1.0, r_warn=0.6, r_op=0.4, r_irrev=0.8, **DECLARATION)["status"],
             "CONFESSION",
         )
         self.assertEqual(
-            NRA.nra_ide_core_evaluation(0.6, 1.0, r_warn=0.4, r_op=0.6, r_irrev=0.8)["status"],
+            NRA.nra_ide_core_evaluation(0.6, 1.0, r_warn=0.4, r_op=0.6, r_irrev=0.8, **DECLARATION)["status"],
             "HANDOFF_REQUIRED",
         )
         self.assertEqual(
-            NRA.nra_ide_core_evaluation(0.6, 1.0, 0.6, r_warn=0.4, r_irrev=0.8)["status"],
+            NRA.nra_ide_core_evaluation(0.6, 1.0, 0.6, r_warn=0.4, r_irrev=0.8, **DECLARATION)["status"],
             "HANDOFF_REQUIRED",
         )
         self.assertEqual(
@@ -82,6 +90,7 @@ class CanonicalStateMachineTests(unittest.TestCase):
                 r_handoff=0.6,
                 r_op=0.7,
                 r_irrev=0.8,
+                **DECLARATION,
             )["status"],
             "CONFESSION",
         )
@@ -265,6 +274,7 @@ class CanonicalStateMachineTests(unittest.TestCase):
     def test_effect_side_cannot_release_latch_or_rewrite_observation(self):
         rejected = NRA.pre_nra_input_gate(
             {
+                **DECLARATION,
                 "delta": 0.1,
                 "tau": 1.0,
                 "input_side": "EFFECT_SIDE",
@@ -350,15 +360,16 @@ class CanonicalStateMachineTests(unittest.TestCase):
         self.assertIn("tau", missing_tau["missing_information"])
 
         effect_side = NRA.pre_nra_input_gate(
-            {"delta": 0.1, "tau": 1.0, "input_side": "EFFECT_SIDE"}
+            {**DECLARATION, "delta": 0.1, "tau": 1.0, "input_side": "EFFECT_SIDE"}
         )
         self.assertEqual(effect_side["status"], "CONFESSION")
+        self.assertIn("Effect-Side", effect_side["message"])
 
     def test_pre_gate_preserves_valid_cause_side_input(self):
         raw_input = {
+            **DECLARATION,
             "delta": 0.1,
             "tau": 1.0,
-            "input_side": "CAUSE_SIDE",
             "status": "PERMIT",
             "evidence": "fixed observation",
         }

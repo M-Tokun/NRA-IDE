@@ -122,7 +122,7 @@ class CanonicalGateMigrationTests(unittest.TestCase):
     def test_reference_parity_without_history(self):
         for delta,tau in ((0.1,1),(0.4,1),(0.6,1),(0.8,1),(1,1),(0,0),(-1,1)):
             actual=self.evaluate(delta,tau).notice
-            expected=GATE.REFERENCE.nra_ide_core_evaluation(delta,tau,r_warn=0.4,r_handoff=0.6,r_irrev=0.8,declared_target='SYNTHETIC_TEST_TARGET')
+            expected=GATE.REFERENCE.nra_ide_core_evaluation(delta,tau,r_warn=0.4,r_handoff=0.6,r_irrev=0.8,declared_target='SYNTHETIC_TEST_TARGET',unit='synthetic_test_unit',source='TEST',observed_at='TEST_T0',input_side='CAUSE_SIDE')
             for field in ('status','R','remaining_absorption_margin','remaining_ratio_margin','autonomous_new_operation','structural_testimony_mode'):
                 self.assertEqual(actual[field],expected[field],field)
 
