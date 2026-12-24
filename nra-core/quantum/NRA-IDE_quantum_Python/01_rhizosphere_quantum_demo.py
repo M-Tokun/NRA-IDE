@@ -2,6 +2,14 @@
 # TITLE: 単層根圏量子シミュレーション（律環公理 2重ゆらぎ量子拡張）
 # Author: M-Tokuni / Comment: KEN
 # Date: 2026-03-28
+#
+# 【位置付け】2026-03-28 時点の構想デモ。正典・正規参照実装ではない（theory/AXIOMS.md を優先）。
+#   - 分母の τ（基準 τ に倍率を掛けた値）は、二次式の有効ゲート幅に当たる（FORMULA.md §4.4）。
+#     δ とともに広がっても、吸収厚み τ が回復・増加したという意味ではない。
+#   - R_quantum は側別の値の最大をとった補助集約で、正規の R=δ/τ ではない。高いほど境界に近い。
+#   - R_quantum >= 1.0 でのリセットはデモの動作。正典では、不可逆遷移に達した対象を自動で通常域へ戻さない。
+#   - 既知の不具合：mesolve に渡す expect(sigmaz()) に状態の引数がなく、
+#     このままでは動かない（local_reportsDirectory/05_nra_core_quantum_review.md §6）。
 
 import numpy as np
 from qutip import basis, sigmaz, sigmax, mesolve, expect
@@ -23,7 +31,7 @@ def compute_quantum_dual_fluctuation(
     ema_lower = alpha_l * delta1_lower + (1 - alpha_l) * ema_lower
     ema_q     = alpha_q * delta2_coherence + (1 - alpha_q) * ema_q
 
-    # 動的τ：拡大ストレスは厚みを増やし、縮小ストレスには敏感になる（非対称）
+    # 有効ゲート幅：拡大側は広がり、縮小側は狭まって敏感になる（非対称）。吸収厚みの増加ではない
     tau_upper = tau_base * (1 + 0.5 * ema_upper)
     tau_lower = tau_base * max(0.5, 1 - 0.3 * ema_lower)
     tau_q     = tau_base * (1 + 0.4 * ema_q)
@@ -95,7 +103,7 @@ def simulate_rhizosphere_quantum_layer(steps=20, dt=0.1):
         delta1_lower += 0.01 * np.random.randn()
         delta2 = coherence + 0.05 * np.random.randn()
 
-        # 律環公理で構造安定度を評価
+        # 境界への近さ（R_quantum）を評価
         state = compute_quantum_dual_fluctuation(
             delta1_upper, delta1_lower, delta2,
             ema_upper=ema_u, ema_lower=ema_l, ema_q=ema_q
@@ -136,7 +144,7 @@ if __name__ == "__main__":
     Rs         = [r['R_quantum'] for r in sim_results]
     coherences = [r['coherence'] for r in sim_results]
 
-    plt.plot(steps, Rs,         label='R_quantum (構造安定度)')
+    plt.plot(steps, Rs,         label='R_quantum（補助集約：高いほど境界に近い）')
     plt.plot(steps, coherences, label='量子コヒーレンス (δ₂)')
     plt.axhline(1.0, color='r', linestyle='--', label='位相跳躍閾値')
     plt.xlabel('時間ステップ（根圏ストレス蓄積）')

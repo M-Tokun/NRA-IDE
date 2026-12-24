@@ -4,6 +4,14 @@
 # Date: 2026-03-28
 # 概要：各層が独立にR_quantumを計算し、子層の位相跳躍が親層にフィードバック。
 #       数百層も children リストを再帰的に追加するだけで対応可能。
+#
+# 【位置付け】2026-03-28 時点の構想デモ。正典・正規参照実装ではない（theory/AXIOMS.md を優先）。
+#   - 分母の τ（基準 τ に倍率を掛けた値）は、二次式の有効ゲート幅に当たる（FORMULA.md §4.4）。
+#     δ とともに広がっても、吸収厚み τ が回復・増加したという意味ではない。
+#   - R_quantum は側別の値の最大をとった補助集約で、正規の R=δ/τ ではない。高いほど境界に近い。
+#   - R_quantum >= 1.0 でのリセットはデモの動作。正典では、不可逆遷移に達した対象を自動で通常域へ戻さない。
+#   - 既知の不具合：mesolve に渡す expect(sigmaz()) に状態の引数がなく、
+#     このままでは動かない（local_reportsDirectory/05_nra_core_quantum_review.md §6）。
 
 import numpy as np
 from qutip import basis, sigmaz, sigmax, mesolve, expect
@@ -202,7 +210,7 @@ if __name__ == "__main__":
 
     plt.axhline(1.0, color='r', linestyle='--', label='位相跳躍閾値')
     plt.xlabel('時間ステップ（根圏ストレス蓄積）')
-    plt.ylabel('R_quantum（構造安定度）')
+    plt.ylabel('R_quantum（補助集約：高いほど境界に近い）')
     plt.title('律環公理 2重ゆらぎ量子拡張 × 複数層ネスト根圏シミュレーション')
     plt.legend()
     plt.grid(True)

@@ -7,6 +7,14 @@
 #       サイト0 = antenna（光を受ける側）
 #       サイト1 = reaction center 方向（エネルギー転移先）
 #       NISQノイズ（振幅減衰・位相減衰）を入れた現実的な設定。
+#
+# 【位置付け】2026-03-28 時点の構想デモ。正典・正規参照実装ではない（theory/AXIOMS.md を優先）。
+#   - 分母の τ（基準 τ に倍率を掛けた値）は、二次式の有効ゲート幅に当たる（FORMULA.md §4.4）。
+#     δ とともに広がっても、吸収厚み τ が回復・増加したという意味ではない。
+#   - R_quantum は側別の値の最大をとった補助集約で、正規の R=δ/τ ではない。高いほど境界に近い。
+#   - R_quantum >= 1.0 でのリセットはデモの動作。正典では、不可逆遷移に達した対象を自動で通常域へ戻さない。
+#   - 既知の不具合：mesolve に渡す expect(sigmaz()) に状態の引数がなく、
+#     このままでは動かない（local_reportsDirectory/05_nra_core_quantum_review.md §6）。
 
 import numpy as np
 from qutip import basis, Qobj, mesolve, expect, destroy, sigmaz, sigmay
@@ -146,7 +154,7 @@ if __name__ == "__main__":
     ax1.legend()
     ax1.grid(True)
 
-    ax2.plot(R_hist, label='R_quantum（構造安定度）', color='#ff4060')
+    ax2.plot(R_hist, label='R_quantum（補助集約：高いほど境界に近い）', color='#ff4060')
     ax2.axhline(1.0, color='red', linestyle='--', label='閾値（位相跳躍）')
     ax2.set_title('律環公理監視 - R_quantum')
     ax2.set_xlabel('時間ステップ')

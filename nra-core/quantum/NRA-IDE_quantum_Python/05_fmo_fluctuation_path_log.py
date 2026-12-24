@@ -7,6 +7,14 @@
 #       保存するのは、各ステップの δ1, δ2, R_quantum, status のみ。
 #       この経路ログが「性質誤差の追跡痕」であり、
 #       追跡できれば誤差ではなく「正しい状態記述」になる。
+#
+# 【位置付け】2026-03-28 時点の構想デモ。正典・正規参照実装ではない（theory/AXIOMS.md を優先）。
+#   - 分母の τ（基準 τ に倍率を掛けた値）は、二次式の有効ゲート幅に当たる（FORMULA.md §4.4）。
+#     δ とともに広がっても、吸収厚み τ が回復・増加したという意味ではない。
+#   - R_quantum は側別の値の最大をとった補助集約で、正規の R=δ/τ ではない。高いほど境界に近い。
+#   - R_quantum >= 1.0 でのリセットはデモの動作。正典では、不可逆遷移に達した対象を自動で通常域へ戻さない。
+#   - 既知の不具合：減衰演算子 destroy(3) * basis(3, i).dag() の次元が合わず、
+#     このままでは動かない（local_reportsDirectory/05_nra_core_quantum_review.md §6）。
 
 import numpy as np
 from qutip import basis, Qobj, mesolve, destroy, qeye
