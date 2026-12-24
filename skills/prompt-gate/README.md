@@ -9,7 +9,7 @@ AGENTS.md §7「合言葉の完全一致」の機械側。利用者の入力を�
 | ファイル | 役割 |
 |---|---|
 | `_prompt_gate.py` | 共通判定（経路 10〜99）。`decide()` は副作用なし、`apply()` が承認の書込み・消去と decline を行う |
-| `claude_prompt_gate.py` | Claude Code の UserPromptSubmit hook のラッパー |
+| `claude_prompt_gate.py` | Claude Code の UserPromptSubmit hook のラッパー。IDE 拡張が先頭に付ける `<ide_opened_file>` の情報を1個だけ除いてから共通判定へ渡す |
 | `codex_prompt_gate.py` | Codex の UserPromptSubmit hook のラッパー。`.codex/hooks.json` から呼び、UTF-8 JSON の `prompt` 原文を共通判定へ渡す |
 | `cline_prompt_gate.py` | Cline の UserPromptSubmit hook のラッパー（`.clinerules/hooks/UserPromptSubmit.ps1` が呼ぶ）。入力は平坦 `{"prompt"}` と入れ子 `{"userPromptSubmit":{"prompt"}}` の両方を受ける。解釈できなければ承認を消し errorMessage で知らせる |
 | `gemini_prompt_gate.py` | Gemini CLI の BeforeAgent hook のラッパー（`.gemini/settings.json` の `hooks.BeforeAgent` が呼ぶ）。`{"prompt"}` を受け、注入文脈は `hookSpecificOutput.additionalContext`（`hookEventName: "BeforeAgent"`）、該当なし・解釈不能時は `{}` を返す |
@@ -38,6 +38,10 @@ AI が文脈を読み違えても、承認がなければ push.py・commit.py �
 4. セッション開始時に動く hook がある（保留中の計画・承認を消す）。
 
 Claude Code 以外のホストは未確認。対応する hook がなければ承認は作られず、push・commit は止まる（安全側）。
+
+Claude Code の IDE 情報（2026-12-24 追加、修正後の実機は未確認）：IDE でファイルを開いていると、拡張が `<ide_opened_file>The user opened the file … in the IDE. …</ide_opened_file>` を入力の先頭に付けるため、合言葉が完全一致しなかった。
+- 対処：`claude_prompt_gate.py` が、先頭にあり、文面全体が決まった形のときだけ1個取り除く。残りは今までどおり完全一致で判定する。
+- 対象外：`<ide_selection>` など他のタグ、2個以上、文面の変更。いずれも不一致になり、承認は作られない（安全側）。
 
 Cline（2026-11-26 追加、2026-11-27 実機で確認）：Cline で commit・push が `NO_APPROVAL` で止まった原因は2つ。(1) hook が未登録だった。(2) Cline は入力を `<user_input mode="act">…</user_input>`（Plan では `mode="plan"`）で包んで渡すため、完全一致しなかった。
 - 確認済み：`UserPromptSubmit.ps1` は Cline 4.1.22 で発火する。入力は入れ子 `{"userPromptSubmit":{"prompt"}}`。

@@ -144,6 +144,55 @@ class ApplyTest(unittest.TestCase):
             sys.stdin = sys.__stdin__
         self.assertEqual(self.files(), ["commit.json"])
 
+    IDE = ("<ide_opened_file>The user opened the file {} in the IDE. "
+           "This may or may not be related to the current task.</ide_opened_file>")
+
+    def run_claude(self, prompt):
+        out = io.StringIO()
+        sys.stdin = io.StringIO(json.dumps({"prompt": prompt}))
+        try:
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(claude_prompt_gate.main(), 0)
+        finally:
+            sys.stdin = sys.__stdin__
+        return json.loads(out.getvalue())["hookSpecificOutput"]["additionalContext"] if out.getvalue() else ""
+
+    def test_claude_strips_leading_ide_opened_file(self):
+        # 実機の形：IDE が開いているファイルの情報を入力の先頭に付ける。区切りの改行の有無は問わない
+        for name in ("Untitled-1", "g:\\repo\\local_reports\\ファイル操作報告(2026_1224_1651).md"):
+            for sep in ("", "\n"):
+                tag = self.IDE.format(name) + sep
+                approval.clear_all()
+                self.assertIn("COMMIT_RUN", self.run_claude(tag + "commitまで"))
+                self.assertEqual(self.files(), ["commit.json"])
+                self.assertIn("PUSH_PREPARE", self.run_claude(tag + "git push"))
+                self.assertEqual(self.files(), [])
+                self.plan()
+                self.assertIn("PUSH_RUN", self.run_claude(tag + "git push"))
+                self.assertEqual(self.files(), ["push.json"])
+                _prompt_gate.PUSH_STATE.unlink()
+
+    def test_claude_ide_tag_does_not_loosen_exact_match(self):
+        tag = self.IDE.format("a.md")
+        for prompt in (tag + "GIT PUSH", tag + "git push お願いします", tag + "まだ git push",  # 残りが不一致
+                       "git push" + tag, "x" + tag + "git push", tag + tag + "git push",       # 位置・個数
+                       "<ide_opened_file>別の文面</ide_opened_file>git push",                    # 文面
+                       self.IDE.format("a.md</ide_opened_file>x") + "git push",                 # 名前にタグ
+                       self.IDE.format("a\nb") + "git push",                                    # 名前に改行
+                       "<ide_selection>a</ide_selection>git push",                              # 別のタグ
+                       tag.replace("</ide_opened_file>", "") + "git push"):                     # 閉じていない
+            self.plan()
+            approval.write("commit")
+            context = self.run_claude(prompt)
+            self.assertIn("NOT_EXACT", context, prompt)
+            self.assertIn("PUSH_DECLINED", context, prompt)
+            self.assertEqual(self.files(), [], prompt)
+
+    def test_claude_ide_tag_alone_or_push_in_file_name_is_not_approval(self):
+        self.assertEqual(self.run_claude(self.IDE.format("git push")), "")
+        self.assertEqual(self.run_claude(self.IDE.format("commit まで") + "こんにちは"), "")
+        self.assertEqual(self.files(), [])
+
     def run_cline(self, stdin):
         out = io.StringIO()
         sys.stdin = stdin
