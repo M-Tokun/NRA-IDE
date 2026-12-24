@@ -12,6 +12,13 @@ title: "A Canonical Interpretation of NRA-IDE"
 
 ### NRA-IDE Canonical Interpretation Series — Part I of III
 
+> [!IMPORTANT]
+> **Explanatory article — Noncanonical / 解説記事 — 非正典**
+>
+> This article explains NRA-IDE as of 2026-07-29. Neither its English text nor any Japanese version is a canonical source. Where the body below calls the article, or an “English canonical text,” canonical, that wording is preserved as originally written and carries no authority. The order listed in Section 13 of this article is not the current order of precedence. The canonical definition is `theory/AXIOMS.md`; conflicts are resolved in the order given in its Section 16.
+>
+> 本記事は2026-07-29時点の解説であり、英文・日本語版とも正典ではない。本文中で本記事や「English canonical text」を正典と呼ぶ箇所は、当時の記述として残したもので、権威を持たない。本文13節の参照順は、現行の優先順位ではない。正典は `theory/AXIOMS.md` であり、記述が食い違うときは同書§16の順位で解決する。
+
 > **Canonical Language Notice**
 >
 > This article was originally written in English. The English text is one of the canonical language sources of NRA-IDE.

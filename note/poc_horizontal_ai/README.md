@@ -6,7 +6,7 @@
 
 NRA-IDEにおける機能分離の原則：
 - **縦軸（AIモデル）**：推論、探索、コード生成、計画立案などの思考・提案能力。AIは「権限を持たない未検証の提案器」として扱います。
-- **横軸（安全基盤）**：AIモデルから独立した決定論的安全カーネルおよび信頼できる実行基盤。すべての外部作用（ファイル変更、コマンド実行等）を完全仲介し、危険距離 ($\delta$)、許容時間 ($\tau$)、不可逆変化の厚み ($R$)、および暗号的証明に基づいて安全判定・実行を制御します。
+- **横軸（安全基盤）**：AIモデルから独立した決定論的安全カーネルおよび信頼できる実行基盤。すべての外部作用（ファイル変更、コマンド実行等）を完全仲介し、蓄積ズレ ($\delta$)、吸収厚み ($\tau$)、境界接近比 ($R=\delta/\tau$)、および暗号的証明に基づいて安全判定・実行を制御します。
 
 ---
 
@@ -36,11 +36,11 @@ AIモデルからの提案（Action Proposal）を評価し、作用の安全性
   - [`instruction_contract.py`](./safety_kernel/instruction_contract.py): AI提案のパースと条件固定。
   - [`observer_protocol.py`](./safety_kernel/observer_protocol.py) / [`observer.py`](./safety_kernel/observer.py): 観察プロトコルおよび観測器。
   - [`audit_bundle.py`](./safety_kernel/audit_bundle.py) / [`evidence.py`](./safety_kernel/evidence.py): 判定証拠と監査バンドルの生成。
-  - [`file_change_thickness.py`](./safety_kernel/file_change_thickness.py): ファイル変更不可逆厚みの差分計算モデル。
+  - [`file_change_thickness.py`](./safety_kernel/file_change_thickness.py): ファイル変更の蓄積ズレ ($\delta$) と吸収厚み ($\tau$) の算定モデル。
   - [`tests/`](./safety_kernel/tests): テストスイート（単体・対向・故障注入・Property-based等）。
 
 #### ② [`trusted_runtime/`](./trusted_runtime) (信頼できる実行基盤 PoC)
-シャドー安全カーネルの判定から鍵・一回性管理を分離し、暗号的署名・Quorum認証・非対称認証・改ざん不可レシーシプトを提供する実行保護基盤。
+シャドー安全カーネルの判定から鍵・一回性管理を分離し、暗号的署名・Quorum認証・非対称認証・改ざん検知可能なレシートを提供する実行保護基盤。
 詳細説明は [trusted_runtime/README.md](./trusted_runtime/README.md) を参照。
 
 - **モジュール概要**:
@@ -49,7 +49,7 @@ AIモデルからの提案（Action Proposal）を評価し、作用の安全性
   - [`execution_gate.py`](./trusted_runtime/execution_gate.py): 実行ゲート（無認証作用の阻止）。
   - [`asymmetric_auth.py`](./trusted_runtime/asymmetric_auth.py) / [`auth.py`](./trusted_runtime/auth.py): Ed25519 署名 / HMAC 認証。
   - [`nonce_store.py`](./trusted_runtime/nonce_store.py) / [`anchor_store.py`](./trusted_runtime/anchor_store.py): リプレイ防止 Nonce 管理および Anchor 固定。
-  - [`latch_witness.py`](./trusted_runtime/latch_witness.py) / [`witness_store.py`](./trusted_runtime/witness_store.py): 不逆ラッチ証言および Quorum 証人ストレージ。
+  - [`latch_witness.py`](./trusted_runtime/latch_witness.py) / [`witness_store.py`](./trusted_runtime/witness_store.py): 不可逆ラッチ証言および Quorum 証人ストレージ。
 
 #### ③ [`experiments/`](./experiments) (実験モジュール)
 - **[`temporal_state_candidate/`](./experiments/temporal_state_candidate)**:
@@ -66,6 +66,6 @@ AIモデルからの提案（Action Proposal）を評価し、作用の安全性
 $env:PYTHONDONTWRITEBYTECODE='1'
 python -m unittest discover -s note/poc_horizontal_ai/safety_kernel/tests -v
 
-# trusted_runtime の単体・結合検証 (リポジトリルートから)
-python -m unittest discover -s note/poc_horizontal_ai/trusted_runtime -p "test_*.py" -v
+# trusted_runtime の試験も上のコマンドに含まれる。主な試験だけを実行する場合
+python -m unittest discover -s note/poc_horizontal_ai/safety_kernel/tests -p "test_trusted_runtime.py" -v
 ```
