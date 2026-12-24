@@ -735,7 +735,9 @@ $$
 \tau_{\mathrm{restored}} < \tau_0
 $$
 
-$\tau_0$ は事前固定された遷移前基準、 $\tau_{\mathrm{restored}}$ は同一対象・同一単位・同一Cause-Side規則で測定した後継構造の値とする。復元主張には、比較可能性と上記不等式の双方の証拠を必要とする。この不等式は構造制約であり、公理または第三の正規IDE計算式ではない。
+$\tau_0$ は事前固定された遷移前基準、 $\tau_{\mathrm{restored}}$ は、復元を目的とする操作の後に、同一対象・同一単位・同一Cause-Side測定規則で評価した後継構造のうち、構造要素の付加で加えた要素を除く既存の要素の吸収厚みとする。復元主張には、比較可能性と上記不等式の双方の証拠を必要とする。この不等式は構造制約であり、公理または第三の正規IDE計算式ではない。
+
+構造要素の付加によって構成全体の吸収厚みが $\tau_0$ を上回ることがあっても、それは初期構造への復元ではない。
 
 ---
 
@@ -771,7 +773,9 @@ $$
 \tau_{\mathrm{restored}} < \tau_0
 $$
 
-$\tau_0$ is the pre-transition baseline fixed in advance, and $\tau_{\mathrm{restored}}$ is the successor value measured for the same subject with the same unit and Cause-Side rule. A restoration claim requires evidence of both comparability and the inequality above. The inequality is a structural constraint, not an axiom or a third canonical IDE formula system.
+$\tau_0$ is the pre-transition baseline fixed in advance, and $\tau_{\mathrm{restored}}$ is the absorption thickness of the existing elements of the successor structure, excluding elements added by the addition of structural elements, evaluated after an operation intended for restoration using the same subject, unit, and Cause-Side measurement rule. A restoration claim requires evidence of both comparability and the inequality above. The inequality is a structural constraint, not an axiom or a third canonical IDE formula system.
+
+Even if the addition of structural elements makes the absorption thickness of the whole configuration exceed $\tau_0$, this is not restoration to the initial structure.
 
 ---
 
