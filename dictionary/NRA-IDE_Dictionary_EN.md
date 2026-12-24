@@ -492,7 +492,7 @@ Temporary variables used only inside an implementation (for example, the interna
 - Type: evaluation state (Boolean)
 - Meaning: once $R_{\mathrm{irrev}}$ is reached, it is not released automatically; $\ell_n=\ell_{n-1}\lor\mathbf{1}\{R_n\ge R_{\mathrm{irrev}}\}$ . Source: AXIOMS §10.4
 - Notation: the fixed name is `irreversible_latched` (not `irreversible_latch`)
-- Confusion notes: it is not released automatically by repair or addition. When redeclaring, state in the new declaration that the previous evaluation was latched (2026-09-29). Do not use it as an input to physical laws (2026-09-29)
+- Confusion notes: it is not released automatically by repair or addition. When redeclaring, state in the new declaration that the previous evaluation was latched (2026-09-29). Do not use it as an input to physical laws (2026-09-29). It is not released when an input becomes unknown. Do not read an unknown latch value as "unlatched" (2026-12-24)
 - Reading risk [Unconfirmed]: do not read "latch" as an electronic latch that can be reset
 - Related: [Irreversible Transition Onset](#^irreversible-threshold)
 

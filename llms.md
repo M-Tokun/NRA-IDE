@@ -312,6 +312,8 @@ if R >= R_warn:
 return PERMIT
 ```
 
+`CONFESSION` and `OUT_OF_DESCRIPTION_DOMAIN` return the irreversible latch with its previous value. An unknown latch value is returned as unknown, never as false (AXIOMS §10.4).
+
 Missing or unknown `declared_target`, non-Cause-Side authority, or non-canonical channel states also return `CONFESSION` (§4, §8.6). This algorithm must not be simplified into a binary `R < 1 / R >= 1` rule.
 
 ---
@@ -1074,6 +1076,8 @@ if R >= R_warn:
 
 PERMITを返す
 ```
+
+`CONFESSION`と`OUT_OF_DESCRIPTION_DOMAIN`を返すときも、不可逆ラッチは直前の値を保ちます。ラッチの値自体が不明な場合は、falseではなく不明として返します（AXIOMS §10.4）。
 
 `declared_target` 欠損・不明、非Cause-Side入力、非正規の経路状態も `CONFESSION` を返します（§4・§8.6）。このアルゴリズムを`R<1 / R>=1`の二値規則へ単純化してはなりません。
 

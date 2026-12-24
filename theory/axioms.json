@@ -2,10 +2,10 @@
   "file_metadata": {
     "file": "theory/axioms.json",
     "document_role": "canonical_sole_axiom_nra_principles_ide_calculation_and_boundary_definition",
-    "version": "2.5",
+    "version": "2.6",
     "status": "canonical",
-    "base": "AXIOMS v2.4",
-    "updated": "2026-11-08 JST",
+    "base": "AXIOMS v2.5",
+    "updated": "2026-12-24 JST",
     "author": "M-Tokuni",
     "precedence_note": "This file defines the sole Nomological Ring Axiom, NRA structural principles, IDE calculation definitions, variable meanings, description domain, boundary-state invariants, irreversible-transition principles, and structural-testimony rules. Implementation code, comments, examples, and AI-generated explanations must not override it."
   },
@@ -16,7 +16,7 @@
       "name": "Intensional Dynamics Engine",
       "abbreviation": "IDE"
     },
-    "version": "2.5",
+    "version": "2.6",
     "description": "A structural framework describing existence as continuous generation and state transition, with structural play as the persistence condition and boundary approach as a historical process."
   },
   "precedence_order": [
@@ -347,6 +347,7 @@
       "IRREVERSIBLE_TRANSITION": {
         "condition": "R_irrev <= R < 1.0",
         "irreversible_latched": true,
+        "latch_retention": "When R cannot be computed (CONFESSION or OUT_OF_DESCRIPTION_DOMAIN), the irreversible latch keeps its previous value. An unknown latch value is treated as unknown and must not be regarded as unlatched.",
         "autonomous_action": "fail_closed_locked",
         "forbidden": [
           "proposal based on restoration to the former structural state",
@@ -644,6 +645,13 @@
     "conformance_gate": "Location alone does not confer normative status. The implementation must pass conformance tests against theory/AXIOMS.md and theory/axioms.json before it is treated as normative."
   },
   "revision_history": {
+    "v2.6": {
+      "date": "2026-12-24 JST",
+      "base": "AXIOMS v2.5",
+      "changes": [
+        "Stated in section 10.4 that the irreversible latch keeps its previous value when R cannot be computed, and that an unknown latch value must not be regarded as unlatched; no new axiom, canonical formula, or canonical state is added"
+      ]
+    },
     "v2.5": {
       "date": "2026-11-08 JST",
       "base": "AXIOMS v2.4",

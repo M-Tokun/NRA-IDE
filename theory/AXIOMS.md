@@ -1,17 +1,17 @@
-# AXIOMS_v2.5.md
+# AXIOMS_v2.6.md
 ## NRA-IDE 律環公理・解釈境界レジストリ
 ### Nomological Ring Axioms / Intensional Dynamics Engine
 
 **著者 / Author:** M-Tokuni  
 **プロジェクト / Project:** NRA-IDE  
-**版 / Version:** 2.5  
-**基準旧版 / Base:** AXIOMS v2.4（v2.4の基準旧版：AXIOMS v2.3）  
+**版 / Version:** 2.6  
+**基準旧版 / Base:** AXIOMS v2.5（v2.5の基準旧版：AXIOMS v2.4）  
 **状態 / Status:** 正規版 / Canonical  
 **位置付け / Role:** 唯一公理・NRA構造原則・IDE計算定義・境界状態・不可逆遷移・構造証言の正規文書
 
 ---
 
-# 上段：AXIOMS v2.5 正規本文
+# 上段：AXIOMS v2.6 正規本文
 
 ---
 
@@ -658,6 +658,10 @@ $$
 
 一度不可逆遷移へ到達した場合、後続の瞬間的R値が低下しても、自動的に通常域へ戻してはならない。
 
+入力が不明・不正（CONFESSION）または $\tau=0$ （OUT_OF_DESCRIPTION_DOMAIN）でRを計算できない場合も、不可逆ラッチは直前の値を保つ。ラッチの値自体が不明な場合は不明として扱い、ラッチなしとみなしてはならない。
+
+Even when R cannot be computed because an input is unknown or invalid (CONFESSION) or because $\tau=0$ (OUT_OF_DESCRIPTION_DOMAIN), the irreversible latch keeps its previous value. If the latch value itself is unknown, it is treated as unknown and must not be regarded as unlatched.
+
 ---
 
 ### 10.5 RUPTURE_BOUNDARY
@@ -1109,7 +1113,7 @@ The role of IDE is to connect Cause-Side structural quantities obtained from tho
 文書、コード、コメント、例示、AI説明が競合した場合、次の順で解決する。
 
 ```text
-theory/AXIOMS.md (AXIOMS_v2.5)
+theory/AXIOMS.md (AXIOMS_v2.6)
   > theory/axioms.json
   > theory/NRA-IDE_Foundational_Thesis_Bilingual.md
   > theory/SANDWICH_ARCH.md
@@ -1139,6 +1143,18 @@ theory/AXIOMS.md (AXIOMS_v2.5)
 配置名だけでは正規性を取得しない。正規参照実装として扱うには、本書および`theory/axioms.json`との適合試験に合格しなければならない。適合前の既存実装を、配置だけを理由に正規実装とみなしてはならない。
 
 The normative reference implementation source is located at `nra-core/foundations/NRA-IDE_Architecture_public.py`. The file at `docs/NRA-IDE_Architecture_public.py` is a generated public mirror, not an independent normative source. Generation and SHA-256 equality checks must keep the two synchronized. Normative status additionally requires passing conformance tests against this document and `theory/axioms.json`; location alone does not confer conformance.
+
+---
+
+# 下段：AXIOMS v2.5 からの変更点
+
+---
+
+## 1. 変更の性質
+
+v2.6は、唯一の律環公理、NRA構造原則、一次式 $R=\delta/\tau$ 、定義域、閾値の順序、正規境界状態を変更しない。
+
+v2.6は、§10.4に、Rを計算できない場合も不可逆ラッチが直前の値を保つことを明記する。新たな公理、正規式、正規状態は追加しない。
 
 ---
 
