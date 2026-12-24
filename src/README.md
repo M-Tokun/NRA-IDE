@@ -1,6 +1,6 @@
 # NRA-IDE: Nomological Ring Axioms / Intensional Dynamics Engine
 
-[![License](https://img.shields.io/badge/license-Proprietary-red)](../LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](../LICENSE)
 
 [![Version](https://img.shields.io/badge/version-1.0.0-blue)]()
 
@@ -11,6 +11,13 @@
 > It handles no semantics, optimization, or history.  
 
 > Its behavior is determined solely by structural invariants.
+
+> [!CAUTION]
+> **Earlier demo, non-canonical.** This document and `nra_document_structure`, `nra_llm_pipeline`, and `nra_pre_rna` date from February 2026 and demonstrate a text-format check. Current definitions are in [AXIOMS.md](../theory/AXIOMS.md); the normative reference implementation is [NRA-IDE_Architecture_public.py](../nra-core/foundations/NRA-IDE_Architecture_public.py).
+>
+> - **δ and R here are not the canonical δ and R.** Here δ is a score added for items such as an undefined reference term, short body text (including LLM output), or a wrong section-number format. Canonical δ is obtained from Cause-Side observation and must not be made from generated output (AXIOMS §14). Do not use this R for structural-state decisions, medical use, or equipment control.
+> - Zones A/B/C and `R_op` are an earlier scheme. The current canon uses seven canonical states with `R_handoff`, `R_irrev`, and the irreversible latch (AXIOMS §9, §10).
+> - "Fail-Closed = silence" differs from the current meaning. Autonomous judgment and generation stop; structural testimony continues (AXIOMS §12).
 
 ---
 
@@ -205,6 +212,8 @@ export GOOGLE_API_KEY="..."             # Google Gemini
 
 ## 7. Usage Guide
 
+Run the examples in the `src/` directory. The file names contain hyphens, so `importlib` is used to load them.
+
 ### 7.1 [Post-NRA] Document Structure Engine
 
 Register definitions in GenesisBlock and validate SectionNodes.  
@@ -213,11 +222,11 @@ This is the base engine used by both the LLM pipeline and the full pipeline.
 
 ```python
 
-from nra_document_structure_EN_2026_02_13_0135 import (
+import importlib
 
-    DocumentEngine, DomainType
+doc = importlib.import_module("nra_document_structure_EN_2026-02-13_0135")
 
-)
+DocumentEngine, DomainType = doc.DocumentEngine, doc.DomainType
 
 # Initialize the engine with a domain
 
@@ -309,13 +318,15 @@ Post-NRA validates output; CleanContext prevents contaminated history.
 
 ```python
 
-from nra_llm_pipeline_EN_2026_02_13_0135 import (
+import importlib
 
-    LLMBridge, LLMProvider, NRALLMPipeline
+llm = importlib.import_module("nra_llm_pipeline_EN_2026-02-13_0135")
 
-)
+LLMBridge, LLMProvider, NRALLMPipeline = llm.LLMBridge, llm.LLMProvider, llm.NRALLMPipeline
 
-from nra_document_structure_EN_2026_02_13_0135 import DocumentEngine, DomainType
+doc = importlib.import_module("nra_document_structure_EN_2026-02-13_0135")
+
+DocumentEngine, DomainType = doc.DocumentEngine, doc.DomainType
 
 # Setup engine
 
@@ -349,7 +360,7 @@ pipeline = NRALLMPipeline(
 
 # Run one turn
 
-result = pipeline.run(
+passed, output, turn_id = pipeline.run(
 
     user_input="What is NRA-IDE?",
 
@@ -357,13 +368,11 @@ result = pipeline.run(
 
 )
 
-print(result["status"])    # "PASSED" / "CAVEAT" / "FAIL-CLOSED"
+print(passed)              # True = passed / False = FAIL-CLOSED
 
-print(result["output"])    # Validated text (empty string on FAIL-CLOSED)
+print(output)              # Validated text (empty string on FAIL-CLOSED)
 
-print(result["r_ratio"])   # R = delta/tau value
-
-print(result["turn_id"])   # e.g., "T0001"
+print(turn_id)             # Turn ID
 
 print(pipeline.status())   # Full pipeline state summary
 
@@ -397,11 +406,19 @@ The complete NRA-IDE safety chain.
 
 ```python
 
-from nra_pre_rna_EN_2026_02_13_0135 import NRAFullPipeline
+import importlib
 
-from nra_llm_pipeline_EN_2026_02_13_0135 import LLMBridge, LLMProvider
+pre = importlib.import_module("nra_pre_rna_EN_2026-02-13_0135")
 
-from nra_document_structure_EN_2026_02_13_0135 import DocumentEngine, DomainType
+NRAFullPipeline = pre.NRAFullPipeline
+
+llm = importlib.import_module("nra_llm_pipeline_EN_2026-02-13_0135")
+
+LLMBridge, LLMProvider = llm.LLMBridge, llm.LLMProvider
+
+doc = importlib.import_module("nra_document_structure_EN_2026-02-13_0135")
+
+DocumentEngine, DomainType = doc.DocumentEngine, doc.DomainType
 
 # Setup
 
@@ -514,15 +531,11 @@ print(pipeline.pipeline_status())
 
 ---
 
-## 11. License and Usage Terms
+## 11. License
 
-- **Personal use only** (non-commercial, educational, research)
+- [MIT License](../LICENSE), the same as the whole repository
 
-- **Commercial use requires prior written approval**
-
-- Implementing Pi-1 (reverse derivation) is prohibited
-
-- See [LICENSE](../LICENSE) for details
+- The prohibition of Pi-1 (reverse derivation) is a design rule of NRA-IDE, not a license condition
 
 **Contact:**  
 

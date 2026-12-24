@@ -2,13 +2,20 @@
 
 **NRA-IDE — Nomological Ring Axioms / Intensional Dynamics Engine**
 
-[![License](https://img.shields.io/badge/license-Proprietary-red)](../LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](../LICENSE)
 
 [![Version](https://img.shields.io/badge/version-1.0.0-blue)]()
 
 > **NRA-IDE は因果構造の安全エンジンである。**  
 
 > 意味・最適化・履歴を扱わず、その挙動は構造不変量によってのみ決定される。
+
+> [!CAUTION]
+> **旧版のデモ・非正典。** 本書と `nra_document_structure`・`nra_llm_pipeline`・`nra_pre_rna` は2026年2月の版で、文章の書式を検査するデモである。現行の定義は [AXIOMS.md](../theory/AXIOMS.md)、正規参照実装は [NRA-IDE_Architecture_public.py](../nra-core/foundations/NRA-IDE_Architecture_public.py) による。
+>
+> - **ここでの δ と R は、正典の δ と R ではない。** δ は、参照語が未定義、本文（LLMの出力文を含む）が短い、節番号の形式が違う、といった項目ごとに加える点数である。正典の δ は Cause-Side 観測から得る量であり、生成物から作ってはならない（AXIOMS §14）。この R を、構造状態の判定、医療、機器の制御に使わない。
+> - Zone A/B/C と `R_op` は旧方式である。現行は7つの正規状態を使い、`R_handoff`・`R_irrev`・不可逆ラッチを持つ（AXIOMS §9・§10）。
+> - 「Fail-Closed＝沈黙」は現行の意味と異なる。止まるのは自律判断や生成で、構造証言は続く（AXIOMS §12）。
 
 ---
 
@@ -189,17 +196,19 @@ export OPENAI_API_KEY="your-key-here"
 
 ## 7. 各ファイルの使い方
 
+使用例は `src/` の中で実行する。ファイル名にハイフンがあるため、`importlib` で読み込む。
+
 ### 7.1 [Post-NRA] nra_document_structure（構造文書エンジン）
 
 GenesisBlock に定義を登録し、SectionNode を検証する基盤エンジン。
 
 ```python
 
-from nra_document_structure_EN_2026_02_13_0135 import (
+import importlib
 
-    DocumentEngine, DomainType
+doc = importlib.import_module("nra_document_structure_EN_2026-02-13_0135")
 
-)
+DocumentEngine, DomainType = doc.DocumentEngine, doc.DomainType
 
 # 文書エンジンを初期化（ドメイン指定）
 
@@ -249,13 +258,15 @@ LLMを外部生成装置として接続し、Post-NRA検証とCleanContext管理
 
 ```python
 
-from nra_llm_pipeline_EN_2026_02_13_0135 import (
+import importlib
 
-    LLMBridge, LLMProvider, NRALLMPipeline
+llm = importlib.import_module("nra_llm_pipeline_EN_2026-02-13_0135")
 
-)
+LLMBridge, LLMProvider, NRALLMPipeline = llm.LLMBridge, llm.LLMProvider, llm.NRALLMPipeline
 
-from nra_document_structure_EN_2026_02_13_0135 import DocumentEngine, DomainType
+doc = importlib.import_module("nra_document_structure_EN_2026-02-13_0135")
+
+DocumentEngine, DomainType = doc.DocumentEngine, doc.DomainType
 
 # エンジンとブリッジを初期化
 
@@ -275,7 +286,7 @@ pipeline = NRALLMPipeline(doc_engine=engine, llm_bridge=bridge)
 
 # 1ターン実行
 
-result = pipeline.run(
+passed, output, turn_id = pipeline.run(
 
     user_input="What is NRA-IDE?",
 
@@ -283,9 +294,9 @@ result = pipeline.run(
 
 )
 
-print(result["status"])   # PASSED / CAVEAT / FAIL-CLOSED
+print(passed)             # True＝通過 / False＝FAIL-CLOSED
 
-print(result["output"])   # 検証済みテキスト（FAIL-CLOSEDは空文字）
+print(output)             # 検証済みテキスト（FAIL-CLOSEDは空文字）
 
 print(pipeline.status())  # パイプライン状態
 
@@ -297,11 +308,19 @@ Pre-NRA（入力フィルター）を含む完全な3層パイプライン。
 
 ```python
 
-from nra_pre_rna_EN_2026_02_13_0135 import NRAFullPipeline
+import importlib
 
-from nra_llm_pipeline_EN_2026_02_13_0135 import LLMBridge, LLMProvider
+pre = importlib.import_module("nra_pre_rna_EN_2026-02-13_0135")
 
-from nra_document_structure_EN_2026_02_13_0135 import DocumentEngine, DomainType
+NRAFullPipeline = pre.NRAFullPipeline
+
+llm = importlib.import_module("nra_llm_pipeline_EN_2026-02-13_0135")
+
+LLMBridge, LLMProvider = llm.LLMBridge, llm.LLMProvider
+
+doc = importlib.import_module("nra_document_structure_EN_2026-02-13_0135")
+
+DocumentEngine, DomainType = doc.DocumentEngine, doc.DomainType
 
 engine = DocumentEngine("Full Pipeline Test", DomainType.TECHNICAL)
 
@@ -360,15 +379,11 @@ print(pipeline.pipeline_status())
 
 ---
 
-## 9. ライセンスと利用規約
+## 9. ライセンス
 
-- **個人利用のみ許可**（非商用・教育・研究目的）
+- リポジトリ全体と同じ [MIT License](../LICENSE)
 
-- **商用利用には事前の書面承諾が必要**
-
-- Π⁻¹（逆導出）の実装は禁止
-
-- 詳細は [LICENSE](../LICENSE) を参照
+- Π⁻¹（逆導出）の禁止は NRA-IDE の設計規則であり、ライセンスの条件ではない
 
 **問い合わせ：**  
 
