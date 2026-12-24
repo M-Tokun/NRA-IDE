@@ -895,5 +895,5 @@ R値の外部読み取り = 接続（OK）
 
 *FILE: NRA-IDE_AUTOSAR_Integration_2026-02-24_v2.md*
 
-*© M-Tokuni — MIT License (非商用・教育・研究目的)*
+*© M-Tokuni — MIT License*
 

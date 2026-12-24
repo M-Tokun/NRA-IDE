@@ -492,5 +492,5 @@ OTA で失ってはならないもの:
 
 *FILE: NRA-IDE_OTA_Gate_Verification_2026-02-24_v1.md*
 
-*© M-Tokuni — MIT License (非商用・教育・研究目的)*
+*© M-Tokuni — MIT License*
 
