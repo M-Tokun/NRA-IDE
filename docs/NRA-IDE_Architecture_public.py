@@ -43,12 +43,12 @@ FIXED_STRUCTURAL_NOTICE_SCHEMA: Dict[str, Any] = {
     "target_state": "Optional[str]",
     "observation_state": "string",
     "observation_channels": "list[dict]",
-    "logging_state": "string",
-    "communication_state": "string",
+    "logging_state": "Optional[string]",
+    "communication_state": "Optional[string]",
     "execution_authority": "string",
     "authority_transfer_scope": "list[str]",
     "structural_testimony_route": "string",
-    "audit_log_route": "string",
+    "audit_log_route": "Optional[string]",
     "audit_log_custody": "string",
     "structural_testimony_mode": "string",
     "structural_testimony": "string",
@@ -192,7 +192,7 @@ def _normalize_observation_channels(channels: Optional[List[Dict[str, Any]]]) ->
         state = channel.get("state")
         if not isinstance(sensor_id, str) or not sensor_id or sensor_id in seen:
             raise ValueError("sensor_id must be unique and non-empty.")
-        if state not in OBSERVATION_CHANNEL_STATES:
+        if not isinstance(state, str) or state not in OBSERVATION_CHANNEL_STATES:
             raise ValueError("observation channel state is not canonical.")
         if state == "ACTIVE":
             if not _finite_number(channel.get("last_valid_value")):
@@ -236,8 +236,8 @@ def _notice(
     irreversible_latched: Optional[bool] = False,
     declared_target: Optional[str] = None,
     observation_channels: Optional[List[Dict[str, Any]]] = None,
-    logging_state: str = "ACTIVE",
-    communication_state: str = "ACTIVE",
+    logging_state: Optional[str] = "ACTIVE",
+    communication_state: Optional[str] = "ACTIVE",
     execution_authority: str = "AUTONOMOUS_CURRENT_PATH",
     testimony_mode: str = "CONTINUOUS",
     autonomous: bool = False,
@@ -304,7 +304,8 @@ def _notice(
         if execution_authority == "EXTERNAL_PREDEFINED"
         else [],
         "structural_testimony_route": "ACTIVE",
-        "audit_log_route": "ACTIVE" if logging_state == "ACTIVE" else "LOGGING_LOST",
+        # The route follows the logging channel; an unknown channel stays None.
+        "audit_log_route": logging_state,
         "audit_log_custody": "DOMAIN_DEFINED_UNCHANGED_BY_HANDOFF",
         "structural_testimony_mode": testimony_mode,
         # Compatibility view; canonical callers use structural_testimony_mode.
@@ -320,6 +321,19 @@ DECLARATION_INPUTS = ("declared_target", "unit", "source", "observed_at", "input
 def _readable_latch(value: Any) -> Optional[bool]:
     """Return a boolean latch unchanged, or None when the latch is unknown."""
     return value if isinstance(value, bool) else None
+
+
+def _readable_state(value: Any, states: set) -> Optional[str]:
+    """Return a canonical channel state, or None when the state is unknown."""
+    return value if isinstance(value, str) and value in states else None
+
+
+def _readable_channels(value: Any) -> List[Dict[str, Any]]:
+    """Return valid channel records, or an empty list when they are unreadable."""
+    try:
+        return _normalize_observation_channels(value)
+    except ValueError:
+        return []
 
 
 def _declared_text(value: Any) -> Optional[str]:
@@ -340,6 +354,9 @@ def _confession(
     input_exception_log: Optional[List[str]] = None,
     irreversible_latched: Optional[bool] = False,
     declared_target: Optional[str] = None,
+    observation_channels: Optional[List[Dict[str, Any]]] = None,
+    logging_state: Optional[str] = None,
+    communication_state: Optional[str] = None,
 ) -> Dict[str, Any]:
     return _notice(
         "CONFESSION",
@@ -352,6 +369,9 @@ def _confession(
         irreversible_latched=irreversible_latched,
         execution_authority=_authority_for_latch(irreversible_latched),
         declared_target=declared_target,
+        observation_channels=observation_channels,
+        logging_state=logging_state,
+        communication_state=communication_state,
     )
 
 
@@ -411,6 +431,8 @@ def nra_ide_core_evaluation(
         underspecified inputs return ``CONFESSION``; zero tau returns
         ``OUT_OF_DESCRIPTION_DOMAIN``. Both keep the supplied latch value; a
         non-boolean latch is returned as ``None`` (unknown), never as false.
+        Both also keep the supplied observation, logging, and communication
+        channels; a non-canonical state is returned as ``None``, never ACTIVE.
 
     ``declared_target``, ``unit``, ``source``, ``observed_at``, and ``input_side``
     have no defaults: omitting any of them returns ``CONFESSION`` (AXIOMS §6).
@@ -423,6 +445,17 @@ def nra_ide_core_evaluation(
     latch = _readable_latch(irreversible_latched)
     double = _double_fluctuation(d_delta_dt, d_tau_dt)
     target = _declared_text(declared_target)
+    # An input exception must not erase what was supplied independently of it.
+    carried = dict(
+        delta=delta,
+        tau=tau,
+        irreversible_latched=latch,
+        declared_target=target,
+        observation_channels=_readable_channels(observation_channels),
+        logging_state=_readable_state(logging_state, LOGGING_CHANNEL_STATES),
+        communication_state=_readable_state(communication_state, COMMUNICATION_CHANNEL_STATES),
+        input_exception_log=input_exception_log or audit_log,
+    )
     supplied = (declared_target, unit, source, observed_at, input_side)
     unknown = [
         name
@@ -432,71 +465,43 @@ def nra_ide_core_evaluation(
     if unknown:
         return _confession(
             "Declared inputs are unknown; values were not inferred.",
-            irreversible_latched=latch,
-            declared_target=target,
-            delta=delta,
-            tau=tau,
             missing=unknown,
-            input_exception_log=input_exception_log or audit_log,
+            **carried,
         )
-    if logging_state not in LOGGING_CHANNEL_STATES:
+    if carried["logging_state"] is None:
         return _confession(
             "logging_state is not canonical.",
-            irreversible_latched=latch,
-            declared_target=target,
-            delta=delta,
-            tau=tau,
-            input_exception_log=input_exception_log or audit_log,
+            **carried,
         )
-    if communication_state not in COMMUNICATION_CHANNEL_STATES:
+    if carried["communication_state"] is None:
         return _confession(
             "communication_state is not canonical.",
-            irreversible_latched=latch,
-            declared_target=target,
-            delta=delta,
-            tau=tau,
-            input_exception_log=input_exception_log or audit_log,
+            **carried,
         )
     try:
         normalized_channels = _normalize_observation_channels(observation_channels)
     except ValueError as error:
         return _confession(
             str(error),
-            irreversible_latched=latch,
-            declared_target=target,
-            delta=delta,
-            tau=tau,
-            input_exception_log=input_exception_log or audit_log,
+            **carried,
         )
     if input_side != "CAUSE_SIDE":
         return _confession(
             "Structural variables must come from Cause-Side observations or pre-fixed Cause-Side transformations.",
-            irreversible_latched=latch,
-            declared_target=target,
-            delta=delta,
-            tau=tau,
             missing=["Cause-Side authority"],
-            input_exception_log=input_exception_log or audit_log,
+            **carried,
         )
     if not _finite_number(delta) or not _finite_number(tau):
         return _confession(
             "delta and tau must be finite real Cause-Side values.",
-            irreversible_latched=latch,
-            declared_target=target,
-            delta=delta,
-            tau=tau,
-            input_exception_log=input_exception_log or audit_log,
+            **carried,
         )
     delta = float(delta)
     tau = float(tau)
     if tau < 0.0 or delta < 0.0:
         return _confession(
             "delta must be non-negative and tau must not be negative.",
-            irreversible_latched=latch,
-            declared_target=target,
-            delta=delta,
-            tau=tau,
-            input_exception_log=input_exception_log or audit_log,
+            **carried,
         )
     if tau == 0.0:
         return _notice(
@@ -519,20 +524,12 @@ def nra_ide_core_evaluation(
     if not isinstance(irreversible_latched, bool):
         return _confession(
             "irreversible_latched must be a boolean.",
-            irreversible_latched=latch,
-            declared_target=target,
-            delta=delta,
-            tau=tau,
-            input_exception_log=input_exception_log or audit_log,
+            **carried,
         )
     if trend is not None and not isinstance(trend, str):
         return _confession(
             "trend must be a string or None.",
-            irreversible_latched=latch,
-            declared_target=target,
-            delta=delta,
-            tau=tau,
-            input_exception_log=input_exception_log or audit_log,
+            **carried,
         )
 
     handoff_values = [
@@ -545,11 +542,7 @@ def nra_ide_core_evaluation(
         if any(value != r_handoff for _, value in handoff_values[1:]):
             return _confession(
                 "r_handoff and its legacy aliases provide conflicting handoff thresholds.",
-                irreversible_latched=latch,
-                declared_target=target,
-                delta=delta,
-                tau=tau,
-                input_exception_log=input_exception_log or audit_log,
+                **carried,
             )
     missing_thresholds = [
         name
@@ -559,42 +552,26 @@ def nra_ide_core_evaluation(
     if missing_thresholds:
         return _confession(
             "Canonical threshold rules are incomplete; values were not inferred.",
-            irreversible_latched=latch,
-            declared_target=target,
-            delta=delta,
-            tau=tau,
             missing=missing_thresholds,
-            input_exception_log=input_exception_log or audit_log,
+            **carried,
         )
     if not all(_finite_number(v) for v in (r_warn, r_handoff, r_irrev)):
         return _confession(
             "Canonical thresholds must be finite real values.",
-            irreversible_latched=latch,
-            declared_target=target,
-            delta=delta,
-            tau=tau,
-            input_exception_log=input_exception_log or audit_log,
+            **carried,
         )
     r_warn, r_handoff, r_irrev = float(r_warn), float(r_handoff), float(r_irrev)
     if not (0.0 <= r_warn < r_handoff < r_irrev < 1.0):
         return _confession(
             "Thresholds must satisfy 0 <= R_warn < R_handoff < R_irrev < 1.0.",
-            irreversible_latched=latch,
-            declared_target=target,
-            delta=delta,
-            tau=tau,
-            input_exception_log=input_exception_log or audit_log,
+            **carried,
         )
 
     ratio = delta / tau
     if not math.isfinite(ratio):
         return _confession(
             "Canonical R could not be represented as a finite value; inputs were not converted to infinite R.",
-            irreversible_latched=latch,
-            declared_target=target,
-            delta=delta,
-            tau=tau,
-            input_exception_log=input_exception_log or audit_log,
+            **carried,
         )
     thresholds = {"R_warn": r_warn, "R_handoff": r_handoff, "R_irrev": r_irrev}
     common = dict(
@@ -785,7 +762,16 @@ def pre_nra_input_gate(raw_input: Any) -> Dict[str, Any]:
     """
     if not isinstance(raw_input, dict):
         return _confession("Pre-NRA input must be a dictionary.", irreversible_latched=None)
-    latch = _readable_latch(raw_input.get("irreversible_latched", False))
+    carried = dict(
+        irreversible_latched=_readable_latch(raw_input.get("irreversible_latched", False)),
+        observation_channels=_readable_channels(raw_input.get("observation_channels")),
+        logging_state=_readable_state(
+            raw_input.get("logging_state", "ACTIVE"), LOGGING_CHANNEL_STATES
+        ),
+        communication_state=_readable_state(
+            raw_input.get("communication_state", "ACTIVE"), COMMUNICATION_CHANNEL_STATES
+        ),
+    )
     missing = [name for name in ("delta", "tau") if name not in raw_input]
     missing += [
         name for name in DECLARATION_INPUTS if _declared_text(raw_input.get(name)) is None
@@ -794,12 +780,12 @@ def pre_nra_input_gate(raw_input: Any) -> Dict[str, Any]:
         return _confession(
             "Pre-NRA input is missing required variables.",
             missing=missing,
-            irreversible_latched=latch,
+            **carried,
         )
     if raw_input["input_side"] != "CAUSE_SIDE":
         return _confession(
             "Pre-NRA rejected Effect-Side structural authority.",
-            irreversible_latched=latch,
+            **carried,
         )
     return {**raw_input, "status": "SANITIZED_INPUT"}
 

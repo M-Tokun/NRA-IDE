@@ -14,4 +14,5 @@ from gate._canonical_threshold import ThresholdGuardian, SafetyAction, SafetySta
 __all__ = ['ThresholdGuardian', 'SafetyAction', 'SafetyStatus']
 
 if __name__ == '__main__':
-    print(ThresholdGuardian().evaluate(0.1, 1.0, timestamp='DEMO_T0').as_dict())
+    print(ThresholdGuardian().evaluate(0.1, 1.0, timestamp='DEMO_T0',
+                                        input_side='CAUSE_SIDE').as_dict())

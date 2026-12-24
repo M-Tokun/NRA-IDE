@@ -1,4 +1,4 @@
-"""Latch retention of the reference implementation across input exceptions."""
+"""Latch and channel retention of the reference across input exceptions."""
 
 import importlib.util
 import math
@@ -60,6 +60,45 @@ class LatchRetentionTests(unittest.TestCase):
                         result["execution_authority"],
                         "EXTERNAL_PREDEFINED" if latch else "AUTONOMOUS_CURRENT_PATH",
                     )
+
+    def test_every_input_exception_keeps_the_channels(self):
+        channels = [{"sensor_id": "sensor-a", "state": "OBSERVATION_LOST"}]
+        supplied = {
+            "observation_channels": channels,
+            "logging_state": "LOGGING_LOST",
+            "communication_state": "COMMUNICATION_LOST",
+        }
+        for name, (args, options) in self.exceptions.items():
+            with self.subTest(case=name):
+                result = evaluate(*args, **{**supplied, **options})
+                self.assertIn(result["status"], {"CONFESSION", "OUT_OF_DESCRIPTION_DOMAIN"})
+                unreadable = {"observation_channels": []}
+                for field, value in supplied.items():
+                    expected = unreadable.get(field) if field in options else value
+                    self.assertEqual(result[field], expected, field)
+                self.assertEqual(result["audit_log_route"], result["logging_state"])
+
+    def test_unknown_channel_state_is_not_reported_active(self):
+        for value in ("?", None, [], 1):
+            for field in ("logging_state", "communication_state"):
+                with self.subTest(field=field, value=value):
+                    result = evaluate(0.1, **{field: value})
+                    self.assertEqual(result["status"], "CONFESSION")
+                    self.assertIsNone(result[field])
+        result = evaluate(0.1, observation_channels=[{"sensor_id": "s", "state": []}])
+        self.assertEqual(result["status"], "CONFESSION")
+
+    def test_pre_gate_keeps_the_channels(self):
+        channels = [{"sensor_id": "sensor-a", "state": "OBSERVATION_LOST"}]
+        raw = {**OPTIONS, "delta": 0.1, "observation_channels": channels,
+               "logging_state": "LOGGING_LOST", "communication_state": "COMMUNICATION_LOST"}
+        for case in (raw, {**raw, "tau": 1.0, "input_side": "EFFECT_SIDE"}):
+            with self.subTest(case=case):
+                result = NRA.pre_nra_input_gate(case)
+                self.assertEqual(result["status"], "CONFESSION")
+                self.assertEqual(result["observation_channels"], channels)
+                self.assertEqual(result["logging_state"], "LOGGING_LOST")
+                self.assertEqual(result["communication_state"], "COMMUNICATION_LOST")
 
     def test_chained_evaluation_does_not_return_to_permit(self):
         for args in ((math.nan, 1.0), (0.1, 0.0)):

@@ -135,7 +135,7 @@ class ThresholdGuardian:
                     observed_at=observed_at, input_side=input_side)
 
     def evaluate(self, current_fluctuation: Any, defined_thickness: Any, *,
-                 timestamp=None, source=None, input_side='CAUSE_SIDE',
+                 timestamp=None, source=None, input_side=None,
                  d_delta_dt=None, d_tau_dt=None, trend=None,
                  observation_channels=None, logging_state='ACTIVE',
                  communication_state='ACTIVE'):
@@ -145,6 +145,7 @@ class ThresholdGuardian:
         must already have been constructed by the declared Cause-Side rules.
         A nonempty observation timestamp is required; source defaults only to
         the source fixed in the declaration, never to an inferred source.
+        input_side has no default: omitting it returns CONFESSION.
         """
         delta, tau = current_fluctuation, defined_thickness
         target = getattr(self, '_declaration', {}).get('declared_target')
@@ -161,7 +162,9 @@ class ThresholdGuardian:
             except (ValueError, TypeError):
                 error = 'Observation channel metadata is invalid'
         if error:
-            notice = REFERENCE.nra_ide_core_evaluation(None, tau)
+            notice = REFERENCE.nra_ide_core_evaluation(
+                None, tau, observation_channels=observation_channels,
+                logging_state=logging_state, communication_state=communication_state)
             notice['message'] = error
             notice['missing_information'] = ['valid configuration or observation provenance']
             notice['input_exception_log'] = self._exceptions + [error]
@@ -175,22 +178,6 @@ class ThresholdGuardian:
                 logging_state=logging_state, communication_state=communication_state,
                 structural_disclosure_log=self._disclosure,
                 input_exception_log=self._exceptions)
-        # Input validity and surviving channels are independent dimensions.
-        # The reference's input-exception result does not carry channel inputs,
-        # so preserve independently valid channel metadata here without turning
-        # missing observations into zero or inferring a healthy channel.
-        if notice['status'] in {'CONFESSION', 'OUT_OF_DESCRIPTION_DOMAIN'}:
-            try:
-                channels = REFERENCE._normalize_observation_channels(observation_channels)
-                notice['observation_channels'] = channels
-                notice['observation_state'] = REFERENCE._aggregate_observation_state(channels)
-            except (ValueError, TypeError):
-                pass
-            if isinstance(logging_state, str) and logging_state in REFERENCE.LOGGING_CHANNEL_STATES:
-                notice['logging_state'] = logging_state
-                notice['audit_log_route'] = 'ACTIVE' if logging_state == 'ACTIVE' else 'LOGGING_LOST'
-            if isinstance(communication_state, str) and communication_state in REFERENCE.COMMUNICATION_CHANNEL_STATES:
-                notice['communication_state'] = communication_state
         self._irreversible_latched |= notice['irreversible_latched']
         self._ruptured |= notice['status'] == 'RUPTURE_BOUNDARY'
         notice['declared_target'] = target

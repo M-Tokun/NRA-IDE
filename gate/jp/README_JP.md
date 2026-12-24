@@ -9,14 +9,14 @@ from gate.jp import ThresholdGuardian
 
 demo = json.loads(Path('config/ide_presets.json').read_text(encoding='utf-8'))['presets']['SOFTWARE_DEMO']
 gate = ThresholdGuardian(config=demo)  # 未検証のソフトウェア例のみ
-notice = gate.evaluate(0.995, 1.0, timestamp='DEMO_T0').as_dict()
+notice = gate.evaluate(0.995, 1.0, timestamp='DEMO_T0', input_side='CAUSE_SIDE').as_dict()
 assert notice['status'] == 'IRREVERSIBLE_TRANSITION'
 assert notice['fail_closed'] is True
 ```
 
-引数なしconstructorは宣言未設定のJSONを読むため、CONFESSIONで遮断する。観測時点・宣言の不足、不正入力、旧schemaを許可に変換しない。実評価には評価前に宣言したドメイン固有設定を用いる。
+引数なしconstructorは宣言未設定のJSONを読むため、CONFESSIONで遮断する。観測時点・入力区分・宣言の不足、不正入力、旧schemaを許可に変換しない。実評価には評価前に宣言したドメイン固有設定を用いる。
 
-互換性: evaluate(delta,tau)の位置引数は保持するが、timestampが必要。SafetyStatusのlevel_name/action/ratio/messageを保持し、全文noticeを追加した。状態は正規7名称、運用動作はCONTINUE/LOG_WARN/FAIL_CLOSED。旧EMERGENCY_BRAKE/SYSTEM_HALTは現行動作ではない。不正なRはNone、tau=0はOUT_OF_DESCRIPTION_DOMAIN、負のdeltaを正値へ補正しない。
+互換性: evaluate(delta,tau)の位置引数は保持するが、timestampとinput_side='CAUSE_SIDE'が必要。SafetyStatusのlevel_name/action/ratio/messageを保持し、全文noticeを追加した。状態は正規7名称、運用動作はCONTINUE/LOG_WARN/FAIL_CLOSED。旧EMERGENCY_BRAKE/SYSTEM_HALTは現行動作ではない。不正なRはNone、tau=0はOUT_OF_DESCRIPTION_DOMAIN、負のdeltaを正値へ補正しない。
 
 同一instanceが不可逆・対象破断の履歴を保持し、reset APIはない。観測・記録・通信は別次元。破断後にRが下がっても固定証言を継続する。不正な新入力はCONFESSIONとし、target_state=RUPTURE_BOUNDARYを解除しない。再起動をまたぐ履歴を呼出し側で保存する。本adapterは履歴永続化を伴う安全サービスではない。
 

@@ -29,6 +29,7 @@ def demo_config():
 
 class CanonicalGateMigrationTests(unittest.TestCase):
     def evaluate(self, delta, tau=1, guardian=None, **kw):
+        kw.setdefault('input_side', 'CAUSE_SIDE')
         return (guardian or GATE.ThresholdGuardian(config=demo_config())).evaluate(delta, tau, timestamp='TEST_T0', **kw)
 
     def test_before_equal_after_every_boundary(self):
@@ -67,7 +68,10 @@ class CanonicalGateMigrationTests(unittest.TestCase):
 
     def test_missing_provenance_effect_side_and_unknown_declarations(self):
         g = GATE.ThresholdGuardian(config=demo_config())
-        self.assertEqual(g.evaluate(0.1,1).status, 'CONFESSION')
+        self.assertEqual(g.evaluate(0.1,1,input_side='CAUSE_SIDE').message, 'Observation timestamp is unknown')
+        omitted = g.evaluate(0.1,1,timestamp='TEST_T0')
+        self.assertEqual(omitted.status, 'CONFESSION')
+        self.assertEqual(omitted.notice['missing_information'], ['input_side'])
         self.assertEqual(self.evaluate(0.1,source='other').status, 'CONFESSION')
         self.assertEqual(self.evaluate(0.1,input_side='EFFECT_SIDE').status, 'CONFESSION')
         for field in GATE.DECLARATION_FIELDS:
@@ -118,6 +122,20 @@ class CanonicalGateMigrationTests(unittest.TestCase):
         self.assertEqual(invalid.notice['observation_state'],'ACTIVE')
         self.assertEqual(invalid.notice['logging_state'],'LOGGING_LOST')
         self.assertEqual(invalid.notice['target_state'],'RUPTURE_BOUNDARY')
+
+    def test_adapter_exceptions_keep_supplied_channels(self):
+        channels=[{'sensor_id':'TEST_SENSOR','state':'OBSERVATION_LOST'}]
+        for name,g,kw in (('configuration',GATE.ThresholdGuardian(config={}),{}),
+                          ('source',None,{'source':'other'}), ('input_side',None,{'input_side':None})):
+            with self.subTest(name=name):
+                notice=self.evaluate(0.1,guardian=g,observation_channels=channels,
+                                     logging_state='LOGGING_LOST',communication_state='COMMUNICATION_LOST',**kw).notice
+                self.assertEqual(notice['status'],'CONFESSION')
+                self.assertEqual(notice['observation_channels'],channels)
+                self.assertEqual(notice['observation_state'],'OBSERVATION_LOST')
+                self.assertEqual(notice['logging_state'],'LOGGING_LOST')
+                self.assertEqual(notice['audit_log_route'],'LOGGING_LOST')
+                self.assertEqual(notice['communication_state'],'COMMUNICATION_LOST')
 
     def test_reference_parity_without_history(self):
         for delta,tau in ((0.1,1),(0.4,1),(0.6,1),(0.8,1),(1,1),(0,0),(-1,1)):
