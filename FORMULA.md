@@ -10,7 +10,7 @@
 
 この文書は、NRA-IDEで使用する式、変数、定義域、初期条件、差分条件、数値安定条件を定める。
 
-本書の正規IDE計算系は、各領域の支配方程式を置き換えるものではない。Cause-Side観測から\(\delta\)および\(\tau\)を導出する物理式、単位、変換規則および具体的閾値は領域ごとに定義する。不変なのはIDEの境界評価構造であり、現場固有の物理方程式ではない。
+本書の正規IDE計算系は、各領域の支配方程式を置き換えるものではない。Cause-Side観測から $\delta$ および $\tau$ を導出する物理式、単位、変換規則および具体的閾値は領域ごとに定義する。不変なのはIDEの境界評価構造であり、現場固有の物理方程式ではない。
 
 律環公理は「存在は生成である。」の一つだけであり、第二公理以降は存在しない。本書の一次式と二次式は、公理ではなくIDEの二つの正規計算系である。それ以外の式は、派生式、補助式または補完式として扱う。分類と意味が衝突する場合は、`theory/AXIOMS.md`および機械可読な同期表現`theory/axioms.json`を優先する。
 
@@ -18,7 +18,7 @@
 
 This document defines the equations, variables, domains, initial conditions, difference conditions, and numerical-stability requirements used in NRA-IDE.
 
-The canonical IDE calculation systems in this document do not replace the governing equations of individual domains. The physical equations, units, transformation rules, and concrete thresholds used to derive \(\delta\) and \(\tau\) from Cause-Side observations must be defined separately for each domain. The invariant is the IDE boundary-evaluation structure, not the domain-specific physical equation.
+The canonical IDE calculation systems in this document do not replace the governing equations of individual domains. The physical equations, units, transformation rules, and concrete thresholds used to derive $\delta$ and $\tau$ from Cause-Side observations must be defined separately for each domain. The invariant is the IDE boundary-evaluation structure, not the domain-specific physical equation.
 
 There is exactly one Nomological Ring Axiom: “Existence is Generation.” No second or subsequent axiom exists. The Primary and Secondary Formulas in this document are the two canonical IDE calculation systems, not axioms. Every other equation is treated as a derived, auxiliary, or complementary formula. If classification or meaning conflicts, `theory/AXIOMS.md` and its machine-readable synchronized representation `theory/axioms.json` take precedence.
 
@@ -294,9 +294,9 @@ R\to1.0^{-}
 S\to+\infty
 $$
 
-\(\tau\)が極限近傍で正かつ有限な上界を持つ場合、\(R\to1.0^{-}\)から\(\tau(1-R)\to0^{+}\)が従う。\(\tau\)がRとともに変化する一般の場合、\(R\to1.0^{-}\)だけでは\(S\to+\infty\)を保証しない。
+$\tau$ が極限近傍で正かつ有限な上界を持つ場合、 $R\to1.0^{-}$ から $\tau(1-R)\to0^{+}$ が従う。 $\tau$ がRとともに変化する一般の場合、 $R\to1.0^{-}$ だけでは $S\to+\infty$ を保証しない。
 
-Equivalently, \(S\to+\infty\) when \(\tau-\delta\to0^{+}\). When the limit is expressed through the Primary Formula, \(R\to1.0^{-}\) implies divergence only when \(\tau(1-R)\to0^{+}\). This condition follows when \(\tau\) is positive and bounded above near the limit. If \(\tau\) varies with \(R\) without that condition, \(R\to1.0^{-}\) alone does not guarantee \(S\to+\infty\).
+Equivalently, $S\to+\infty$ when $\tau-\delta\to0^{+}$. When the limit is expressed through the Primary Formula, $R\to1.0^{-}$ implies divergence only when $\tau(1-R)\to0^{+}$. This condition follows when $\tau$ is positive and bounded above near the limit. If $\tau$ varies with $R$ without that condition, $R\to1.0^{-}$ alone does not guarantee $S\to+\infty$.
 
 $S$ は単位付きの残存吸収余白 $M_{\tau}$ の逆数である。無次元の $M_R$ の逆数ではない。
 
@@ -685,7 +685,7 @@ For $x_{\mathrm{exact}}$, $F_{\mathrm{IDE}}(x)$, $\Phi(x)$, and each parameter, 
 
 ### 次元整合条件 / Dimensional Consistency
 
-\([x]=X\)、\([t]=T\)とする。残差 \(\xi=x_{\mathrm{exact}}-x\) と残差ゲートの加算 \(k+|\xi|\) を成立させるため、次を満たさなければならない。
+$[x]=X$ 、 $[t]=T$ とする。残差 $\xi=x_{\mathrm{exact}}-x$ と残差ゲートの加算 $k+|\xi|$ を成立させるため、次を満たさなければならない。
 
 $$
 [x_{\mathrm{exact}}]=[\xi]=[k]=X
@@ -725,7 +725,7 @@ $$
 XT^{-2}
 $$
 
-Let \([x]=X\) and \([t]=T\). Dimensional validity of \(\xi=x_{\mathrm{exact}}-x\) and \(k+|\xi|\) requires \([x_{\mathrm{exact}}]=[\xi]=[k]=X\), which gives \([G(\xi)]=X\). The complementary equation is dimensionally homogeneous only when \([\gamma]=T^{-1}\), \([F_{\mathrm{IDE}}(x)]=XT^{-2}\), and \([\Phi(x)]=T^{-2}\). A domain may choose its own units, but it must establish these dimensional relations before computation.
+Let $[x]=X$ and $[t]=T$. Dimensional validity of $\xi=x_{\mathrm{exact}}-x$ and $k+|\xi|$ requires $[x_{\mathrm{exact}}]=[\xi]=[k]=X$, which gives $[G(\xi)]=X$. The complementary equation is dimensionally homogeneous only when $[\gamma]=T^{-1}$, $[F_{\mathrm{IDE}}(x)]=XT^{-2}$, and $[\Phi(x)]=T^{-2}$. A domain may choose its own units, but it must establish these dimensional relations before computation.
 
 ---
 

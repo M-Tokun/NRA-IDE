@@ -45,15 +45,15 @@ NRA-IDEに関するコード、コメント、例示、AI説明、派生文書�
 
 | 記号 | 意味 | Symbol | Meaning |
 |---|---|---|---|
-| \(\delta\) | 蓄積ズレ | delta | Accumulated Deviation |
-| \(\tau\) | 吸収厚み | tau | Absorption Thickness |
-| \(R\) | 境界接近比 | R | Boundary Approach Ratio |
-| \(R_{\mathrm{warn}}\) | 境界接近警告点 | R_warn | Boundary Warning Point |
-| \(R_{\mathrm{handoff}}\) | 境界前人間委譲点 | R_handoff | Pre-Boundary Human Handoff Point |
-| \(R_{\mathrm{irrev}}\) | 不可逆遷移開始点 | R_irrev | Irreversible Transition Onset |
-| \(\omega\) | 構造連続性 | omega | Structural Continuity |
-| \(\epsilon\) | 最小閾値・ゼロ近傍 | epsilon | Minimum threshold / near-zero |
-| \(\emptyset\) | 定義域外 | empty set | Out of domain |
+| $\delta$ | 蓄積ズレ | delta | Accumulated Deviation |
+| $\tau$ | 吸収厚み | tau | Absorption Thickness |
+| $R$ | 境界接近比 | R | Boundary Approach Ratio |
+| $R_{\mathrm{warn}}$ | 境界接近警告点 | R_warn | Boundary Warning Point |
+| $R_{\mathrm{handoff}}$ | 境界前人間委譲点 | R_handoff | Pre-Boundary Human Handoff Point |
+| $R_{\mathrm{irrev}}$ | 不可逆遷移開始点 | R_irrev | Irreversible Transition Onset |
+| $\omega$ | 構造連続性 | omega | Structural Continuity |
+| $\epsilon$ | 最小閾値・ゼロ近傍 | epsilon | Minimum threshold / near-zero |
+| $\emptyset$ | 定義域外 | empty set | Out of domain |
 
 `R_op`、`Rop`、`rop`は、旧文書または旧APIから`R_handoff`へ正規化するためだけの後方互換aliasである。新しい正典文書・構造証言・APIでは`R_handoff`を用いる。aliasは別の閾値または別の状態を定義しない。
 
@@ -145,11 +145,11 @@ This statement is not a second axiom. It is an NRA structural principle adopted 
 
 生成が続く限り、構造には履歴が蓄積する。
 
-その蓄積が \(\delta\) であり、それを受け止める構造の余裕が \(\tau\) である。
+その蓄積が $\delta$ であり、それを受け止める構造の余裕が $\tau$ である。
 
 As long as generation continues, history accumulates within the structure.
 
-That accumulation is \(\delta\), and the structural margin that receives it is \(\tau\).
+That accumulation is $\delta$, and the structural margin that receives it is $\tau$.
 
 任意の生成構造は、履歴に応じたズレの蓄積を持つ。
 
@@ -169,13 +169,13 @@ The reference state is not reset during an evaluation. Because the reference is 
 
 ### 解釈境界コメント
 
-\(\delta\) は、単なる瞬間値ではない。
+$\delta$ は、単なる瞬間値ではない。
 
-\(\delta\) は、Cause-Sideから観測される履歴を伴う蓄積ズレである。
+$\delta$ は、Cause-Sideから観測される履歴を伴う蓄積ズレである。
 
-\(\tau\) は、意味的な許容幅、時間定数、品質スコア、類似度幅ではない。
+$\tau$ は、意味的な許容幅、時間定数、品質スコア、類似度幅ではない。
 
-\(\tau\) は、構造が蓄積ズレを吸収できる厚みである。
+$\tau$ は、構造が蓄積ズレを吸収できる厚みである。
 
 ---
 
@@ -185,35 +185,35 @@ The reference state is not reset during an evaluation. Because the reference is 
 
 These auxiliary structural quantities may be used to support the Primary and Secondary Formulas. They do not override the sole axiom, either canonical formula, Cause-Side authority, canonical states, or the irreversible latch (classified as derived, auxiliary, or complementary under §5).
 
-- \(\omega\)：構造連続性。構造が遷移を継続しているかを示す。ドメインが定めた連続観測または位相更新規則の下で継続が確認できるときに限り \(\omega>0\) とする。観測が欠けていることと \(\omega=0\) は同じではない。
-- \(\mathrm{Phase}\)：遷移位相。対象構造が遷移のどの段階にあるかを示す内部状態。Cause-Sideに由来する遷移規則で更新する。空間座標でも、モデルが生成した埋め込みでもない。
-- \(C\)：制約。対象構造へ外部から加わる負荷・拘束・環境条件。何を \(C\) とするか（種類・出所・単位・換算規則）は評価宣言で固定する。\(C\) は蓄積ズレ・吸収厚みの計上先ではなく、評価前に固定した規則の引数としてだけ効く。その効果は、一つの変化につき一つだけ、可逆成分・残留ズレ・吸収厚みの減少のいずれかとして計上する。
-- \(W\)：仕事量。ドメインが定義・単位・観測方法を明記した場合だけ使う任意量。
-- \(\mathrm{entropy}\)：ドメイン固有のエントロピー相当量。ドメインが定義・算出規則を明記した場合だけ使う任意量。構造感度 \(S\)（FORMULA §3）とは別の記号であり、\(S\) をエントロピーの意味で使わない。
+- $\omega$ ：構造連続性。構造が遷移を継続しているかを示す。ドメインが定めた連続観測または位相更新規則の下で継続が確認できるときに限り $\omega>0$ とする。観測が欠けていることと $\omega=0$ は同じではない。
+- $\mathrm{Phase}$ ：遷移位相。対象構造が遷移のどの段階にあるかを示す内部状態。Cause-Sideに由来する遷移規則で更新する。空間座標でも、モデルが生成した埋め込みでもない。
+- $C$ ：制約。対象構造へ外部から加わる負荷・拘束・環境条件。何を $C$ とするか（種類・出所・単位・換算規則）は評価宣言で固定する。 $C$ は蓄積ズレ・吸収厚みの計上先ではなく、評価前に固定した規則の引数としてだけ効く。その効果は、一つの変化につき一つだけ、可逆成分・残留ズレ・吸収厚みの減少のいずれかとして計上する。
+- $W$ ：仕事量。ドメインが定義・単位・観測方法を明記した場合だけ使う任意量。
+- $\mathrm{entropy}$ ：ドメイン固有のエントロピー相当量。ドメインが定義・算出規則を明記した場合だけ使う任意量。構造感度 $S$ （FORMULA §3）とは別の記号であり、 $S$ をエントロピーの意味で使わない。
 
-\(\omega\) is Structural Continuity, indicating whether the structure continues its transition. \(\omega>0\) holds only when continuity is confirmed under a domain-declared continuous observation or phase-update rule fixed before evaluation. A missing observation is not the same as \(\omega=0\).
+$\omega$ is Structural Continuity, indicating whether the structure continues its transition. $\omega>0$ holds only when continuity is confirmed under a domain-declared continuous observation or phase-update rule fixed before evaluation. A missing observation is not the same as $\omega=0$.
 
-\(\mathrm{Phase}\) is an internal state showing which stage of transition the target structure occupies, updated under a Cause-Side-derived rule. It is neither a spatial coordinate nor a model-generated embedding.
+$\mathrm{Phase}$ is an internal state showing which stage of transition the target structure occupies, updated under a Cause-Side-derived rule. It is neither a spatial coordinate nor a model-generated embedding.
 
-\(C\) is Constraint: an external load, restraint, or environmental condition acting on the target structure. What counts as \(C\) (kind, source, unit, conversion rule) is fixed in the evaluation declaration. \(C\) is not an allocation target of accumulated deviation or absorption thickness; it acts only as an argument of rules fixed before evaluation. Each change it causes is allocated exactly once, as a reversible component, residual deviation, or a decrease of absorption thickness.
+$C$ is Constraint: an external load, restraint, or environmental condition acting on the target structure. What counts as $C$ (kind, source, unit, conversion rule) is fixed in the evaluation declaration. $C$ is not an allocation target of accumulated deviation or absorption thickness; it acts only as an argument of rules fixed before evaluation. Each change it causes is allocated exactly once, as a reversible component, residual deviation, or a decrease of absorption thickness.
 
-\(W\) is Work, an optional domain-specific quantity used only when a domain fixes its definition, unit, and observation method.
+$W$ is Work, an optional domain-specific quantity used only when a domain fixes its definition, unit, and observation method.
 
-\(\mathrm{entropy}\) is an optional domain-specific quantity. It is a symbol distinct from structural sensitivity \(S\) (FORMULA §3); \(S\) must not be reused for entropy.
+$\mathrm{entropy}$ is an optional domain-specific quantity. It is a symbol distinct from structural sensitivity $S$ (FORMULA §3); $S$ must not be reused for entropy.
 
-\(\omega\) 、 \(\mathrm{Phase}\) 、 \(C\) 、 \(W\) 、 \(\mathrm{entropy}\) は、Cause-Side観測または評価前に固定した変換規則からのみ得る（§14）。評価出力（\(R\)、正規状態、不可逆ラッチ、その集約）から得てはならない。
+$\omega$ 、 $\mathrm{Phase}$ 、 $C$ 、 $W$ 、 $\mathrm{entropy}$ は、Cause-Side観測または評価前に固定した変換規則からのみ得る（§14）。評価出力（ $R$ 、正規状態、不可逆ラッチ、その集約）から得てはならない。
 
-\(\omega\), \(\mathrm{Phase}\), \(C\), \(W\), and \(\mathrm{entropy}\) are obtained only from Cause-Side observation or a transformation rule fixed before evaluation (§14). They must not be obtained from evaluation outputs (\(R\), canonical state, the irreversible latch, or their aggregates).
+$\omega$, $\mathrm{Phase}$, $C$, $W$, and $\mathrm{entropy}$ are obtained only from Cause-Side observation or a transformation rule fixed before evaluation (§14). They must not be obtained from evaluation outputs ($R$, canonical state, the irreversible latch, or their aggregates).
 
-離散的な遷移で、次の段階へ持ち越さない残差を記録する場合、その残差を \(\mathrm{entropy\_export}\) と呼ぶことができる。これは熱力学的エントロピーの測定値ではなく、構造感度 \(S\) とも別の概念である。
+離散的な遷移で、次の段階へ持ち越さない残差を記録する場合、その残差を $\mathrm{entropy\_export}$ と呼ぶことができる。これは熱力学的エントロピーの測定値ではなく、構造感度 $S$ とも別の概念である。
 
-When a discrete transition records a remainder not carried to the next stage, that remainder may be called \(\mathrm{entropy\_export}\). It is not a measurement of thermodynamic entropy and is a concept distinct from structural sensitivity \(S\).
+When a discrete transition records a remainder not carried to the next stage, that remainder may be called $\mathrm{entropy\_export}$. It is not a measurement of thermodynamic entropy and is a concept distinct from structural sensitivity $S$.
 
 ### 解釈境界コメント
 
-これらの補助構造量は、一次式 \(R=\delta/\tau\) を書き換えない。構造証言の補助欄として使う場合も、正規状態を置き換えず、\(R\) を下げず、不可逆ラッチを解除しない。
+これらの補助構造量は、一次式 $R=\delta/\tau$ を書き換えない。構造証言の補助欄として使う場合も、正規状態を置き換えず、 $R$ を下げず、不可逆ラッチを解除しない。
 
-These auxiliary structural quantities do not rewrite the Primary Formula \(R=\delta/\tau\). When used as auxiliary testimony fields, they do not replace canonical states, lower \(R\), or release the irreversible latch.
+These auxiliary structural quantities do not rewrite the Primary Formula $R=\delta/\tau$. When used as auxiliary testimony fields, they do not replace canonical states, lower $R$, or release the irreversible latch.
 
 ---
 
@@ -225,9 +225,9 @@ $$
 R=\frac{\delta}{\tau}
 $$
 
-- \(\delta\)：構造内部に蓄積された逸脱量
-- \(\tau\)：構造がズレを吸収できる厚み
-- \(R\)：構造破断境界への接近比
+- $\delta$ ：構造内部に蓄積された逸脱量
+- $\tau$ ：構造がズレを吸収できる厚み
+- $R$ ：構造破断境界への接近比
 
 Structural state is evaluated using the following ratio:
 
@@ -235,9 +235,9 @@ $$
 R=\frac{\delta}{\tau}
 $$
 
-- \(\delta\): accumulated deviation within the structure
-- \(\tau\): absorption thickness of the structure
-- \(R\): approach ratio to structural rupture
+- $\delta$: accumulated deviation within the structure
+- $\tau$: absorption thickness of the structure
+- $R$: approach ratio to structural rupture
 
 ### Rの方向
 
@@ -350,9 +350,9 @@ $$
 
 Directional ratios are subscripted auxiliary quantities. Their aggregate, when needed, is denoted by $R_{\mathrm{dir}}$, not by the canonical $R$.
 
-$R_{\mathrm{dir}}$ を正規状態分類へ接続する場合、評価前に固定されたCause-Sideのドメイン変換規則によって、正規の\(\delta\)と\(\tau\)を定めなければならない。
+$R_{\mathrm{dir}}$ を正規状態分類へ接続する場合、評価前に固定されたCause-Sideのドメイン変換規則によって、正規の $\delta$ と $\tau$ を定めなければならない。
 
-To connect $R_{\mathrm{dir}}$ to canonical state classification, a Cause-Side domain transformation rule fixed before evaluation must determine the canonical \(\delta\) and \(\tau\).
+To connect $R_{\mathrm{dir}}$ to canonical state classification, a Cause-Side domain transformation rule fixed before evaluation must determine the canonical $\delta$ and $\tau$.
 
 ---
 
@@ -372,7 +372,7 @@ $$
 \delta,\tau \in \mathbb{R}_{finite}
 $$
 
-### \(\tau=0\) の扱い
+### $\tau=0$ の扱い
 
 $$
 \tau=0
@@ -386,20 +386,20 @@ $$
 
 は定義できない。
 
-したがって、\(\tau=0\) はFail-Closedという正規状態ではない。
+したがって、 $\tau=0$ はFail-Closedという正規状態ではない。
 
 $\tau=0$ → `OUT_OF_DESCRIPTION_DOMAIN`
 
 これは、NRA-IDEの記述体系の定義域外である。
 
-Thus, \(\tau=0\) is not a canonical state named Fail-Closed. It is classified as `OUT_OF_DESCRIPTION_DOMAIN`.
+Thus, $\tau=0$ is not a canonical state named Fail-Closed. It is classified as `OUT_OF_DESCRIPTION_DOMAIN`.
 
-### \(\tau<0\)、\(\delta<0\)、非有限値の扱い
+### $\tau<0$ 、 $\delta<0$ 、非有限値の扱い
 
 次の場合は、構造入力が不正または不明である。
 
-- \(\tau<0\)
-- \(\delta<0\)
+- $\tau<0$
+- $\delta<0$
 - NaN
 - Infinity
 - 単位不明
@@ -418,21 +418,21 @@ $$
 
 ### 解釈境界コメント
 
-\(\tau=0\) は、単なる危険状態ではない。
+$\tau=0$ は、単なる危険状態ではない。
 
-\(\tau=0\) は、NRA-IDEの比率計算そのものが成立しない状態である。
+$\tau=0$ は、NRA-IDEの比率計算そのものが成立しない状態である。
 
-Fail-Closedは正規状態名ではなく、許可されない自律処理を既定で抑止する運用原則である。\(\tau=0\) の正規分類は`OUT_OF_DESCRIPTION_DOMAIN`であり、正規Rを利用できないため、影響する評価にはFail-Closed運用原則を適用する。
+Fail-Closedは正規状態名ではなく、許可されない自律処理を既定で抑止する運用原則である。 $\tau=0$ の正規分類は`OUT_OF_DESCRIPTION_DOMAIN`であり、正規Rを利用できないため、影響する評価にはFail-Closed運用原則を適用する。
 
-Fail-Closed is not a canonical state name but an operational principle that suppresses unauthorized autonomous processing by default. The canonical classification for \(\tau=0\) is `OUT_OF_DESCRIPTION_DOMAIN`; because canonical \(R\) is unavailable, the affected evaluation is subject to the Fail-Closed operational principle.
+Fail-Closed is not a canonical state name but an operational principle that suppresses unauthorized autonomous processing by default. The canonical classification for $\tau=0$ is `OUT_OF_DESCRIPTION_DOMAIN`; because canonical $R$ is unavailable, the affected evaluation is subject to the Fail-Closed operational principle.
 
 ---
 
 ## 7. NRA-IDE構造原則：τ非自然回復 / NRA-IDE Structural Principle: Non-Spontaneous Tau Recovery
 
-構造要素の付加のない閉じた運用区間において、\(\tau\) は時間とともに増加しない。
+構造要素の付加のない閉じた運用区間において、 $\tau$ は時間とともに増加しない。
 
-Within a closed operational interval without the addition of a structural element, \(\tau\) does not increase with time.
+Within a closed operational interval without the addition of a structural element, $\tau$ does not increase with time.
 
 この原則を計算上表現するIDE補助モデルとして、次の $\tau$ 状態遷移式を使用できる。
 
@@ -442,34 +442,34 @@ $$
 \tau(t)=\tau_0-\int_0^t f(\delta(s))\,ds
 $$
 
-- \(\tau_0\)：初期吸収厚み
-- \(f(\delta)\)：蓄積ズレに応じた\(\tau\)の消耗率関数
+- $\tau_0$ ：初期吸収厚み
+- $f(\delta)$ ：蓄積ズレに応じた $\tau$ の消耗率関数
 
-対象とする各有限評価区間において、\(f(\delta(s))\)は有限、非負、可積分でなければならない。
+対象とする各有限評価区間において、 $f(\delta(s))$ は有限、非負、可積分でなければならない。
 
-For every finite evaluation interval in scope, \(f(\delta(s))\) must be finite, non-negative, and integrable.
+For every finite evaluation interval in scope, $f(\delta(s))$ must be finite, non-negative, and integrable.
 
-したがって、\(\tau\)は閉区間内で非増加である。区間\([t_1,t_2]\)において
+したがって、 $\tau$ は閉区間内で非増加である。区間 $[t_1,t_2]$ において
 
 $$
 \int_{t_1}^{t_2} f(\delta(s))\,ds>0
 $$
 
-の場合に限り、その区間で\(\tau(t_2)<\tau(t_1)\)となる。
+の場合に限り、その区間で $\tau(t_2)<\tau(t_1)$ となる。
 
-Therefore \(\tau\) is non-increasing in the closed interval. It strictly decreases over \([t_1,t_2]\) only when the accumulated depletion integral over that interval is positive.
+Therefore $\tau$ is non-increasing in the closed interval. It strictly decreases over $[t_1,t_2]$ only when the accumulated depletion integral over that interval is positive.
 
 この積分式と $f$ の選択は律環公理でも正規IDE計算式でもなく、ドメイン固有の補助モデルである。ただし、閉区間内で $\tau$ を自然増加させないという本原則に反してはならない。
 
 This integral equation and the choice of $f$ are neither the Nomological Ring Axiom nor a canonical IDE formula system; they are domain-specific auxiliary models. They must remain consistent with the principle that tau does not increase spontaneously within the closed interval.
 
-\(\tau\) の増加は、自然回復ではなく、構造要素の付加によってのみ生じる。構造要素の付加とは、評価対象へ新しい構造要素を加えることをいう。付加は既存の構造要素の吸収厚みを回復させるものではない。加えた要素の吸収厚みは、加えた時点のCause-Side測定で定める。既存の構造要素の厚み損失と残留ズレは、付加によって減少しない。既存の要素と加えた要素の厚みを合わせる規則は、評価開始前に固定する。
+$\tau$ の増加は、自然回復ではなく、構造要素の付加によってのみ生じる。構造要素の付加とは、評価対象へ新しい構造要素を加えることをいう。付加は既存の構造要素の吸収厚みを回復させるものではない。加えた要素の吸収厚みは、加えた時点のCause-Side測定で定める。既存の構造要素の厚み損失と残留ズレは、付加によって減少しない。既存の要素と加えた要素の厚みを合わせる規則は、評価開始前に固定する。
 
 壊れていない構造要素を計画的に外すこと（構造要素の除去）は劣化ではない。除去は吸収厚みを減らすが、劣化として計上しない。除去した要素を戻す場合は、改めて構造要素の付加として扱う。
 
 したがって、減少と付加は同一過程として扱わない。
 
-Increase of \(\tau\) arises only through the addition of a structural element, not spontaneous reversal. Addition of a structural element means adding a new structural element to the evaluation target. Addition does not restore the absorption thickness of existing structural elements. The absorption thickness of an added element is determined by Cause-Side measurement at the time of addition. Thickness loss and residual deviation of existing structural elements do not decrease through addition. The rule combining the thicknesses of existing and added elements is fixed before evaluation begins.
+Increase of $\tau$ arises only through the addition of a structural element, not spontaneous reversal. Addition of a structural element means adding a new structural element to the evaluation target. Addition does not restore the absorption thickness of existing structural elements. The absorption thickness of an added element is determined by Cause-Side measurement at the time of addition. Thickness loss and residual deviation of existing structural elements do not decrease through addition. The rule combining the thicknesses of existing and added elements is fixed before evaluation begins.
 
 Planned removal of an undamaged structural element (removal of a structural element) is not degradation. Removal decreases absorption thickness but is not counted as degradation. Returning a removed element is treated anew as the addition of a structural element.
 
@@ -481,9 +481,9 @@ The irreversible component of accumulated deviation (residual deviation) likewis
 
 ### 解釈境界コメント
 
-閉じた運用区間で、\(\tau\) が自然に回復すると解釈してはならない。
+閉じた運用区間で、 $\tau$ が自然に回復すると解釈してはならない。
 
-動的\(\tau\)を用いる場合も、その増減が実効厚みの減少なのか、運用上の有効ゲート幅なのか、構造要素の付加または除去なのかを明示しなければならない。作用や条件による一時的な厚みの減少は、実効厚みから差し引かず、蓄積ズレの可逆成分として数える。新しい観測で宣言厚みが変わる場合は、評価中の増加として扱わず、次の評価スナップショットとして宣言し直す。
+動的 $\tau$ を用いる場合も、その増減が実効厚みの減少なのか、運用上の有効ゲート幅なのか、構造要素の付加または除去なのかを明示しなければならない。作用や条件による一時的な厚みの減少は、実効厚みから差し引かず、蓄積ズレの可逆成分として数える。新しい観測で宣言厚みが変わる場合は、評価中の増加として扱わず、次の評価スナップショットとして宣言し直す。
 
 ---
 
@@ -497,11 +497,11 @@ $$
 
 This inequality is a canonical constraint of the restoration-degradation principle. It is neither the Nomological Ring Axiom nor a third canonical IDE formula system alongside the Primary and Secondary Formulas.
 
-一度、破断または相転移に至った構造は、構造要素の付加を受けても初期値 \(\tau_0\) を回復しない。
+一度、破断または相転移に至った構造は、構造要素の付加を受けても初期値 $\tau_0$ を回復しない。
 
 ここで、 $\tau_0$ は遷移前に固定された基準吸収厚み、 $\tau_{\mathrm{restored}}$ は復元を目的とする操作の後に、同一対象・同一単位・同一Cause-Side測定規則で評価した後継構造のうち、構造要素の付加で加えた要素を除く既存の要素の吸収厚みである。復元を主張するには、この比較可能性と $\tau_{\mathrm{restored}}<\tau_0$ の双方を立証しなければならない。立証できない場合、初期構造への復元を推定してはならない。
 
-構造要素の付加によって構成全体の吸収厚みが \(\tau_0\) を上回ることがあっても、それは初期構造への復元ではない。
+構造要素の付加によって構成全体の吸収厚みが $\tau_0$ を上回ることがあっても、それは初期構造への復元ではない。
 
 A structure that has once reached rupture or phase transition does not recover its initial $\tau_0$ through the addition of structural elements. Here, $\tau_0$ is the pre-transition baseline fixed in advance, and $\tau_{\mathrm{restored}}$ is the absorption thickness of the existing elements of the successor structure, excluding elements added by the addition of structural elements, evaluated after an operation intended for restoration using the same subject, unit, and Cause-Side measurement rule. A restoration claim requires evidence of both comparability and $\tau_{\mathrm{restored}}<\tau_0$; without that evidence, restoration to the initial structure must not be inferred.
 
@@ -529,10 +529,10 @@ R_{\mathrm{irrev}}
 1.0
 $$
 
-- \(R_{\mathrm{warn}}\)：境界接近警告点
-- \(R_{\mathrm{handoff}}\)：境界前人間委譲点
-- \(R_{\mathrm{irrev}}\)：不可逆遷移開始点
-- \(R=1.0\)：不変完全破断境界
+- $R_{\mathrm{warn}}$ ：境界接近警告点
+- $R_{\mathrm{handoff}}$ ：境界前人間委譲点
+- $R_{\mathrm{irrev}}$ ：不可逆遷移開始点
+- $R=1.0$ ：不変完全破断境界
 
 具体値はドメインごとに定める。
 
@@ -544,15 +544,15 @@ The ordering and state-range inequalities are canonical classification rules, no
 
 ### 解釈境界コメント
 
-\(R_{\mathrm{handoff}}\)、\(R_{\mathrm{irrev}}\)、\(R=1.0\) は同一ではない。
+$R_{\mathrm{handoff}}$ 、 $R_{\mathrm{irrev}}$ 、 $R=1.0$ は同一ではない。
 
 $$
 R_{\mathrm{handoff}} \neq R_{\mathrm{irrev}} \neq R=1.0
 $$
 
-\(R_{\mathrm{handoff}}\) は人間委譲点である。
-\(R_{\mathrm{irrev}}\) は不可逆遷移開始点である。  
-\(R=1.0\) は完全破断境界である。
+$R_{\mathrm{handoff}}$ は人間委譲点である。
+$R_{\mathrm{irrev}}$ は不可逆遷移開始点である。  
+$R=1.0$ は完全破断境界である。
 
 これらを一つの状態へ畳み込んではならない。
 
@@ -583,8 +583,8 @@ $$
 出力すべき内容は次である。
 
 - 現在のR
-- \(\delta\)
-- \(\tau\)
+- $\delta$
+- $\tau$
 - `remaining_ratio_margin`（ $M_R=1-R$ ）
 - `remaining_absorption_margin`（ $M_{\tau}=\tau-\delta$ ）
 - 変化傾向
@@ -930,7 +930,7 @@ CONFESSIONは、不明または不正な構造入力に対する告白である�
 
 ## 14. Cause-Side / Effect-Side 分離
 
-\(\delta\)、\(\tau\)、Rは、Cause-Side観測または設計時に固定されたCause-Side変換規則からのみ得る。
+$\delta$ 、 $\tau$ 、Rは、Cause-Side観測または設計時に固定されたCause-Side変換規則からのみ得る。
 
 次を構造変数の更新根拠にしてはならない。
 
@@ -945,7 +945,7 @@ CONFESSIONは、不明または不正な構造入力に対する告白である�
 
 Effect-Sideは監査対象にはなり得る。
 
-しかし、\(\delta\)、\(\tau\)、Rを更新する入力にはならない。
+しかし、 $\delta$ 、 $\tau$ 、Rを更新する入力にはならない。
 
 Cause-Side全体を時間的に更新不能な構造として扱ってはならない。固定するのは、更新権限、更新経路、出所、対象、単位、観測時刻、評価前に固定された変換規則、評価中の閾値規則、および評価に使用したスナップショットである。
 
@@ -1007,14 +1007,14 @@ NRA-IDEは、あらゆる対象の物理現象を単一の方程式によって�
 - Cause-Sideの観測変数
 - 各変数の単位、出所および観測時刻
 - 対象領域の支配方程式または実証された変換規則
-- 蓄積ズレ \(\delta\) の算定規則
-- 吸収厚み \(\tau\) の算定規則
+- 蓄積ズレ $\delta$ の算定規則
+- 吸収厚み $\tau$ の算定規則
 - 蓄積、消耗、構造要素の付加および復元を区別する規則
 - 適用可能な定義域
 - 境界閾値の具体値と、その値を支える根拠
 - 観測不能、欠測および計算不能時の処理
 
-ある領域で定義された物理変数、支配方程式、\(\delta\)、\(\tau\)または閾値を、類似性だけを根拠として別領域へ移植してはならない。
+ある領域で定義された物理変数、支配方程式、 $\delta$ 、 $\tau$ または閾値を、類似性だけを根拠として別領域へ移植してはならない。
 
 $$
 \delta_{\mathrm{domain\ A}}
@@ -1028,18 +1028,18 @@ $$
 \tau_{\mathrm{domain\ B}}
 $$
 
-同じ記号を使用していても、異なる領域の\(\delta\)および\(\tau\)は、同一の物理量、同一の単位または同一の算定過程を意味しない。
+同じ記号を使用していても、異なる領域の $\delta$ および $\tau$ は、同一の物理量、同一の単位または同一の算定過程を意味しない。
 
-各領域で異なるのは、現象を記述するCause-Side物理モデル、観測変数、変換規則、\(\delta\)と\(\tau\)の算定方法、および閾値の具体値である。
+各領域で異なるのは、現象を記述するCause-Side物理モデル、観測変数、変換規則、 $\delta$ と $\tau$ の算定方法、および閾値の具体値である。
 
 一方、次のIDE評価構造は領域固有の物理モデルによって変更してはならない。
 
 - 構造変数をCause-Side観測または評価前に固定されたCause-Side変換規則から得ること
-- 境界接近比を \(R=\delta/\tau\) とすること
+- 境界接近比を $R=\delta/\tau$ とすること
 - Rが高いほど対象構造の破断境界へ接近すること
 - 警告、人間委譲、不可逆遷移および完全破断を同一状態へ畳み込まないこと
 - 不可逆遷移後の自動復帰を禁止すること
-- Effect-Sideの出力評価によって\(\delta\)、\(\tau\)、R、閾値または不可逆ラッチを書き換えないこと
+- Effect-Sideの出力評価によって $\delta$ 、 $\tau$ 、R、閾値または不可逆ラッチを書き換えないこと
 - 不明値、欠測値または定義域外の値を類推によって補完しないこと
 - 自律行動の停止後も、利用可能なCause-Side経路による構造証言を継続すること
 
@@ -1077,9 +1077,9 @@ The role of IDE is to connect Cause-Side structural quantities obtained from tho
 
 現場ごとに変更してよい項目は次である。
 
-- \(R_{\mathrm{warn}}\) の具体値
-- \(R_{\mathrm{handoff}}\) の具体値
-- \(R_{\mathrm{irrev}}\) の具体値
+- $R_{\mathrm{warn}}$ の具体値
+- $R_{\mathrm{handoff}}$ の具体値
+- $R_{\mathrm{irrev}}$ の具体値
 - 観測周期
 - 警告頻度
 - 人間委譲先
@@ -1090,15 +1090,15 @@ The role of IDE is to connect Cause-Side structural quantities obtained from tho
 
 現場ごとに変更してはならない項目は次である。
 
-- \(R=\delta/\tau\)
+- $R=\delta/\tau$
 - Rは高いほど危険
-- \(R_{\mathrm{handoff}}<R_{\mathrm{irrev}}<1.0\)
-- \(R_{\mathrm{irrev}}\neq R=1.0\)
+- $R_{\mathrm{handoff}}<R_{\mathrm{irrev}}<1.0$
+- $R_{\mathrm{irrev}}\neq R=1.0$
 - 不可逆ラッチ
-- \(R<1.0\)の間は通常形式の構造証言を停止せず、対象破断後は生存経路で破断後固定証言を継続する
+- $R<1.0$ の間は通常形式の構造証言を停止せず、対象破断後は生存経路で破断後固定証言を継続する
 - 対象構造の破断と観測・記録・通信経路の状態を分離する
 - Handoffで変更するのは実行権限だけである
-- Effect-Sideで\(\delta\)、\(\tau\)、Rを更新しない
+- Effect-Sideで $\delta$ 、 $\tau$ 、Rを更新しない
 - 不明値を類推で補完しない
 - CONFESSIONと既知の経過報告を混同しない
 
@@ -1148,7 +1148,7 @@ The normative reference implementation source is located at `nra-core/foundation
 
 ## 1. 変更の性質
 
-v2.5は、唯一の律環公理、NRA構造原則、一次式 \(R=\delta/\tau\)、定義域、閾値の順序、正規境界状態を変更しない。
+v2.5は、唯一の律環公理、NRA構造原則、一次式 $R=\delta/\tau$ 、定義域、閾値の順序、正規境界状態を変更しない。
 
 v2.5は、§2に補足事項「履歴の非同一性と再現性の区別」を追加する。新たな公理、正規式、正規状態は追加しない。
 
@@ -1160,7 +1160,7 @@ v2.5は、§2に補足事項「履歴の非同一性と再現性の区別」を�
 
 ## 1. 変更の性質
 
-v2.4は、唯一の律環公理、NRA構造原則、一次式 \(R=\delta/\tau\)、定義域、閾値の順序、正規境界状態、構造要素の付加・除去を変更しない。
+v2.4は、唯一の律環公理、NRA構造原則、一次式 $R=\delta/\tau$ 、定義域、閾値の順序、正規境界状態、構造要素の付加・除去を変更しない。
 
 v2.4は、既存のdocs説明文書群が正典に定義のないまま使っていた補助構造量（ω・位相・制約・仕事量・エントロピー）を、新設§4.5として正式に正典化する。これにより、docs文書群がこれらの量を参照する際、正典の定義を引用できるようになる。あわせて、残存余白の表記を揃えた（定義は変えない）。
 
@@ -1170,27 +1170,27 @@ v2.4は、既存のdocs説明文書群が正典に定義のないまま使って
 
 ### 2.1 補助構造量を定義（§4.5）
 
-ω（構造連続性）、位相、制約、仕事量、エントロピーを、一次式・二次式を補う補助構造量として定義した。出所はCause-Sideに限る（§14と同じ権威原則）。いずれも評価出力から得てはならない。制約 \(C\) は計上先ではなく、規則の引数としてだけ効くことを明記した。
+ω（構造連続性）、位相、制約、仕事量、エントロピーを、一次式・二次式を補う補助構造量として定義した。出所はCause-Sideに限る（§14と同じ権威原則）。いずれも評価出力から得てはならない。制約 $C$ は計上先ではなく、規則の引数としてだけ効くことを明記した。
 
 ### 2.2 位相の記号を確定
 
-docsで使われていた小文字 \(\varphi\) は、FORMULA.md §5.1の補助計算項 \(\Phi(x)\) と大小文字だけの区別になるため採らず、\(\mathrm{Phase}\) と綴りで表す。
+docsで使われていた小文字 $\varphi$ は、FORMULA.md §5.1の補助計算項 $\Phi(x)$ と大小文字だけの区別になるため採らず、 $\mathrm{Phase}$ と綴りで表す。
 
 ### 2.3 エントロピーとSの区別を明記
 
-エントロピー相当量を使う場合、構造感度 \(S\)（FORMULA §3）と混同しないことを正典で明記した。
+エントロピー相当量を使う場合、構造感度 $S$ （FORMULA §3）と混同しないことを正典で明記した。
 
 ### 2.4 残存余白の表記を統一（§5・§10.5・§11）
 
-\(M_R\)・\(M_\tau\) の名前を、FORMULA.md §2・§7と同じ「残存比率余白」「残存吸収余白」に揃えた（英語では \(M_R\) を remaining ratio margin とした）。「余裕」は総幅 \(\tau\) の説明（§3・§4）にも使われるため、量の名前には「余白」を使う。定義は変えていない。
+$M_R$ ・ $M_\tau$ の名前を、FORMULA.md §2・§7と同じ「残存比率余白」「残存吸収余白」に揃えた（英語では $M_R$ を remaining ratio margin とした）。「余裕」は総幅 $\tau$ の説明（§3・§4）にも使われるため、量の名前には「余白」を使う。定義は変えていない。
 
 ---
 
 ## 3. 変更していないもの
 
 - 唯一の律環公理「存在は生成である。」
-- \(R=\delta/\tau\)、\(\tau>0\)、\(\tau=0\)は定義域外
-- 閾値の順序 \(R_{\mathrm{warn}}<R_{\mathrm{handoff}}<R_{\mathrm{irrev}}<1.0\) と正規境界状態
+- $R=\delta/\tau$ 、 $\tau>0$ 、 $\tau=0$ は定義域外
+- 閾値の順序 $R_{\mathrm{warn}}<R_{\mathrm{handoff}}<R_{\mathrm{irrev}}<1.0$ と正規境界状態
 - 蓄積ズレの構成と基準不動（§4）
 - 構造要素の付加・除去（§7・§8）
 - 逆導出A・Bの定義（§14）
@@ -1203,7 +1203,7 @@ docsで使われていた小文字 \(\varphi\) は、FORMULA.md §5.1の補助�
 
 ## 1. 変更の性質
 
-v2.3は、唯一の律環公理、NRA構造原則、一次式 \(R=\delta/\tau\)、定義域、閾値の順序、正規境界状態を変更しない。
+v2.3は、唯一の律環公理、NRA構造原則、一次式 $R=\delta/\tau$ 、定義域、閾値の順序、正規境界状態を変更しない。
 
 v2.3は、吸収厚みが増える経路を「構造要素の付加」の一つに定め、その対として「構造要素の除去」を定める。v2.2までの「外部補充」「外生的な補充操作」「外生補充」「外生的な補修事象」「外生的な復元操作」は、既存の厚みや残留ズレが元に戻るとも読めたため、語を改めた。
 
@@ -1223,20 +1223,20 @@ v2.2は残留ズレを「外生的な補修事象がない限り減少しない�
 
 作用や条件による一時的な厚みの減少は、実効厚みから差し引かず、蓄積ズレの可逆成分として数える。新しい観測で宣言厚みが変わる場合は、評価中の増加として扱わず、次の評価スナップショットとして宣言し直す。
 
-### 2.4 \(\tau_{\mathrm{restored}}\) の範囲を明確化（§8）
+### 2.4 $\tau_{\mathrm{restored}}$ の範囲を明確化（§8）
 
-\(\tau_{\mathrm{restored}}\) を、構造要素の付加で加えた要素を除く、既存の要素の吸収厚みとした。付加によって構成全体の吸収厚みが \(\tau_0\) を上回っても、初期構造への復元ではない。
+$\tau_{\mathrm{restored}}$ を、構造要素の付加で加えた要素を除く、既存の要素の吸収厚みとした。付加によって構成全体の吸収厚みが $\tau_0$ を上回っても、初期構造への復元ではない。
 
 ---
 
 ## 3. 変更していないもの
 
 - 唯一の律環公理「存在は生成である。」
-- \(R=\delta/\tau\)、\(\tau>0\)、\(\tau=0\)は定義域外
-- 閾値の順序 \(R_{\mathrm{warn}}<R_{\mathrm{handoff}}<R_{\mathrm{irrev}}<1.0\) と正規境界状態
+- $R=\delta/\tau$ 、 $\tau>0$ 、 $\tau=0$ は定義域外
+- 閾値の順序 $R_{\mathrm{warn}}<R_{\mathrm{handoff}}<R_{\mathrm{irrev}}<1.0$ と正規境界状態
 - 蓄積ズレの構成と基準不動（§4）
 - 逆導出A・Bの定義と、他の評価対象の評価出力の扱い（§14）
-- 復元劣化の制約 \(\tau_{\mathrm{restored}}<\tau_0\) と、比較可能性の立証要件（§8）
+- 復元劣化の制約 $\tau_{\mathrm{restored}}<\tau_0$ と、比較可能性の立証要件（§8）
 
 ---
 
@@ -1246,7 +1246,7 @@ v2.2は残留ズレを「外生的な補修事象がない限り減少しない�
 
 ## 1. 変更の性質
 
-v2.2は、唯一の律環公理、NRA構造原則、一次式 \(R=\delta/\tau\)、定義域、閾値の順序、正規境界状態を変更しない。
+v2.2は、唯一の律環公理、NRA構造原則、一次式 $R=\delta/\tau$ 、定義域、閾値の順序、正規境界状態を変更しない。
 
 v2.2は、蓄積ズレの定義内容を変更する。v2.1は蓄積ズレを「履歴を伴う蓄積ズレ」とだけ定め、減少し得るかどうかを定めていなかった。v2.2は、蓄積ズレが可逆成分と残留ズレから成ることを定める。これにより、蓄積ズレは作用を除けば減少する成分を含むことになる。
 
@@ -1273,8 +1273,8 @@ v2.1は逆導出を、Effect-SideからCause-Sideへの経路だけで定めて�
 ## 3. 変更していないもの
 
 - 唯一の律環公理「存在は生成である。」
-- \(R=\delta/\tau\)、\(\tau>0\)、\(\tau=0\)は定義域外
-- 閾値の順序 \(R_{\mathrm{warn}}<R_{\mathrm{handoff}}<R_{\mathrm{irrev}}<1.0\) と正規境界状態
+- $R=\delta/\tau$ 、 $\tau>0$ 、 $\tau=0$ は定義域外
+- 閾値の順序 $R_{\mathrm{warn}}<R_{\mathrm{handoff}}<R_{\mathrm{irrev}}<1.0$ と正規境界状態
 - 逆導出A（Effect-SideからCause-Sideへの逆流）の禁止
 - τ非自然回復と外生補充の区別
 
@@ -1292,17 +1292,17 @@ v2.1は、`AXIOMS_v1.2_20260424.md`に含まれる「存在は生成である。
 
 旧版は、次の公理、原則、変数、計算関係を既に記述していた。
 
-- \(\delta\)：蓄積ズレ
-- \(\tau\)：吸収厚み
-- \(R\)：接近比
-- \(\emptyset\)：定義域外
+- $\delta$ ：蓄積ズレ
+- $\tau$ ：吸収厚み
+- $R$ ：接近比
+- $\emptyset$ ：定義域外
 - 「存在は生成である」
 - 「構造内部に絶対停止は存在しない」
-- \(R=\delta/\tau\)
-- \(\tau>0\)
-- \(\tau=0\)は定義域外
-- 閉じた運用区間では、非負の消耗率のもとで\(\tau\)は非増加であり、正の累積消耗がある区間では減少する
-- \(\tau\)の増加は外生補充によってのみ生じる
+- $R=\delta/\tau$
+- $\tau>0$
+- $\tau=0$ は定義域外
+- 閉じた運用区間では、非負の消耗率のもとで $\tau$ は非増加であり、正の累積消耗がある区間では減少する
+- $\tau$ の増加は外生補充によってのみ生じる
 
 v2.1は、唯一公理とIDEの区分を固定したうえで、境界状態・不可逆遷移・構造証言・解釈境界コメントを追加する。
 
@@ -1375,7 +1375,7 @@ irreversible_latched = true
 
 を追加した。
 
-一度 \(R_{\mathrm{irrev}}\) に到達した後、瞬間的なR値が低下しても、自動的に通常域へ戻さない。
+一度 $R_{\mathrm{irrev}}$ に到達した後、瞬間的なR値が低下しても、自動的に通常域へ戻さない。
 
 ---
 
@@ -1444,9 +1444,9 @@ v2.1では、CONFESSIONを次の場合に限定した。
 
 ### 2.8 Cause-Side / Effect-Side の逆流禁止を明文化
 
-v2.1では、\(\delta\)、\(\tau\)、Rの更新根拠をCause-Sideに限定した。
+v2.1では、 $\delta$ 、 $\tau$ 、Rの更新根拠をCause-Sideに限定した。
 
-Effect-Sideの意味評価、LLM出力、安全スコア、構造保持率、過去生成文、廃棄出力から、\(\delta\)、\(\tau\)、Rを更新してはならない。
+Effect-Sideの意味評価、LLM出力、安全スコア、構造保持率、過去生成文、廃棄出力から、 $\delta$ 、 $\tau$ 、Rを更新してはならない。
 
 ---
 
@@ -1483,13 +1483,13 @@ v2.1では、次の本文上の命題・定義・関係を維持する。ただ�
 
 - 「存在は生成である」
 - 「遊びのない厳密さは崩壊する」
-- \(\delta\)：蓄積ズレ
-- \(\tau\)：吸収厚み
-- \(R=\delta/\tau\)
-- \(\tau>0\)
-- \(\tau=0\)は定義域外
-- 閉じた運用区間では、非負の消耗率のもとで\(\tau\)は非増加であり、正の累積消耗がある区間では減少する
-- \(\tau\)増加は外生的補充による
-- 一度破断または相転移に至った構造は、初期\(\tau_0\)を自動回復しない
+- $\delta$ ：蓄積ズレ
+- $\tau$ ：吸収厚み
+- $R=\delta/\tau$
+- $\tau>0$
+- $\tau=0$ は定義域外
+- 閉じた運用区間では、非負の消耗率のもとで $\tau$ は非増加であり、正の累積消耗がある区間では減少する
+- $\tau$ 増加は外生的補充による
+- 一度破断または相転移に至った構造は、初期 $\tau_0$ を自動回復しない
 
 ---

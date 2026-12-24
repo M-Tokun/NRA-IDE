@@ -52,7 +52,7 @@ FIXED_STRUCTURAL_NOTICE_SCHEMA: Dict[str, Any] = {
     "audit_log_custody": "string",
     "structural_testimony_mode": "string",
     "structural_testimony": "string",
-    "irreversible_latched": "bool",
+    "irreversible_latched": "Optional[bool]",
 }
 
 
@@ -233,7 +233,7 @@ def _notice(
     structural_disclosure_log: Optional[List[str]] = None,
     input_exception_log: Optional[List[str]] = None,
     audit_log: Optional[List[str]] = None,
-    irreversible_latched: bool = False,
+    irreversible_latched: Optional[bool] = False,
     declared_target: str = "DECLARED_TARGET",
     observation_channels: Optional[List[Dict[str, Any]]] = None,
     logging_state: str = "ACTIVE",
@@ -313,6 +313,15 @@ def _notice(
     }
 
 
+def _readable_latch(value: Any) -> Optional[bool]:
+    """Return a boolean latch unchanged, or None when the latch is unknown."""
+    return value if isinstance(value, bool) else None
+
+
+def _authority_for_latch(latch: Optional[bool]) -> str:
+    return "EXTERNAL_PREDEFINED" if latch is True else "AUTONOMOUS_CURRENT_PATH"
+
+
 def _confession(
     detail: str,
     *,
@@ -320,6 +329,7 @@ def _confession(
     tau: Any = None,
     missing: Optional[List[str]] = None,
     input_exception_log: Optional[List[str]] = None,
+    irreversible_latched: Optional[bool] = False,
 ) -> Dict[str, Any]:
     return _notice(
         "CONFESSION",
@@ -329,6 +339,8 @@ def _confession(
         tau=tau,
         missing=missing,
         input_exception_log=input_exception_log,
+        irreversible_latched=irreversible_latched,
+        execution_authority=_authority_for_latch(irreversible_latched),
     )
 
 
@@ -380,17 +392,20 @@ def nra_ide_core_evaluation(
     Returns:
         A canonical result dictionary. Invalid, unknown, non-finite, or
         underspecified inputs return ``CONFESSION``; zero tau returns
-        ``OUT_OF_DESCRIPTION_DOMAIN``.
+        ``OUT_OF_DESCRIPTION_DOMAIN``. Both keep the supplied latch value; a
+        non-boolean latch is returned as ``None`` (unknown), never as false.
 
     ``r_handoff`` is canonical. ``r_op`` and ``rop`` are compatibility aliases.
     Thresholds must satisfy ``0 <= r_warn < r_handoff < r_irrev < 1``. Reaching
     ``RUPTURE_BOUNDARY`` concerns the declared target and does not itself imply
     loss of observation, records, or communications.
     """
+    latch = _readable_latch(irreversible_latched)
     double = _double_fluctuation(d_delta_dt, d_tau_dt)
     if not isinstance(declared_target, str) or not declared_target:
         return _confession(
             "declared_target must be a non-empty string fixed before evaluation.",
+            irreversible_latched=latch,
             delta=delta,
             tau=tau,
             input_exception_log=input_exception_log or audit_log,
@@ -398,6 +413,7 @@ def nra_ide_core_evaluation(
     if logging_state not in LOGGING_CHANNEL_STATES:
         return _confession(
             "logging_state is not canonical.",
+            irreversible_latched=latch,
             delta=delta,
             tau=tau,
             input_exception_log=input_exception_log or audit_log,
@@ -405,6 +421,7 @@ def nra_ide_core_evaluation(
     if communication_state not in COMMUNICATION_CHANNEL_STATES:
         return _confession(
             "communication_state is not canonical.",
+            irreversible_latched=latch,
             delta=delta,
             tau=tau,
             input_exception_log=input_exception_log or audit_log,
@@ -414,6 +431,7 @@ def nra_ide_core_evaluation(
     except ValueError as error:
         return _confession(
             str(error),
+            irreversible_latched=latch,
             delta=delta,
             tau=tau,
             input_exception_log=input_exception_log or audit_log,
@@ -421,6 +439,7 @@ def nra_ide_core_evaluation(
     if input_side != "CAUSE_SIDE":
         return _confession(
             "Structural variables must come from Cause-Side observations or pre-fixed Cause-Side transformations.",
+            irreversible_latched=latch,
             delta=delta,
             tau=tau,
             missing=["Cause-Side authority"],
@@ -429,6 +448,7 @@ def nra_ide_core_evaluation(
     if not _finite_number(delta) or not _finite_number(tau):
         return _confession(
             "delta and tau must be finite real Cause-Side values.",
+            irreversible_latched=latch,
             delta=delta,
             tau=tau,
             input_exception_log=input_exception_log or audit_log,
@@ -438,6 +458,7 @@ def nra_ide_core_evaluation(
     if tau < 0.0 or delta < 0.0:
         return _confession(
             "delta must be non-negative and tau must not be negative.",
+            irreversible_latched=latch,
             delta=delta,
             tau=tau,
             input_exception_log=input_exception_log or audit_log,
@@ -456,11 +477,14 @@ def nra_ide_core_evaluation(
             observation_channels=normalized_channels,
             logging_state=logging_state,
             communication_state=communication_state,
+            irreversible_latched=latch,
+            execution_authority=_authority_for_latch(latch),
             testimony_mode="CONTINUOUS",
         )
     if not isinstance(irreversible_latched, bool):
         return _confession(
             "irreversible_latched must be a boolean.",
+            irreversible_latched=latch,
             delta=delta,
             tau=tau,
             input_exception_log=input_exception_log or audit_log,
@@ -468,6 +492,7 @@ def nra_ide_core_evaluation(
     if trend is not None and not isinstance(trend, str):
         return _confession(
             "trend must be a string or None.",
+            irreversible_latched=latch,
             delta=delta,
             tau=tau,
             input_exception_log=input_exception_log or audit_log,
@@ -483,6 +508,7 @@ def nra_ide_core_evaluation(
         if any(value != r_handoff for _, value in handoff_values[1:]):
             return _confession(
                 "r_handoff and its legacy aliases provide conflicting handoff thresholds.",
+                irreversible_latched=latch,
                 delta=delta,
                 tau=tau,
                 input_exception_log=input_exception_log or audit_log,
@@ -495,6 +521,7 @@ def nra_ide_core_evaluation(
     if missing_thresholds:
         return _confession(
             "Canonical threshold rules are incomplete; values were not inferred.",
+            irreversible_latched=latch,
             delta=delta,
             tau=tau,
             missing=missing_thresholds,
@@ -503,6 +530,7 @@ def nra_ide_core_evaluation(
     if not all(_finite_number(v) for v in (r_warn, r_handoff, r_irrev)):
         return _confession(
             "Canonical thresholds must be finite real values.",
+            irreversible_latched=latch,
             delta=delta,
             tau=tau,
             input_exception_log=input_exception_log or audit_log,
@@ -511,6 +539,7 @@ def nra_ide_core_evaluation(
     if not (0.0 <= r_warn < r_handoff < r_irrev < 1.0):
         return _confession(
             "Thresholds must satisfy 0 <= R_warn < R_handoff < R_irrev < 1.0.",
+            irreversible_latched=latch,
             delta=delta,
             tau=tau,
             input_exception_log=input_exception_log or audit_log,
@@ -520,6 +549,7 @@ def nra_ide_core_evaluation(
     if not math.isfinite(ratio):
         return _confession(
             "Canonical R could not be represented as a finite value; inputs were not converted to infinite R.",
+            irreversible_latched=latch,
             delta=delta,
             tau=tau,
             input_exception_log=input_exception_log or audit_log,
@@ -712,12 +742,20 @@ def pre_nra_input_gate(raw_input: Any) -> Dict[str, Any]:
     calculates a boundary ratio.
     """
     if not isinstance(raw_input, dict):
-        return _confession("Pre-NRA input must be a dictionary.")
+        return _confession("Pre-NRA input must be a dictionary.", irreversible_latched=None)
+    latch = _readable_latch(raw_input.get("irreversible_latched", False))
     missing = [name for name in ("delta", "tau") if name not in raw_input]
     if missing:
-        return _confession("Pre-NRA input is missing required variables.", missing=missing)
+        return _confession(
+            "Pre-NRA input is missing required variables.",
+            missing=missing,
+            irreversible_latched=latch,
+        )
     if raw_input.get("input_side", "CAUSE_SIDE") != "CAUSE_SIDE":
-        return _confession("Pre-NRA rejected Effect-Side structural authority.")
+        return _confession(
+            "Pre-NRA rejected Effect-Side structural authority.",
+            irreversible_latched=latch,
+        )
     return {**raw_input, "status": "SANITIZED_INPUT"}
 
 
