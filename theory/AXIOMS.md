@@ -268,33 +268,33 @@ Rを、安全スコア、構造保持率、信頼度、品質指標、意味保�
 
 1. **基本式（一次式 / Primary Formula）**
 
-   $$
-   R=\frac{\delta}{\tau}
-   $$
+$$
+R=\frac{\delta}{\tau}
+$$
 
 2. **二重ゆらぎ式（第二次式 / Secondary Formula — Dual-Fluctuation Formula）**
 
-   Cause-Sideの上側・下側蓄積ズレを分離し、事前固定された追跡規則で側別吸収厚みと側別比を評価する数式系である。
+Cause-Sideの上側・下側蓄積ズレを分離し、事前固定された追跡規則で側別吸収厚みと側別比を評価する数式系である。
 
-   $$
-   R_{\mathrm{upper}}=\frac{\delta_{\mathrm{upper}}}{\tau_{\mathrm{upper}}},
-   \qquad
-   R_{\mathrm{lower}}=\frac{\delta_{\mathrm{lower}}}{\tau_{\mathrm{lower}}}
-   $$
+$$
+R_{\mathrm{upper}}=\frac{\delta_{\mathrm{upper}}}{\tau_{\mathrm{upper}}},
+\qquad
+R_{\mathrm{lower}}=\frac{\delta_{\mathrm{lower}}}{\tau_{\mathrm{lower}}}
+$$
 
-   $$
-   R_{\mathrm{dir}}=\max\left(R_{\mathrm{upper}},R_{\mathrm{lower}}\right)
-   $$
+$$
+R_{\mathrm{dir}}=\max\left(R_{\mathrm{upper}},R_{\mathrm{lower}}\right)
+$$
 
-   二重ゆらぎ検出は、事前固定された連続時間規則
+二重ゆらぎ検出は、事前固定された連続時間規則
 
-   $$
-   \frac{d\delta}{dt}>0
-   \quad\land\quad
-   \frac{d\tau}{dt}<0
-   $$
+$$
+\frac{d\delta}{dt}>0
+\quad\land\quad
+\frac{d\tau}{dt}<0
+$$
 
-   または、それと対応する事前固定された有限差分規則によって行う。
+または、それと対応する事前固定された有限差分規則によって行う。
 
 `Primary`と`Secondary`は、数学的次数ではなく、IDE内の定義順序と役割を示す。基本式と二重ゆらぎ式はいずれも律環公理ではなく、IDEという計算方法・エンジンの正規計算式である。二重ゆらぎ式の側別出力と $R_{\mathrm{dir}}$ は正規Rを再定義せず、正規状態を直接分類しない。
 

@@ -55,7 +55,7 @@ Before computation begins ($n=0$), an evaluation declaration $\mathsf{Decl}$ is 
 | 射影規則 $\sigma$ / projection rule $\sigma$ | 観測から蓄積ズレへの変換（0.5.2） / conversion from observations to accumulated deviation (0.5.2) | 本節 / this section |
 | 分解規則 $\mathsf{Alloc}$ / allocation rule $\mathsf{Alloc}$ | 観測された変化の計上先（0.5.3） / where each observed change is allocated (0.5.3) | 本節 / this section |
 | 宣言厚み $\tau_0$ / declared thickness $\tau_0$ | 評価開始時の構造全体の吸収厚み（0.5.4） / absorption thickness of the whole structure at the start of evaluation (0.5.4) | AXIOMS §7・§8 |
-| 合成規則 $\mathrm{Comp}_\tau$ / composition rule $\mathrm{Comp}_\tau$ | 構造要素の厚みから全体の実効厚みを定める規則（0.5.4）。付加がまだない評価でも宣言する / the rule determining the effective thickness of the whole from element thicknesses (0.5.4); declared even before any element is added | AXIOMS §7 |
+| 合成規則 $\mathrm{Comp}_ \tau$ / composition rule $\mathrm{Comp}_ \tau$ | 構造要素の厚みから全体の実効厚みを定める規則（0.5.4）。付加がまだない評価でも宣言する / the rule determining the effective thickness of the whole from element thicknesses (0.5.4); declared even before any element is added | AXIOMS §7 |
 
 任意要素 / Optional elements:
 
@@ -64,7 +64,7 @@ Before computation begins ($n=0$), an evaluation declaration $\mathsf{Decl}$ is 
 
 要素は省かない。ある成分が存在しない領域では、その成分が0であること、または写像が恒等であることを宣言する（例： $p\equiv0$ ）。 / Elements are not omitted. In a domain where a component does not exist, it is declared to be zero or the mapping to be the identity (for example, $p\equiv0$).
 
-一次式の値は宣言に紐づく。異なる宣言の $R$ は、比較可能性を立証しない限り比較・移植しない。比較可能性の必要条件は、同一対象・同一単位・同一のCause-Side測定規則（基準状態、破断様式、 $\sigma$ 、 $\mathsf{Alloc}$ 、 $\mathrm{Comp}_\tau$ を含む）で $\delta$ と $\tau$ を得ていることである（AXIOMS §8・§15.1）。 / The value of the Primary Formula is bound to its declaration. $R$ values from different declarations are not compared or transferred unless comparability is established. A necessary condition is that $\delta$ and $\tau$ are obtained for the same target, in the same unit, under the same Cause-Side measurement rules (including the reference state, rupture mode, $\sigma$, $\mathsf{Alloc}$, and $\mathrm{Comp}_\tau$) (AXIOMS §8, §15.1).
+一次式の値は宣言に紐づく。異なる宣言の $R$ は、比較可能性を立証しない限り比較・移植しない。比較可能性の必要条件は、同一対象・同一単位・同一のCause-Side測定規則（基準状態、破断様式、 $\sigma$ 、 $\mathsf{Alloc}$ 、 $\mathrm{Comp}_ \tau$ を含む）で $\delta$ と $\tau$ を得ていることである（AXIOMS §8・§15.1）。 / The value of the Primary Formula is bound to its declaration. $R$ values from different declarations are not compared or transferred unless comparability is established. A necessary condition is that $\delta$ and $\tau$ are obtained for the same target, in the same unit, under the same Cause-Side measurement rules (including the reference state, rupture mode, $\sigma$, $\mathsf{Alloc}$, and $\mathrm{Comp}_ \tau$) (AXIOMS §8, §15.1).
 
 ### 0.5.2 観測事象と射影 / Observation Events and Projection
 
@@ -122,7 +122,7 @@ $$
 
 要素が一つの場合は $\tau_n=(1-\lambda_n)\,\tau_0$ である。 / For a single element, $\tau_n=(1-\lambda_n)\,\tau_0$.
 
-$\lambda^{[e]}_n$ は要素の劣化度であり、評価中に減らない。 $\mathrm{Comp}_\tau$ は、各引数について非減少、値は有限・非負で単位 $u$ を保ち、要素一つならその厚みに等しく、全要素が0または構成が空なら0とする。評価の中で除去を扱う場合は、要素を外しても値が増えない形でなければならない（直列の連結 $\min_e$ のように、外すと全体が強くなる形では、除去を評価宣言の変更とする）。 / $\lambda^{[e]}_n$ is the degradation fraction of the element and does not decrease during evaluation. $\mathrm{Comp}_\tau$ is non-decreasing in each argument, finite and non-negative in the unit $u$, equal to the element's thickness for a single element, and zero when all elements are zero or there are no active elements. If removal is handled within an evaluation, removing an element must not increase the value (for forms such as a series link $\min_e$, where removal strengthens the whole, removal is treated as a change of the declaration).
+$\lambda^{[e]}_ n$ は要素の劣化度であり、評価中に減らない。 $\mathrm{Comp}_ \tau$ は、各引数について非減少、値は有限・非負で単位 $u$ を保ち、要素一つならその厚みに等しく、全要素が0または構成が空なら0とする。評価の中で除去を扱う場合は、要素を外しても値が増えない形でなければならない（直列の連結 $\min_e$ のように、外すと全体が強くなる形では、除去を評価宣言の変更とする）。 / $\lambda^{[e]}_ n$ is the degradation fraction of the element and does not decrease during evaluation. $\mathrm{Comp}_ \tau$ is non-decreasing in each argument, finite and non-negative in the unit $u$, equal to the element's thickness for a single element, and zero when all elements are zero or there are no active elements. If removal is handled within an evaluation, removing an element must not increase the value (for forms such as a series link $\min_e$, where removal strengthens the whole, removal is treated as a change of the declaration).
 
 吸収厚みが増えるのは構造要素の付加だけである（AXIOMS §7）。付加した要素の宣言厚み $\tau^{[e]}_0$ は、加えた時点のCause-Side測定で定め、評価出力から定めない。壊れていない要素の計画的な除去は劣化ではないので $\lambda$ に計上しない。付加と除去は事象として記録する。 / Absorption thickness increases only through the addition of a structural element (AXIOMS §7). The declared thickness $\tau^{[e]}_0$ of an added element is determined by Cause-Side measurement at the time of addition, not from evaluation outputs. Planned removal of an undamaged element is not degradation and is not counted in $\lambda$. Additions and removals are recorded as events.
 
@@ -715,14 +715,10 @@ $$
 
 $$
 \left[\frac{d^2x}{dt^2}\right]
-=
-\left[\gamma\frac{dx}{dt}\right]
-=
-[F_{\mathrm{IDE}}(x)]
-=
-[G(\xi)\Phi(x)]
-=
-XT^{-2}
+= \left[\gamma\frac{dx}{dt}\right]
+= [F_{\mathrm{IDE}}(x)]
+= [G(\xi)\Phi(x)]
+= XT^{-2}
 $$
 
 Let $[x]=X$ and $[t]=T$. Dimensional validity of $\xi=x_{\mathrm{exact}}-x$ and $k+|\xi|$ requires $[x_{\mathrm{exact}}]=[\xi]=[k]=X$, which gives $[G(\xi)]=X$. The complementary equation is dimensionally homogeneous only when $[\gamma]=T^{-1}$, $[F_{\mathrm{IDE}}(x)]=XT^{-2}$, and $[\Phi(x)]=T^{-2}$. A domain may choose its own units, but it must establish these dimensional relations before computation.
@@ -934,7 +930,7 @@ The prohibition of "values reverse-estimated from Effect-Side artifacts" does no
 - $\tau$ ：吸収厚みのみ  
 - $\omega$ ：構造連続性のみ（theory/AXIOMS.md §4.5）
 - $C$ ：制約（外部から加わる負荷・拘束・環境条件）のみ。蓄積ズレ・吸収厚みの計上先にしない（使う場合、theory/AXIOMS.md §4.5）
-- $\mathrm{entropy}$ ：ドメイン固有のエントロピー相当量のみ（使う場合、theory/AXIOMS.md §4.5）。$S$ と混同しない
+- $\mathrm{entropy}$ ：ドメイン固有のエントロピー相当量のみ（使う場合、theory/AXIOMS.md §4.5）。 $S$ と混同しない
 
 - $R$: boundary-approach ratio only  
 - $S$: structural sensitivity only  
@@ -946,7 +942,7 @@ The prohibition of "values reverse-estimated from Effect-Side artifacts" does no
 - $C$: constraint (external load, restraint, or environmental condition) only; never an allocation target of accumulated deviation or absorption thickness (when used, theory/AXIOMS.md §4.5)
 - $\mathrm{entropy}$: domain-specific entropy-like quantity only, when used (theory/AXIOMS.md §4.5); not to be confused with $S$
 
-同一文書または同一実装内で、これらの記号を別の意味に再利用してはならない。$W$（仕事量）は、使う場合だけドメインが定義・単位・観測方法を明記する任意量であり（theory/AXIOMS.md §4.5）、この予約表には含めない。位相は $\mathrm{Phase}$ と綴りで表し、FORMULA.md §5.1の $\Phi(x)$ と大小文字だけで区別しない。
+同一文書または同一実装内で、これらの記号を別の意味に再利用してはならない。 $W$ （仕事量）は、使う場合だけドメインが定義・単位・観測方法を明記する任意量であり（theory/AXIOMS.md §4.5）、この予約表には含めない。位相は $\mathrm{Phase}$ と綴りで表し、FORMULA.md §5.1の $\Phi(x)$ と大小文字だけで区別しない。
 
 同一文書または同一実装内では、字体・大小文字・書体・装飾の違いだけで、別の意味の記号を区別してはならない。別の意味には別の基底名を使う。標準の数学演算子、名前・説明を表す添字（ラベル）、次元の記号は、この規則の対象外とする。
 
