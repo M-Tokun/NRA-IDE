@@ -1,4 +1,4 @@
-"""Latch and channel retention of the reference across input exceptions."""
+"""Latch, channel and record retention of the reference across input exceptions."""
 
 import importlib.util
 import math
@@ -68,6 +68,7 @@ class LatchRetentionTests(unittest.TestCase):
             "observation_channels": channels,
             "logging_state": "LOGGING_LOST",
             "communication_state": "COMMUNICATION_LOST",
+            "structural_disclosure_log": ["earlier disclosure"],
         }
         for name, (args, options) in self.exceptions.items():
             with self.subTest(case=name):
@@ -78,6 +79,10 @@ class LatchRetentionTests(unittest.TestCase):
                     expected = unreadable.get(field) if field in options else value
                     self.assertEqual(result[field], expected, field)
                 self.assertEqual(result["audit_log_route"], result["logging_state"])
+                self.assertEqual(
+                    result["audit_log"],
+                    result["structural_disclosure_log"] + result["input_exception_log"],
+                )
 
     def test_unknown_channel_state_is_not_reported_active(self):
         for value in ("?", [], 1):

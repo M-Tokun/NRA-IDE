@@ -96,7 +96,12 @@ def _double_fluctuation(
 
 
 class ObservationChannelRegistry:
-    """Keep channel loss separate from target rupture and preserve last-valid data."""
+    """Keep channel loss separate from target rupture and preserve last-valid data.
+
+    Health, power, and communication states that were not confirmed are recorded
+    as ``None`` (unknown), never as normal. Only the last confirmed health state
+    is carried over from an earlier record.
+    """
 
     def __init__(self) -> None:
         self._channels: Dict[str, Dict[str, Any]] = {}
@@ -107,9 +112,9 @@ class ObservationChannelRegistry:
         value: Any,
         timestamp: str,
         *,
-        health_state: str = "HEALTHY",
-        power_state: str = "ON",
-        communication_state: str = "ACTIVE",
+        health_state: Optional[str] = None,
+        power_state: Optional[str] = None,
+        communication_state: Optional[str] = None,
         source_lineage: Optional[str] = None,
         audit_lineage: Optional[str] = None,
     ) -> Dict[str, Any]:
@@ -119,15 +124,18 @@ class ObservationChannelRegistry:
             raise ValueError("observation value must be finite; missing data must not be replaced by zero.")
         if not isinstance(timestamp, str) or not timestamp:
             raise ValueError("timestamp must be a non-empty string.")
-        if communication_state not in COMMUNICATION_CHANNEL_STATES:
+        if communication_state is not None and communication_state not in COMMUNICATION_CHANNEL_STATES:
             raise ValueError("communication_state is not canonical.")
+        previous = self._channels.get(sensor_id, {})
         channel = {
             "sensor_id": sensor_id,
             "state": "ACTIVE",
             "last_valid_value": float(value),
             "last_valid_timestamp": timestamp,
             "missing_since": None,
-            "last_confirmed_health_state": health_state,
+            "last_confirmed_health_state": health_state
+            if health_state is not None
+            else previous.get("last_confirmed_health_state"),
             "power_state": power_state,
             "communication_state": communication_state,
             "unavailability_reason": None,
@@ -146,13 +154,13 @@ class ObservationChannelRegistry:
         reason: Optional[str] = None,
         health_state: Optional[str] = None,
         power_state: Optional[str] = None,
-        communication_state: str = "ACTIVE",
+        communication_state: Optional[str] = None,
     ) -> Dict[str, Any]:
         if not isinstance(sensor_id, str) or not sensor_id:
             raise ValueError("sensor_id must be a non-empty string.")
         if not isinstance(missing_since, str) or not missing_since:
             raise ValueError("missing_since must be a non-empty string.")
-        if communication_state not in COMMUNICATION_CHANNEL_STATES:
+        if communication_state is not None and communication_state not in COMMUNICATION_CHANNEL_STATES:
             raise ValueError("communication_state is not canonical.")
         previous = self._channels.get(sensor_id, {})
         channel = {
@@ -164,7 +172,7 @@ class ObservationChannelRegistry:
             "last_confirmed_health_state": health_state
             if health_state is not None
             else previous.get("last_confirmed_health_state"),
-            "power_state": power_state if power_state is not None else previous.get("power_state"),
+            "power_state": power_state,
             "communication_state": communication_state,
             "unavailability_reason": reason,
             "reason_unknown": reason is None,
@@ -357,6 +365,7 @@ def _confession(
     observation_channels: Optional[List[Dict[str, Any]]] = None,
     logging_state: Optional[str] = None,
     communication_state: Optional[str] = None,
+    structural_disclosure_log: Optional[List[str]] = None,
 ) -> Dict[str, Any]:
     return _notice(
         "CONFESSION",
@@ -365,6 +374,7 @@ def _confession(
         delta=delta,
         tau=tau,
         missing=missing,
+        structural_disclosure_log=structural_disclosure_log,
         input_exception_log=input_exception_log,
         irreversible_latched=irreversible_latched,
         execution_authority=_authority_for_latch(irreversible_latched),
@@ -434,8 +444,9 @@ def nra_ide_core_evaluation(
         underspecified inputs return ``CONFESSION``; zero tau returns
         ``OUT_OF_DESCRIPTION_DOMAIN``. Both keep the supplied latch value; a
         non-boolean latch is returned as ``None`` (unknown), never as false.
-        Both also keep the supplied observation, logging, and communication
-        channels; a non-canonical state is returned as ``None``, never ACTIVE.
+        Both also keep the supplied structural disclosure records and the
+        observation, logging, and communication channels; a non-canonical
+        state is returned as ``None``, never ACTIVE.
 
     ``declared_target``, ``unit``, ``source``, ``observed_at``, and ``input_side``
     have no defaults: omitting any of them returns ``CONFESSION`` (AXIOMS §6).
@@ -458,6 +469,7 @@ def nra_ide_core_evaluation(
         observation_channels=_readable_channels(observation_channels),
         logging_state=_readable_state(logging_state, LOGGING_CHANNEL_STATES),
         communication_state=_readable_state(communication_state, COMMUNICATION_CHANNEL_STATES),
+        structural_disclosure_log=structural_disclosure_log,
         input_exception_log=input_exception_log or audit_log,
     )
     supplied = (declared_target, unit, source, observed_at, input_side)
@@ -516,6 +528,7 @@ def nra_ide_core_evaluation(
             tau=tau,
             double_fluctuation=double,
             missing=["defined canonical R"],
+            structural_disclosure_log=structural_disclosure_log,
             input_exception_log=input_exception_log or audit_log,
             declared_target=declared_target,
             observation_channels=normalized_channels,

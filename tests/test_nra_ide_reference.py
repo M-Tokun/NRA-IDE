@@ -244,8 +244,24 @@ class CanonicalStateMachineTests(unittest.TestCase):
         self.assertEqual(channel["last_valid_value"], 7.5)
         self.assertEqual(channel["last_valid_timestamp"], "2026-07-29T00:00:00Z")
         self.assertEqual(channel["missing_since"], "2026-07-29T00:01:00Z")
-        self.assertEqual(channel["communication_state"], "ACTIVE")
         self.assertTrue(channel["reason_unknown"])
+
+    def test_unconfirmed_channel_metadata_is_unknown_not_normal(self):
+        fields = ("last_confirmed_health_state", "power_state", "communication_state")
+        registry = NRA.ObservationChannelRegistry()
+        observed = registry.observe("sensor-a", 1.0, "2026-07-29T00:00:00Z")
+        self.assertEqual([observed[field] for field in fields], [None, None, None])
+        registry.observe(
+            "sensor-a", 1.0, "2026-07-29T00:00:01Z",
+            health_state="HEALTHY", power_state="ON", communication_state="ACTIVE",
+        )
+        # Only health is a "last confirmed" field; current states are unknown.
+        again = registry.observe("sensor-a", 1.0, "2026-07-29T00:00:02Z")
+        self.assertEqual([again[field] for field in fields], ["HEALTHY", None, None])
+        lost = registry.mark_lost("sensor-a", "2026-07-29T00:00:03Z")
+        self.assertEqual([lost[field] for field in fields], ["HEALTHY", None, None])
+        with self.assertRaises(ValueError):
+            registry.observe("sensor-a", 1.0, "2026-07-29T00:00:04Z", communication_state="?")
 
     def test_missing_sensor_data_is_not_zero_or_safety(self):
         registry = NRA.ObservationChannelRegistry()
