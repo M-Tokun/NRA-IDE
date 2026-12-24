@@ -116,6 +116,8 @@ Drug penetration is fluid transport through a porous medium (Darcy flow, diffusi
 
 ## 3. Core Philosophy: Nomological Ring Axioms
 
+There is exactly one Nomological Ring Axiom: “Existence is Generation.” ([theory/AXIOMS.md](../theory/AXIOMS.md), Section 2). Separately from it, the design decisions of this system follow the three design principles below, defined for this system. “Gate Axiom” is the name of Principle 3, not an additional Nomological Ring Axiom.
+
 
 
 ### 1. **Physics First (物理第一主義)**

@@ -118,7 +118,7 @@ Please see **[README.md](./README.md)** for an overview, then translate detailed
 
 
 
-本システムの全ての設計判断は、以下の3つの公理に従っています。
+律環公理は「存在は生成である。」の一つだけです（[theory/AXIOMS.md](../theory/AXIOMS.md) §2）。本システムの設計判断は、これとは別に本システムで定めた、次の3つの設計原則に従います。「ゲート公理 (Gate Axiom)」は原則3の名称であり、律環公理に追加される公理ではありません。
 
 
 
