@@ -1,3 +1,0 @@
-# Add only when using a physical FPGA over UART.
--r requirements.txt
-pyserial>=3.5
